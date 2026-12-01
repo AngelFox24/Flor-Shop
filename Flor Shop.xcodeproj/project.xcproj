@@ -1,0 +1,1322 @@
+{
+  "default-configuration": "Debug",
+  "configurations": [
+    { "name": "Cert", "file": "Flor Shop/Configurations/Cert.xcconfig" },
+    { "name": "Debug", "file": "Flor Shop/Configurations/Debug.xcconfig" },
+    { "name": "Release", "file": "Flor Shop/Configurations/Release.xcconfig" },
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+    ],
+  },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/ordo-one/equatable.git",
+      "version": {
+        "version": "1.4.1",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/onevcat/Kingfisher",
+      "version": {
+        "version": "8.6.2",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/google/GoogleSignIn-iOS",
+      "version": {
+        "version": "9.0.0",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/powersync-ja/powersync-swift",
+      "version": {
+        "version": "1.17.0",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/AngelFox24/florshop-dtos.git",
+      "version": {
+        "version": "1.0.30",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/AngelFox24/florshop-networking.git",
+      "version": {
+        "version": "0.0.7",
+      },
+    },
+  ],
+  "files": [
+    {
+      "kind": "group",
+      "path": "Flor Shop",
+      "children": [
+        {
+          "kind": "group",
+          "path": "PowerSync",
+          "children": [
+            { "path": "PowerSyncService.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "PostgresConnector.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "Schema.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Utilities",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Extensions",
+              "children": [
+                { "path": "Extensions.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "OptimizedFuntions",
+              "children": [
+                { "path": "OptimizeLocalImages.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Configurations",
+          "children": [
+            { "path": "AppConfig.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "KingfisherConfig.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "GoogleSignConfig.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "Debug.xcconfig" },
+            { "path": "Cert.xcconfig" },
+            { "path": "Release.xcconfig" },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Dependency Injection",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Auth",
+              "children": [
+                { "path": "TokenManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "TokenStore.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "TokenRefreshable.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "DI",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Containers",
+              "children": [
+                { "path": "AppContainer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "SessionContainer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Data",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Repositories",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Session Configuration",
+                  "children": [
+                    { "path": "SessionConfig.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+                { "path": "SessionRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "CompanyRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "SubsidiaryRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "CustomerRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "EmployeeRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "CarRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "ProductRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "SaleRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "ImageRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "AppConfigRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "PersistentStorage",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "LocalManager",
+                  "children": [
+                    { "path": "LocalStorageError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    {
+                      "kind": "group",
+                      "path": "FlorShopImagesLocalManager",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Helpers",
+                          "children": [
+                            { "path": "LocalImageFileManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "LocalImageManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "SQLite",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Global Queries",
+                          "children": [
+                            { "path": "ProductQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                            { "path": "CustomerQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                            { "path": "CartDetailQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                            { "path": "CartQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "SQLiteEmployeeManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SQLiteSubsidiaryManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SQLiteCustomerManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SQLiteProductManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SQLiteSaleManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SQLiteCartManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "UserDefault",
+                      "children": [
+                        { "path": "LocalSessionManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "RemoteManager",
+                  "children": [
+                    { "path": "RemoteSessionManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteCompanyManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteSubsidiaryManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteCustomerManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteEmployeeManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteProductManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteSaleManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteImageManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteAppConfigManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Network",
+              "children": [
+                { "path": "FlorShopImagesApiRequest.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "FlorShopPlatformApiRequest.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "FlorShopAuthApiRequest.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "FlorShopCoreApiRequest.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Domain",
+          "children": [
+            {
+              "kind": "group",
+              "path": "BusinessLogicError",
+              "children": [
+                { "path": "BusinessLogicError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Entities",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "DTOs",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Tokens",
+                      "children": [
+                        { "path": "ScopedToken.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "BaseToken.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                    { "path": "CompanyDTO.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RegisterCompanyRequest+Mapper.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Enums",
+                  "children": [
+                    { "path": "ProductsFilterAttributes.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "CustomerFilterAttributes.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "PaymentType+Icon.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "SalesGrouperAttributes.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "SubEntity",
+                  "children": [
+                    { "path": "Money.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RegisterStuffs.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "StableVersion.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+                { "path": "Company.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Subsidiary.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Customer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Employee.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Car.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "CartDetail.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Product.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Sale.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "SaleDetail.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "UseCases",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Config",
+                  "children": [
+                    { "path": "CheckLatestVersionUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Session",
+                  "children": [
+                    { "path": "LogInUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RegisterUserUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "LogOutUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Image",
+                  "children": [
+                    { "path": "SaveImageUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Company",
+                  "children": [
+                    { "path": "CreateCompanyUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Subsidiary",
+                  "children": [
+                    { "path": "CreateSubsidiaryUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Customer",
+                  "children": [
+                    { "path": "GetCustomersUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "SaveCustomerUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "GetCustomerSalesUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "PayClientDebtUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Employee",
+                  "children": [
+                    { "path": "CreateEmployeeUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "GetEmployeesUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Cart",
+                  "children": [
+                    { "path": "GetCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "SetCustomerInCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "DeleteCartDetailUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "AddProductoToCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "EmptyCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "ChangeProductAmountInCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Product",
+                  "children": [
+                    { "path": "GetProductsUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "SaveProductUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "ExportProductsUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "ImportProductsUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Sale",
+                  "children": [
+                    { "path": "RegisterSaleUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "GetSalesUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "SaleDetail",
+                  "children": [
+                    { "path": "GetSalesDetailsUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Resources",
+          "children": [
+            { "path": "<PROJECT>/Flor-Shop-Info.plist" },
+            { "path": "Flor Shop.entitlements" },
+            { "kind": "group", "path": "TestData" },
+            {
+              "kind": "group",
+              "path": "Alerts",
+              "children": [
+                { "path": "Fail1.mp3", "target-membership": [ "Flor Shop/resources" ] },
+                { "path": "Success1.mp3", "target-membership": [ "Flor Shop/resources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Fonts",
+              "children": [
+                { "path": "Artifika-Regular.ttf", "target-membership": [ "Flor Shop/resources" ] },
+              ],
+            },
+            { "path": "<PROJECT>/Flor Shop/Resources/GoogleService-Info.plist", "target-membership": [ "Flor Shop/resources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Presentation",
+          "children": [
+            { "path": "FlorShopApp.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "VersionCheckView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "RootView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            { "path": "MainView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+            {
+              "kind": "group",
+              "path": "LauchScreen",
+              "children": [
+                { "path": "LaunchScreenView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "LockScreenView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "SessionView",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "WelcomeView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Factory",
+                      "children": [
+                        { "path": "SessionManagerFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SessionManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                    { "path": "WelcomeView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "GoogleSingInButton.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "CompanySelectionView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Factory",
+                      "children": [
+                        { "path": "CompanySelectionViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "ViewModel",
+                      "children": [
+                        { "path": "CompanySelectionViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "View",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Components",
+                          "children": [
+                            { "path": "CompanySelectionToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "CompanySelectionView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "SubsidiarySelectionView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Factory",
+                      "children": [
+                        { "path": "SubsidiarySelectionViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "ViewModel",
+                      "children": [
+                        { "path": "SubsidiarySelectionViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "View",
+                      "children": [
+                        { "kind": "group", "path": "Components" },
+                        { "path": "SubsidiarySelectionView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "CompleteEmployeeProfileView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Factory",
+                      "children": [
+                        { "path": "CompleteEmployeeProfileViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "ViewModel",
+                      "children": [
+                        { "path": "CompleteEmployeeProfileViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "View",
+                      "children": [
+                        { "kind": "group", "path": "Components" },
+                        { "path": "CompleteEmployeeProfileView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "RegisterView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Factory",
+                      "children": [
+                        { "path": "RegistrationViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "ViewModel",
+                      "children": [
+                        { "path": "RegistrationViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "View",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Components",
+                          "children": [
+                            { "path": "RegistrationToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "RegistrationView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "MenuView",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "View",
+                  "children": [
+                    { "path": "MenuView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    {
+                      "kind": "group",
+                      "path": "Components",
+                      "children": [
+                        { "path": "SideMenuView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "SideMenu",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "PointOfSale",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "SaleProductView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "ProductViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "ProductViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "ProductTopToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "ProductCardView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "SaleProductView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "AgregarView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "AgregarViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "AgregarViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "PopoverHelpAddView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "AgregarTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CSVDocument.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "BarcodeScannerView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "ExportButtonView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "ImportButtonView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "AddProductView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "CarritoView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "CartViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "CartViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "CartTopToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "TotalSafeAreaBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CartCardView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "CartView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "PaymentView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "PaymentViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "PaymentViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                { "path": "PaymentView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "PaymentCustomerView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "PaymentCustomerViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "PaymentCustomerViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                { "path": "PaymentCustomerView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Sales",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Factory",
+                          "children": [
+                            { "path": "SalesViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ViewModel",
+                          "children": [
+                            { "path": "SalesViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "View",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Components",
+                              "children": [
+                                { "path": "SalesTopToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                { "path": "SalesBottomToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                { "path": "SalesSafeAreaBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                { "path": "TestPrev.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                { "path": "SalesTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                            { "path": "SalesView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Customers",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "CustomerView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "CustomerViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "CustomerViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "CustomerTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CustomerSelectionTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CustomerTopToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CustomerCardView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "Customer+ViewAdditions.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CustomerEmptyView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "CustomerView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                { "path": "CustomerSelectionView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "AddCustomerView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "AddCustomerViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "AddCustomerViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "AddCustomerTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "UploadOptionsView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "AddCustomerView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "CustomerHistoryView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "CustomerHistoryViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "CustomerHistoryViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "CustomerHistoryTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "CustomerHistoryCardView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "SaleDetail+ViewAdditions.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "CustomerHistoryView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Employees",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "EditEmployeeProfileView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "EditEmployeeProfileViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "EditEmployeeProfileViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                { "kind": "group", "path": "Components" },
+                                { "path": "EditEmployeeProfileView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "InviteEmployeeView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "InviteEmployeeViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "InviteEmployeeViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                { "path": "InviteEmployeeView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "EmployeesView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "EmployeeViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "EmployeeViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                { "kind": "group", "path": "Components" },
+                                { "path": "EmployeeView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    { "kind": "group", "path": "Settings" },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Routes",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "CustomRouter",
+                  "children": [
+                    { "path": "CustomRouter.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "Protocols.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "FlorShopRouter",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Deep Linking",
+                      "children": [
+                        { "path": "DeepLink.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "DeepLinkParser.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Navigation",
+                      "children": [
+                        { "path": "Destination-ViewMapping.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "NavigationContainer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                    { "path": "Destination.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "FlorShopRouter.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "NavigationBasicButton.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "NavigationButton.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "General Components",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "BottomBar",
+                  "children": [
+                    { "path": "BottomBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Buttons",
+                  "children": [
+                    { "path": "BackButton.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "CustomButtons.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "CustomHideKeyboard.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "FlorShopButton.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "TabButton.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Modifiers",
+                  "children": [
+                    { "path": "FlorShopButtonStyle.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "Alert+Default.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "OverlaysView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Views",
+                      "children": [
+                        { "path": "AlertView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "EditAmountView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "ErrorView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "LoadingView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                    { "path": "OverlayCases.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "OverlayContainer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "OverlayViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "TextFields",
+                  "children": [
+                    { "path": "CustomNumberField.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "CustomTextField.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Views",
+                  "children": [
+                    { "path": "EmptyView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Temp",
+              "children": [
+                { "path": "ExtensionViews.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Onboarding",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Components",
+                  "children": [
+                    { "path": "OnboardItem.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "View",
+                  "children": [
+                    { "path": "OnboardingView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Commons",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Drop down selector",
+                  "children": [
+                    { "path": "Listable.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "DropDownView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Toolbars",
+                  "children": [
+                    { "path": "LogoToolBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "MainBottomToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "MainConfirmationToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+                { "kind": "group", "path": "FocusFieldsEnum" },
+                {
+                  "kind": "group",
+                  "path": "Permisions",
+                  "children": [
+                    { "path": "Notification.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "ImageView",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "View",
+                      "children": [
+                        { "path": "CustomAsyncImageView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "CustomImageView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "CardViews",
+                  "children": [
+                    { "path": "CartViews.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+                { "path": "DefaultTopBar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "CustomCorners.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "FuncOpenGoogle.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "SourceSelecctionView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "TypeUnitView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "DesignSystem",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Base",
+                  "children": [
+                    { "path": "Assets.xcassets", "target-membership": [ "Flor Shop/resources" ] },
+                    { "path": "Colors.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "Container.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Components",
+                  "children": [
+                    { "path": "TabBarView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/Flor Shop.app", "id": "274CE29629E6D792007C703D", "type": "wrapper.application", "index": false },
+      ],
+    },
+    { "kind": "group", "name": "Frameworks" },
+  ],
+  "targets": [
+    {
+      "name": "Flor Shop",
+      "id": "274CE29529E6D792007C703D",
+      "product": "Products/Flor Shop.app",
+      "product-type": "application",
+      "specialized-configurations": [
+        { "name": "Cert", "file": "Flor Shop/Configurations/Cert.xcconfig" },
+        { "name": "Debug", "file": "Flor Shop/Configurations/Debug.xcconfig" },
+        { "name": "Release", "file": "Flor Shop/Configurations/Release.xcconfig" },
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Frameworks",
+          "bundle-base-path": "frameworks-directory",
+        },
+      ],
+      "package-product-members": [
+        {
+          "product-name": "FlorShopDTOs",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "GoogleSignIn-iOS",
+          "product-name": "GoogleSignIn",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "GoogleSignIn-iOS",
+          "product-name": "GoogleSignInSwift",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "Kingfisher",
+          "product-name": "Kingfisher",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "equatable",
+          "product-name": "Equatable",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "florshop-dtos",
+          "product-name": "FlorShopDTOs",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "florshop-networking",
+          "product-name": "FlorShopNetworking",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "powersync-swift",
+          "product-name": "PowerSyncDynamic",
+          "build-phase": { "build-phase": "copy/Embed Frameworks", "code-sign-on-copy": true },
+        }, {
+          "package": "powersync-swift",
+          "product-name": "PowerSyncDynamic",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME[config=Cert]": "AppIconCert",
+        "ASSETCATALOG_COMPILER_APPICON_NAME[config=Debug]": "AppIconDev",
+        "ASSETCATALOG_COMPILER_APPICON_NAME[config=Release]": "AppIcon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "Flor Shop/Flor Shop.entitlements",
+        "CODE_SIGN_IDENTITY": "Apple Development",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_ASSET_PATHS": "",
+        "DEVELOPMENT_TEAM[config=Cert]": "9TAXVQDQJU",
+        "DEVELOPMENT_TEAM[config=Debug]": "9TAXVQDQJU",
+        "ENABLE_PREVIEWS": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Flor-Shop-Info.plist",
+        "INFOPLIST_KEY_NSCameraUsageDescription": "Necesitamos acceso a la cámara para escanear códigos de barras.",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Esta app necesita acceder a la red local para conectarse al servidor.",
+        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
+        "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
+        "INFOPLIST_KEY_UIStatusBarStyle": "",
+        "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait",
+        "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "MARKETING_VERSION": "2.1.0",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "PROVISIONING_PROFILE_SPECIFIER": "",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SUPPORTS_MACCATALYST": "NO",
+        "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1",
+      },
+    },
+  ],
+  "build-settings": {
+    "ALWAYS_SEARCH_USER_PATHS": "NO",
+    "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
+    "CLANG_ANALYZER_NONNULL": "YES",
+    "CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION": "YES_AGGRESSIVE",
+    "CLANG_CXX_LANGUAGE_STANDARD": "gnu++20",
+    "CLANG_ENABLE_MODULES": "YES",
+    "CLANG_ENABLE_OBJC_ARC": "YES",
+    "CLANG_ENABLE_OBJC_WEAK": "YES",
+    "CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING": "YES",
+    "CLANG_WARN_BOOL_CONVERSION": "YES",
+    "CLANG_WARN_COMMA": "YES",
+    "CLANG_WARN_CONSTANT_CONVERSION": "YES",
+    "CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS": "YES",
+    "CLANG_WARN_DIRECT_OBJC_ISA_USAGE": "YES_ERROR",
+    "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES",
+    "CLANG_WARN_EMPTY_BODY": "YES",
+    "CLANG_WARN_ENUM_CONVERSION": "YES",
+    "CLANG_WARN_INFINITE_RECURSION": "YES",
+    "CLANG_WARN_INT_CONVERSION": "YES",
+    "CLANG_WARN_NON_LITERAL_NULL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF": "YES",
+    "CLANG_WARN_OBJC_LITERAL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_ROOT_CLASS": "YES_ERROR",
+    "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER": "YES",
+    "CLANG_WARN_RANGE_LOOP_ANALYSIS": "YES",
+    "CLANG_WARN_STRICT_PROTOTYPES": "YES",
+    "CLANG_WARN_SUSPICIOUS_MOVE": "YES",
+    "CLANG_WARN_UNGUARDED_AVAILABILITY": "YES_AGGRESSIVE",
+    "CLANG_WARN_UNREACHABLE_CODE": "YES",
+    "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+    "COPY_PHASE_STRIP": "NO",
+    "DEBUG_INFORMATION_FORMAT[config=Cert]": "dwarf",
+    "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
+    "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
+    "DEVELOPMENT_TEAM": "9TAXVQDQJU",
+    "ENABLE_NS_ASSERTIONS": "YES",
+    "ENABLE_STRICT_OBJC_MSGSEND": "YES",
+    "ENABLE_TESTABILITY": "YES",
+    "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
+    "GCC_C_LANGUAGE_STANDARD": "gnu11",
+    "GCC_DYNAMIC_NO_PIC[config=Cert]": "NO",
+    "GCC_DYNAMIC_NO_PIC[config=Debug]": "NO",
+    "GCC_NO_COMMON_BLOCKS": "YES",
+    "GCC_OPTIMIZATION_LEVEL": "0",
+    "GCC_PREPROCESSOR_DEFINITIONS": [
+      "DEBUG=1",
+      "$(inherited)",
+    ],
+    "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+    "GCC_WARN_ABOUT_RETURN_TYPE": "YES_ERROR",
+    "GCC_WARN_UNDECLARED_SELECTOR": "YES",
+    "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
+    "GCC_WARN_UNUSED_FUNCTION": "YES",
+    "GCC_WARN_UNUSED_VARIABLE": "YES",
+    "IPHONEOS_DEPLOYMENT_TARGET": "15.0",
+    "MTL_ENABLE_DEBUG_INFO": "INCLUDE_SOURCE",
+    "MTL_FAST_MATH": "YES",
+    "ONLY_ACTIVE_ARCH": "YES",
+    "OTHER_SWIFT_FLAGS": "-Xfrontend -debug-time-function-bodies",
+    "SDKROOT": "iphoneos",
+    "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Cert]": "CERT",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
+    "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+    "VALIDATE_PRODUCT": "NO",
+  },
+  "last-upgrade": "27.0",
+  "last-swift-update": "14.3",
+}

@@ -3,7 +3,52 @@ import PowerSync
 import FlorShopDTOs
 
 enum CartDetailQueries {
+    private struct CartDetailRow {
+        let id: UUID
+        let productCic: String
+        let quantity: Int
+    }
     static func getCartDetails(cartId: String, subsidiaryCic: String, tx: Transaction) throws -> [CartDetail] {
+        let sql = """
+            SELECT
+                cd.id,
+                cd.product_cic,
+                cd.quantity
+            FROM cart_detail cd
+            WHERE cd.cart_id = ?
+            """
+        let rows: [CartDetailRow] = try tx.getAll(
+            sql: sql,
+            parameters: [cartId],
+            mapper: { cursor in
+                let cartDetailId = try cursor.getString(name: "id")
+                guard let uuid = UUID(uuidString: cartDetailId) else {
+                    throw LocalStorageError.invalidInput(
+                        "[CartDetailQueries] UUID inválido: \(cartDetailId)"
+                    )
+                }
+                return CartDetailRow(
+                    id: uuid,
+                    productCic: try cursor.getString(name: "product_cic"),
+                    quantity: try cursor.getInt(name: "quantity")
+                )
+            }
+        )
+        
+        return try rows.map { row in
+            let product = try ProductQueries.getProduct(
+                productCic: row.productCic,
+                subsidiaryCic: subsidiaryCic,
+                tx: tx
+            )
+            return CartDetail(
+                id: row.id,
+                quantity: row.quantity,
+                product: product
+            )
+        }
+    }
+    static func getCartDetails2(cartId: String, subsidiaryCic: String, tx: Transaction) throws -> [CartDetail] {
         let checkCartSQL = """
             SELECT
                 cd.id,

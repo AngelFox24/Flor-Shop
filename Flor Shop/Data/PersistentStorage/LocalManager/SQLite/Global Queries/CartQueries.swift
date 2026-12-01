@@ -3,7 +3,45 @@ import PowerSync
 import FlorShopDTOs
 
 enum CartQueries {
+    private struct CartRow {
+        let id: UUID
+        let cartId: String
+        let customerCic: String?
+    }
     static func getCart(employeeCic: String, subsidiaryCic: String, tx: Transaction) throws -> Car {
+        let sql = """
+                SELECT c.id, c.customer_cic
+                FROM cart c
+                WHERE c.employee_cic = ? AND c.subsidiary_cic = ?
+                LIMIT 1
+                """
+        let cartRow = try tx.get(
+            sql: sql,
+            parameters: [employeeCic, subsidiaryCic],
+            mapper: { cursor in
+                let cartId = try cursor.getString(name: "id")
+                guard let uuid = UUID(uuidString: cartId) else {
+                    throw NSError(domain: "InvalidCartId", code: 0)
+                }
+                return CartRow(
+                    id: uuid,
+                    cartId: cartId,
+                    customerCic: try cursor.getStringOptional(name: "customer_cic")
+                )
+            }
+        )
+        let details = try CartDetailQueries.getCartDetails(
+            cartId: cartRow.cartId,
+            subsidiaryCic: subsidiaryCic,
+            tx: tx
+        )
+        return Car(
+            id: cartRow.id,
+            cartDetails: details,
+            customerCic: cartRow.customerCic
+        )
+    }
+    static func getCart2(employeeCic: String, subsidiaryCic: String, tx: Transaction) throws -> Car {
         let checkCartSQL = """
             SELECT c.id, c.customer_cic
             FROM cart c

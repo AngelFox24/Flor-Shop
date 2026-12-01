@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/powersync-ja/CSQLite.git",
       "state" : {
-        "revision" : "9f10da4272e292c453db400342d9e16c15e59db5",
-        "version" : "3.51.2"
+        "revision" : "3e71dedbdeab0d797ead0e864adbc69b659543a1",
+        "version" : "3.53.4"
       }
     },
     {
@@ -114,8 +114,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/powersync-ja/powersync-sqlite-core-swift.git",
       "state" : {
-        "revision" : "05c2af384558011f0915d757b6677f5dcbbc5c54",
-        "version" : "0.4.13"
+        "revision" : "a41d0f52aa5fac82d12b842ce140ce206fbfcba3",
+        "version" : "0.5.4"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/powersync-ja/powersync-swift",
       "state" : {
-        "revision" : "ad9cf3d8c65dcbf059c4e5430dd35f3706ad5303",
-        "version" : "1.14.3"
+        "revision" : "04a26e6388ca60ba4105573ac0cf2f087f6c142d",
+        "version" : "1.17.0"
       }
     },
     {

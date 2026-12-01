@@ -61,15 +61,15 @@ extension FlorShopAuthApiRequest: NetworkRequest {
         case .auth(_, let providerToken):
             headers[.authorization] = "Bearer \(providerToken)"
         case .getCompanies(let baseToken):
-            headers[.authorization] = "Bearer \(baseToken)"
+            headers[.baseToken] = baseToken
         case .getSubsidiaries(_, let baseToken):
-            headers[.authorization] = "Bearer \(baseToken)"
+            headers[.baseToken] = baseToken
         case .selectSubsidiary(_, let baseToken):
-            headers[.authorization] = "Bearer \(baseToken)"
+            headers[.baseToken] = baseToken
         case .registerCompany(_, let providerToken):
             headers[.authorization] = "Bearer \(providerToken)"
         case .registerInvitation(_, let scopedToken):
-            headers[.authorization] = "Bearer \(scopedToken)"
+            headers[.scopedToken] = scopedToken
         case .refresh:
             headers[.contentType] = ContentType.json.rawValue//TODO: Mejorar esto
         }
