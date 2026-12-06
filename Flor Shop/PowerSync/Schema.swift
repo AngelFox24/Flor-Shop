@@ -1,12 +1,13 @@
 import Foundation
 import PowerSync
-// MARK: - Suscription
+
+// MARK: - Subscriptions
 let SuscriptionTable = Table(
-    name: "suscription",
+    name: "subscriptions",
     columns: [
-        .text("suscription_cic"),
+        .text("subscription_cic"),
+        .text("company_id"),
         .text("plan_id"),
-        .text("company_cic"),
         .text("status"),
         .text("start_at"),
         .text("end_at"),
@@ -15,26 +16,19 @@ let SuscriptionTable = Table(
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_suscription_plan_id",
-            columns: [IndexedColumn.ascending("plan_id")]
-        ),
-        Index(
-            name: "idx_suscription_company_cic",
-            columns: [IndexedColumn.ascending("company_cic")]
-        ),
-        Index(
-            name: "idx_suscription_suscription_cic",
-            columns: [IndexedColumn.ascending("suscription_cic")]
-        )
+        Index(name: "idx_subscriptions_company_id", columns: [IndexedColumn.ascending("company_id")]),
+        Index(name: "idx_subscriptions_plan_id", columns: [IndexedColumn.ascending("plan_id")]),
+        Index(name: "idx_subscriptions_subscription_cic", columns: [IndexedColumn.ascending("subscription_cic")])
     ]
 )
-// MARK: - Plan
+
+// MARK: - Plans
 let PlanTable = Table(
-    name: "plan",
+    name: "plans",
     columns: [
         .text("plan_cic"),
         .text("name"),
+        .text("description"),
         .integer("price"),
         .text("currency"),
         .text("interval"),
@@ -43,15 +37,13 @@ let PlanTable = Table(
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_plan_plan_cic",
-            columns: [IndexedColumn.ascending("plan_cic")]
-        )
+        Index(name: "idx_plans_plan_cic", columns: [IndexedColumn.ascending("plan_cic")])
     ]
 )
-// MARK: - PlanFeature
+
+// MARK: - Plan Features
 let PlanFeatureTable = Table(
-    name: "plan_feature",
+    name: "plan_features",
     columns: [
         .text("plan_id"),
         .text("key"),
@@ -64,20 +56,16 @@ let PlanFeatureTable = Table(
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_plan_feature_plan_id",
-            columns: [IndexedColumn.ascending("plan_id")]
-        ),
-        Index(
-            name: "idx_plan_feature_key",
-            columns: [IndexedColumn.ascending("key")]
-        )
+        Index(name: "idx_plan_features_plan_id", columns: [IndexedColumn.ascending("plan_id")]),
+        Index(name: "idx_plan_features_key", columns: [IndexedColumn.ascending("key")])
     ]
 )
+
 // MARK: - Companies
 let CompaniesTable = Table(
     name: "companies",
     columns: [
+        .text("owner_employee_id"),
         .text("company_cic"),
         .text("company_name"),
         .text("ruc"),
@@ -85,17 +73,17 @@ let CompaniesTable = Table(
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_companies_company_cic",
-            columns: [IndexedColumn.ascending("company_cic")]
-        )
+        Index(name: "idx_companies_company_cic", columns: [IndexedColumn.ascending("company_cic")]),
+        Index(name: "idx_companies_owner_employee_id", columns: [IndexedColumn.ascending("owner_employee_id")])
     ]
 )
+
 // MARK: - Customers
 let CustomersTable = Table(
     name: "customers",
     columns: [
         .text("customer_cic"),
+        .integer("is_active"),
         .text("name"),
         .text("last_name"),
         .integer("total_debt"),
@@ -112,22 +100,15 @@ let CustomersTable = Table(
         .integer("is_date_limit"),
         .text("image_url"),
         .text("company_id"),
-        .text("company_cic"),
         .text("created_at"),
-        .text("updated_at"),
-        .integer("is_active")
+        .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_customers_company_id",
-            columns: [IndexedColumn.ascending("company_id")]
-        ),
-        Index(
-            name: "idx_customers_customer_cic",
-            columns: [IndexedColumn.ascending("customer_cic")]
-        )
+        Index(name: "idx_customers_company_id", columns: [IndexedColumn.ascending("company_id")]),
+        Index(name: "idx_customers_customer_cic", columns: [IndexedColumn.ascending("customer_cic")])
     ]
 )
+
 // MARK: - Employees
 let EmployeesTable = Table(
     name: "employees",
@@ -135,47 +116,100 @@ let EmployeesTable = Table(
         .text("employee_cic"),
         .text("name"),
         .text("last_name"),
-        .text("email"),
         .text("phone_number"),
         .text("image_url"),
-        .text("company_id"),
-        .text("company_cic"),
         .text("created_at"),
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_employees_company_id",
-            columns: [IndexedColumn.ascending("company_id")]
-        ),
-        Index(
-            name: "idx_employees_employee_cic",
-            columns: [IndexedColumn.ascending("employee_cic")]
-        )
+        Index(name: "idx_employees_employee_cic", columns: [IndexedColumn.ascending("employee_cic")])
     ]
 )
-// MARK: - EmployeesSubsidiaries
+
+// MARK: - Employee Subsidiaries
 let EmployeesSubsidiariesTable = Table(
-    name: "employees_subsidiaries",
+    name: "employee_subsidiaries",
     columns: [
-        .integer("active"),
-        .text("subsidiary_id"),
-        .text("subsidiary_cic"),
         .text("employee_id"),
+        .text("subsidiary_id"),
+        .text("role_id"),
+        .integer("is_active"),
         .text("created_at"),
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_employees_subsidiaries_subsidiary_id",
-            columns: [IndexedColumn.ascending("subsidiary_id")]
-        ),
-        Index(
-            name: "idx_employees_subsidiaries_employee_id",
-            columns: [IndexedColumn.ascending("employee_id")]
-        )
+        Index(name: "idx_employee_subsidiaries_employee_id", columns: [IndexedColumn.ascending("employee_id")]),
+        Index(name: "idx_employee_subsidiaries_subsidiary_id", columns: [IndexedColumn.ascending("subsidiary_id")]),
+        Index(name: "idx_employee_subsidiaries_role_id", columns: [IndexedColumn.ascending("role_id")])
     ]
 )
+
+// MARK: - Employee Identities
+let EmployeeIdentitiesTable = Table(
+    name: "employee_identities",
+    columns: [
+        .text("employee_id"),
+        .text("provider"),
+        .text("provider_id"),
+        .text("email"),
+        .text("created_at"),
+        .text("updated_at")
+    ],
+    indexes: [
+        Index(name: "idx_employee_identities_employee_id", columns: [IndexedColumn.ascending("employee_id")]),
+        Index(name: "idx_employee_identities_provider_id", columns: [IndexedColumn.ascending("provider_id")])
+    ]
+)
+
+// MARK: - Roles
+let RolesTable = Table(
+    name: "roles",
+    columns: [
+        .text("subsidiary_id"),
+        .text("role_cic"),
+        .text("role_name"),
+        .integer("is_system_role"),
+        .integer("is_active"),
+        .text("created_at"),
+        .text("updated_at")
+    ],
+    indexes: [
+        Index(name: "idx_roles_subsidiary_id", columns: [IndexedColumn.ascending("subsidiary_id")]),
+        Index(name: "idx_roles_role_cic", columns: [IndexedColumn.ascending("role_cic")])
+    ]
+)
+
+// MARK: - Permissions
+let PermissionsTable = Table(
+    name: "permissions",
+    columns: [
+        .text("permission_cic"),
+        .text("name"),
+        .text("key"),
+        .text("created_at"),
+        .text("updated_at")
+    ],
+    indexes: [
+        Index(name: "idx_permissions_permission_cic", columns: [IndexedColumn.ascending("permission_cic")]),
+        Index(name: "idx_permissions_key", columns: [IndexedColumn.ascending("key")])
+    ]
+)
+
+// MARK: - Role Permissions
+let RolePermissionsTable = Table(
+    name: "role_permissions",
+    columns: [
+        .text("role_id"),
+        .text("permission_id"),
+        .text("created_at"),
+        .text("updated_at")
+    ],
+    indexes: [
+        Index(name: "idx_role_permissions_role_id", columns: [IndexedColumn.ascending("role_id")]),
+        Index(name: "idx_role_permissions_permission_id", columns: [IndexedColumn.ascending("permission_id")])
+    ]
+)
+
 // MARK: - Products
 let ProductsTable = Table(
     name: "products",
@@ -186,75 +220,54 @@ let ProductsTable = Table(
         .text("unit_type"),
         .text("image_url"),
         .text("company_id"),
-        .text("company_cic"),
         .text("created_at"),
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_products_company_id",
-            columns: [IndexedColumn.ascending("company_id")]
-        ),
-        Index(
-            name: "idx_products_product_cic",
-            columns: [IndexedColumn.ascending("product_cic")]
-        ),
-        Index(
-            name: "idx_products_bar_code",
-            columns: [IndexedColumn.ascending("bar_code")]
-        )
+        Index(name: "idx_products_company_id", columns: [IndexedColumn.ascending("company_id")]),
+        Index(name: "idx_products_product_cic", columns: [IndexedColumn.ascending("product_cic")]),
+        Index(name: "idx_products_bar_code", columns: [IndexedColumn.ascending("bar_code")])
     ]
 )
-// MARK: - ProductSubsidiary
+
+// MARK: - Product Subsidiaries
 let ProductSubsidiaryTable = Table(
-    name: "product_subsidiary",
+    name: "product_subsidiaries",
     columns: [
-        .integer("active"),
+        .text("product_id"),
+        .text("subsidiary_id"),
+        .integer("is_active"),
         .text("expiration_date"),
         .integer("quantity_stock"),
         .integer("unit_cost"),
         .integer("unit_price"),
-        .text("product_id"),
-        .text("subsidiary_id"),
-        .text("subsidiary_cic"),
         .text("created_at"),
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_product_subsidiary_product_id",
-            columns: [IndexedColumn.ascending("product_id")]
-        ),
-        Index(
-            name: "idx_product_subsidiary_subsidiary_id",
-            columns: [IndexedColumn.ascending("subsidiary_id")]
-        )
+        Index(name: "idx_product_subsidiaries_product_id", columns: [IndexedColumn.ascending("product_id")]),
+        Index(name: "idx_product_subsidiaries_subsidiary_id", columns: [IndexedColumn.ascending("subsidiary_id")])
     ]
 )
+
 // MARK: - Subsidiaries
 let SubsidiariesTable = Table(
     name: "subsidiaries",
     columns: [
+        .text("company_id"),
         .text("subsidiary_cic"),
         .text("name"),
+        .integer("is_active"),
         .text("image_url"),
-        .text("company_id"),
-        .text("company_cic"),
         .text("created_at"),
-        .text("updated_at"),
-        .integer("is_active")
+        .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_subsidiaries_company_id",
-            columns: [IndexedColumn.ascending("company_id")]
-        ),
-        Index(
-            name: "idx_subsidiaries_subsidiary_cic",
-            columns: [IndexedColumn.ascending("subsidiary_cic")]
-        )
+        Index(name: "idx_subsidiaries_company_id", columns: [IndexedColumn.ascending("company_id")]),
+        Index(name: "idx_subsidiaries_subsidiary_cic", columns: [IndexedColumn.ascending("subsidiary_cic")])
     ]
 )
+
 // MARK: - Sales
 let SalesTable = Table(
     name: "sales",
@@ -264,29 +277,22 @@ let SalesTable = Table(
         .integer("total"),
         .integer("total_charged"),
         .integer("rounding_difference"),
-        .text("subsidiary_id"),
-        .text("subsidiary_cic"),
         .text("employee_subsidiary_id"),
         .text("customer_id"),
-        .text("customer_cic"),
         .text("created_at"),
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_sales_subsidiary_id",
-            columns: [IndexedColumn.ascending("subsidiary_id")]
-        ),
-        Index(
-            name: "idx_sales_customer_id",
-            columns: [IndexedColumn.ascending("customer_id")]
-        )
+        Index(name: "idx_sales_employee_subsidiary_id", columns: [IndexedColumn.ascending("employee_subsidiary_id")]),
+        Index(name: "idx_sales_customer_id", columns: [IndexedColumn.ascending("customer_id")])
     ]
 )
-// MARK: - SaleDetails
+
+// MARK: - Sale Details
 let SaleDetailsTable = Table(
     name: "sale_details",
     columns: [
+        .text("sale_id"),
         .text("product_name"),
         .text("bar_code"),
         .integer("quantity_sold"),
@@ -295,22 +301,15 @@ let SaleDetailsTable = Table(
         .integer("unit_cost"),
         .integer("unit_price"),
         .text("image_url"),
-        .text("sale_id"),
-        .text("subsidiary_cic"),
         .text("created_at"),
         .text("updated_at")
     ],
     indexes: [
-        Index(
-            name: "idx_saleDetails_sale_id",
-            columns: [IndexedColumn.ascending("sale_id")]
-        ),
-        Index(
-            name: "idx_saleDetails_bar_code",
-            columns: [IndexedColumn.ascending("bar_code")]
-        )
+        Index(name: "idx_sale_details_sale_id", columns: [IndexedColumn.ascending("sale_id")]),
+        Index(name: "idx_sale_details_bar_code", columns: [IndexedColumn.ascending("bar_code")])
     ]
 )
+
 // MARK: - FlorShopCoreSchema
 let FlorShopCoreSchema = Schema(
     tables: [
@@ -321,6 +320,10 @@ let FlorShopCoreSchema = Schema(
         CustomersTable,
         EmployeesTable,
         EmployeesSubsidiariesTable,
+        EmployeeIdentitiesTable,
+        RolesTable,
+        PermissionsTable,
+        RolePermissionsTable,
         ProductsTable,
         ProductSubsidiaryTable,
         SubsidiariesTable,

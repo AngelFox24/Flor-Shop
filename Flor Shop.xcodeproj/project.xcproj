@@ -91,6 +91,7 @@
             { "path": "Debug.xcconfig" },
             { "path": "Cert.xcconfig" },
             { "path": "Release.xcconfig" },
+            { "path": "CreationBD.sql", "target-membership": [ "Flor Shop/resources" ] },
           ],
         }, {
           "kind": "group",
@@ -250,7 +251,7 @@
                         { "path": "BaseToken.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                       ],
                     },
-                    { "path": "CompanyDTO.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RoleClientDTO+Listable.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RegisterCompanyRequest+Mapper.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                   ],
                 }, {

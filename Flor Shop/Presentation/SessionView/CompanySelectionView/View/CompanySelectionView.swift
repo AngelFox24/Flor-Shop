@@ -1,6 +1,7 @@
 import SwiftUI
 import FlorShopDTOs
 
+@MainActor
 struct CompanySelectionView: View {
     @Environment(SessionManager.self) var sessionManager
     @Environment(OverlayViewModel.self) var overlayViewModel
@@ -34,9 +35,9 @@ struct CompanySelectionView: View {
         let loadingId = self.overlayViewModel.showLoading(origin: "[CompanySelectionView]")
         do {
             let companies = try await self.sessionManager.login(provider: self.provider, token: self.token)
-            await MainActor.run {
+//            await MainActor.run {
                 self.companies = companies
-            }
+//            }
             self.overlayViewModel.endLoading(id: loadingId, origin: "[CompanySelectionView]")
         } catch {
             self.overlayViewModel.showAlert(
