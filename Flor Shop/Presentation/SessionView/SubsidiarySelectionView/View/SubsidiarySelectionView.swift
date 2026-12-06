@@ -113,7 +113,7 @@ struct SubsidiarySelectionListView: View {
                                     topStatusColor: .clear,
                                     topStatus: "",
                                     mainText: subsidiaryDTO.name,
-                                    secondaryText: subsidiaryDTO.subsidiary_role.rawValue,
+                                    secondaryText: "raro",
                                     size: 80
                                 )
                                 .padding(.horizontal, 10)

@@ -35,10 +35,20 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         self.getEmployeesUseCase = getEmployeesUseCase
     }
     @MainActor
-    func saveEmployeeTransaccion() {
-        let employee = self.getEmployee()
-        guard let employeeCic = employee.employeeCic else { return }
-        self.editEmployeeTransaction = .edit(employeeCic: employeeCic)
+    func saveEmployeeTransaccion(dismiss: DismissAction) {
+        do {
+            let employee = try self.getEmployee()
+            guard let employeeCic = employee.employeeCic else { return }
+            self.editEmployeeTransaction = .edit(employeeCic: employeeCic)
+        } catch {
+            print("Error: \(error.localizedDescription)")
+            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                self?.isLoading = false
+                self?.dismissAlert()
+                dismiss()
+            }))
+            showAlert(alertInfo: alertInfo)
+        }
     }
     @MainActor
     private func setEmployeeField(employee: Employee, isOwnProfile: Bool) async throws {
@@ -50,10 +60,8 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         }
         self.fields.isEmailDisable = true
         self.fields.imageUrl = employee.imageUrl ?? ""
-        self.fields.email = employee.email
-        self.fields.lastName = employee.lastName ?? ""
+        self.fields.lastName = employee.lastName
         self.fields.phone = employee.phoneNumber ?? ""
-        self.fields.role = employee.role
         self.fields.name = employee.name
         self.fields.employeeCic = employee.employeeCic ?? ""
         
@@ -132,13 +140,13 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
             }
             let employee: Employee
             if self.fields.imageUrl.isEmpty {
-                employee = self.getEmployee()
+                employee = try self.getEmployee()
             } else {
                 guard let imageUrl = URL(string: self.fields.imageUrl) else {
                     print("[EditEmployeeProfileViewModel] Los valores no se pueden convertir correctamente, url: \(self.fields.imageUrl)")
                     throw LocalStorageError.saveFailed("La imagen no fue guardada correctamente.")
                 }
-                employee = self.getEmployee(imageUrl: imageUrl.absoluteString)
+                employee = try self.getEmployee(imageUrl: imageUrl.absoluteString)
             }
             self.isLoading = true
             try Task.checkCancellation()
@@ -156,20 +164,23 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
             await showAlert(alertInfo: alertInfo)
         }
     }
-    private func getEmployee(imageUrl: String? = nil) -> Employee {
+    private func getEmployee(imageUrl: String? = nil) throws -> Employee {
         let employeeCic: String
         if self.fields.employeeCic.isEmpty {
             employeeCic = UUID().uuidString
         } else {
             employeeCic = self.fields.employeeCic
         }
+        guard let role = fields.role else {
+            throw PresentationError.imcompleteFields("Un rol debe asignarse al empleado")
+        }
         return Employee(
             id: UUID(),
             employeeCic: employeeCic,//nil porque es completar registro
             name: self.fields.name,
-            email: self.fields.email,
             lastName: self.fields.lastName,
-            role: self.fields.role,
+            identities: [],
+            role: role,
             imageUrl: imageUrl,
             active: true,
             phoneNumber: self.fields.phone
@@ -210,6 +221,6 @@ struct EditEmployeeProfileFields {
     var isEmailDisable: Bool = false
     var phone: String = ""
     var isPhoneDisable: Bool = false
-    var role: UserSubsidiaryRole = .employee
+    var role: Role? = nil
     var isRoleDisable: Bool = false
 }

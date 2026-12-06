@@ -5,9 +5,9 @@ struct Employee: Identifiable {
     var id: UUID
     let employeeCic: String?
     var name: String
-    var email: String
-    var lastName: String?
-    var role: UserSubsidiaryRole
+    var lastName: String
+    var identities: [EmployeeIdentity]
+    var role: Role
     var imageUrl: String?
     var active: Bool
     var phoneNumber: String?
@@ -19,10 +19,9 @@ extension Employee {
             employeeCic: employeeCic,
             name: name,
             lastName: lastName,
-            email: email,
             phoneNumber: phoneNumber,
-            role: role,
-            active: active,
+            roleCic: role.roleCic,
+            isActive: active,
             imageUrl: imageUrl
         )
     }

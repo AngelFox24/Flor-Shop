@@ -3,7 +3,7 @@ import FlorShopDTOs
 
 protocol GetEmployeesUseCase {
     func execute(page: Int) async throws -> [Employee]
-    func inviteEmployee(email: String, role: UserSubsidiaryRole) async throws
+    func inviteEmployee(email: String, roleCic: String) async throws
     func getEmployee(employeeCic: String) async throws -> Employee
     func isOwnProfile(employeeCic: String) -> Bool
 }
@@ -19,8 +19,8 @@ final class GetEmployeesUseCaseInteractor: GetEmployeesUseCase {
         return try await self.employeeRepository.getEmployees()
     }
     
-    func inviteEmployee(email: String, role: UserSubsidiaryRole) async throws {
-        try await self.employeeRepository.invite(email: email, role: role)
+    func inviteEmployee(email: String, roleCic: String) async throws {
+        try await self.employeeRepository.invite(email: email, roleCic: roleCic)
     }
     func getEmployee(employeeCic: String) async throws -> Employee {
         try await self.employeeRepository.getEmployee(employeeCic: employeeCic)

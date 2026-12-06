@@ -17,29 +17,16 @@ struct MainView: View {
     }
 }
 
-enum MainViewState {
-    case completeProfile
-    case iddle
-}
-
 struct MainContendView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(OverlayViewModel.self) var overlayViewModel
     @Environment(SessionManager.self) var sessionManager
     @Environment(SessionContainer.self) var sessionContainer
-    @State var state: MainViewState = .completeProfile
     init() {
         print("[MainContendView] Init.")
     }
     var body: some View {
-        VStack(spacing: 0) {
-            switch state {
-            case .completeProfile:
-                CompleteEmployeeProfileView(ses: sessionContainer, state: $state)
-            case .iddle:
-                MenuView()
-            }
-        }
+        MenuView()
         .onChange(of: scenePhase) { oldScene, newScene in
             print("[Pow] oldScene: \(oldScene) newScene: \(newScene)")
 
@@ -84,12 +71,6 @@ struct MainContendView: View {
             }
             try await self.sessionContainer.cartRepository.initializeModel()
             try await self.sessionContainer.powerSyncService.waitForFirstSync()
-            if try await !self.sessionContainer.employeeRepository.isEmployeeProfileComplete() {
-                self.state = .completeProfile
-            } else {
-                try await self.sessionContainer.cartRepository.createCartIfNotExists()
-                self.state = .iddle
-            }
             self.overlayViewModel.endLoading(id: loadingId, origin: "[MainContendView]")
         } catch {
             print("[MainContendView] Error: \(error)")

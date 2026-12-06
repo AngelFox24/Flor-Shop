@@ -112,6 +112,7 @@ final class AddCustomerViewModel {
             return Customer(
                 id: UUID(),
                 customerCic: fieldsAddCustomer.customerCic,
+                isActive: fieldsAddCustomer.isActive,
                 name: fieldsAddCustomer.name,
                 lastName: fieldsAddCustomer.lastname,
                 imageUrl: fieldsAddCustomer.imageUrl,
@@ -156,6 +157,7 @@ final class AddCustomerViewModel {
 
 struct FieldsAddCustomer {
     var customerCic: String?
+    var isActive: Bool = true
     var imageUrl: String?
     var isShowingPicker = false
     var name: String = ""

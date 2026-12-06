@@ -57,7 +57,9 @@ struct InviteEmployeeListController: View {
                 CustomTextField(title: "Correo" , value: $viewModel.email, edited: .constant(false))
                 DropDownView(
                     hind: "Role",
-                    options: UserSubsidiaryRole.allCases,
+                    options: [Local(name: "Youtube"),
+                                    Local(name: "Google"),
+                                    Local(name: "Apple")],//TODO: Fix this
                     anchor: .bottom,
                     selection: $viewModel.role
                 )
@@ -67,4 +69,10 @@ struct InviteEmployeeListController: View {
         .background(Color.background)
     }
 }
+
+struct Local: Listable {
+    let id: String = UUID().uuidString
+    let name: String
+}
+
 

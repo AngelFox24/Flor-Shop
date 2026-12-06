@@ -4,7 +4,7 @@ import FlorShopDTOs
 struct RegisterStuffs {
     let company: Company
     let subsidiary: Subsidiary
-    let role: UserSubsidiaryRole
+    let roleCic: String
     let authProvider: AuthProvider
     let token: String
 }

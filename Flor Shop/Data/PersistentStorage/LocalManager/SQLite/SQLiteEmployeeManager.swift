@@ -4,7 +4,6 @@ import FlorShopDTOs
 
 protocol LocalEmployeeManager {
     func getEmployees() async throws -> [Employee]
-    func isEmployeeProfileComplete() async throws -> Bool
     func getEmployee(employeeCic: String) async throws -> Employee
     func isOwnProfile(employeeCic: String) -> Bool
 }
@@ -20,9 +19,75 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
         self.db = db
     }
     func getEmployees() async throws -> [Employee] {
-        print("[SQLiteLocalEmployeeManager] get employees")
-        
-        let sql = """
+        return try await self.db.readTransaction { tx in
+            print("[SQLiteLocalEmployeeManager] get employees")
+            
+            let sql = """
+                    SELECT
+                       e.employee_cic,
+                       e.name,
+                       e.last_name,
+                       e.email,
+                       e.phone_number,
+                       e.image_url,
+                       es.is_active,
+                       rl.role_cic,
+                       rl.role_name,
+                       rl.is_active
+                    FROM employees e
+                    INNER JOIN employees_subsidiaries es
+                        ON es.employee_id = e.id
+                    INNER JOIN roles rl
+                        ON rl.id = es.role_id
+                    ORDER BY e.name ASC
+                """
+            
+            let employeeRows: [EmployeeRow] = try tx.getAll(
+                sql: sql,
+                parameters: [],
+                mapper: { cursor in
+                    let role = try Role(
+                        id: UUID(),
+                        roleCic: cursor.getString(name: "role_cic"),
+                        roleName: cursor.getString(name: "role_name"),
+                        isActive: cursor.getBoolean(name: "is_active"),
+                        permissions: []
+                    )
+                    return try EmployeeRow(
+                        employeeCic: cursor.getString(name: "employee_cic"),
+                        name: cursor.getString(name: "name"),
+                        lastName: cursor.getString(name: "last_name"),
+                        role: role,
+                        imageUrl: cursor.getStringOptional(name: "image_url"),
+                        isActive: cursor.getBoolean(name: "is_active"),
+                        phoneNumber: cursor.getStringOptional(name: "phone_number")
+                    )
+                }
+            )
+            var employees: [Employee] = []
+            for employeeRow in employeeRows {
+                let employeeEntities: [EmployeeIdentity] = try EmployeeQueries.getEmployeeIdentities(employeeCic: employeeRow.employeeCic, tx: tx)
+                employees.append(
+                    Employee(
+                        id: UUID(),
+                        employeeCic: employeeRow.employeeCic,
+                        name: employeeRow.name,
+                        lastName: employeeRow.lastName,
+                        identities: employeeEntities,
+                        role: employeeRow.role,
+                        imageUrl: employeeRow.imageUrl,
+                        active: employeeRow.isActive,
+                        phoneNumber: employeeRow.phoneNumber
+                    )
+                )
+            }
+            return employees
+        }
+    }
+    
+    func getEmployee(employeeCic: String) async throws -> Employee {
+        return try await self.db.readTransaction { tx in
+            let sql = """
                 SELECT
                     e.employee_cic,
                     e.name,
@@ -30,117 +95,74 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                     e.email,
                     e.phone_number,
                     e.image_url,
-                    es.role,
-                    es.active
+                    es.is_active,
+                    rl.role_cic,
+                    rl.role_name,
+                    rl.is_active
                 FROM employees e
                 INNER JOIN employees_subsidiaries es
                     ON es.employee_id = e.id
-                ORDER BY e.name ASC
-            """
-        
-        return try await db.getAll(
-            sql: sql,
-            parameters: [],
-            mapper: { cursor in
-                guard let roleEnum = UserSubsidiaryRole(
-                    rawValue: try cursor.getString(name: "role")
-                ) else {
-                    throw NSError(domain: "MapperError", code: 0)
+                INNER JOIN subsidiaries s
+                    ON s.id = es.subsidiary_id
+                INNER JOIN roles rl
+                    ON rl.id = es.role_id
+                WHERE e.employee_cic = ?
+                  AND s.subsidiary_cic = ?
+                LIMIT 1
+                """
+            let employeeRow: EmployeeRow? = try tx.getOptional(
+                sql: sql,
+                parameters: [
+                    employeeCic,
+                    self.sessionConfig.subsidiaryCic
+                ],
+                mapper: { cursor in
+                    let role = try Role(
+                        id: UUID(),
+                        roleCic: cursor.getString(name: "role_cic"),
+                        roleName: cursor.getString(name: "role_name"),
+                        isActive: cursor.getBoolean(name: "is_active"),
+                        permissions: []
+                    )
+                    return try EmployeeRow(
+                        employeeCic: cursor.getString(name: "employee_cic"),
+                        name: cursor.getString(name: "name"),
+                        lastName: cursor.getString(name: "last_name"),
+                        role: role,
+                        imageUrl: cursor.getStringOptional(name: "image_url"),
+                        isActive: cursor.getBoolean(name: "is_active"),
+                        phoneNumber: cursor.getStringOptional(name: "phone_number")
+                    )
                 }
-                
-                return try Employee(
-                    id: UUID(), // o el real si lo tienes
-                    employeeCic: cursor.getString(name: "employee_cic"),
-                    name: cursor.getString(name: "name"),
-                    email: cursor.getString(name: "email"),
-                    lastName: cursor.getStringOptional(name: "last_name"),
-                    role: roleEnum,
-                    imageUrl: cursor.getStringOptional(name: "image_url"),
-                    active: cursor.getBoolean(name: "active"),
-                    phoneNumber: cursor.getStringOptional(name: "phone_number")
-                )
+            )
+            guard let employeeR = employeeRow else {
+                throw LocalStorageError.entityNotFound("Empleado no encontrado")
             }
-        )
-    }
-    func isEmployeeProfileComplete() async throws -> Bool {
-        let sql = """
-            SELECT 1
-            FROM employees e
-            INNER JOIN employees_subsidiaries es
-                ON es.employee_id = e.id
-            INNER JOIN subsidiaries s
-                ON s.id = es.subsidiary_id
-            WHERE e.employee_cic = ?
-              AND s.subsidiary_cic = ?
-            LIMIT 1
-            """
-        
-        let results: [Int] = try await db.getAll(
-            sql: sql,
-            parameters: [
-                sessionConfig.employeeCic,
-                sessionConfig.subsidiaryCic
-            ],
-            mapper: { cursor in
-                try cursor.getInt(index: 0)
-            }
-        )
-        
-        return !results.isEmpty
-    }
-    func getEmployee(employeeCic: String) async throws -> Employee {
-        let sql = """
-            SELECT
-                e.employee_cic,
-                e.name,
-                e.last_name,
-                e.email,
-                e.phone_number,
-                e.image_url,
-                es.role,
-                es.active
-            FROM employees e
-            INNER JOIN employees_subsidiaries es
-                ON es.employee_id = e.id
-            INNER JOIN subsidiaries s
-                ON s.id = es.subsidiary_id
-            WHERE e.employee_cic = ?
-              AND s.subsidiary_cic = ?
-            LIMIT 1
-            """
-
-        let results: [Employee] = try await db.getAll(
-            sql: sql,
-            parameters: [
-                employeeCic,
-                sessionConfig.subsidiaryCic
-            ],
-            mapper: { cursor in
-                guard let roleEnum = UserSubsidiaryRole(
-                    rawValue: try cursor.getString(name: "role")
-                ) else {
-                    throw NSError(domain: "MapperError", code: 0)
-                }
-
-                return try Employee(
-                    id: UUID(),
-                    employeeCic: cursor.getStringOptional(name: "employee_cic"),
-                    name: cursor.getString(name: "name"),
-                    email: cursor.getString(name: "email"),
-                    lastName: cursor.getStringOptional(name: "last_name"),
-                    role: roleEnum,
-                    imageUrl: cursor.getStringOptional(name: "image_url"),
-                    active: cursor.getBoolean(name: "active"),
-                    phoneNumber: cursor.getStringOptional(name: "phone_number")
-                )
-            }
-        )
-        guard let employee = results.first else {
-            throw LocalStorageError.entityNotFound("Empleado no encontrado")
+            let employeeEntities: [EmployeeIdentity] = try EmployeeQueries.getEmployeeIdentities(employeeCic: employeeCic, tx: tx)
+            return Employee(
+                id: UUID(),
+                employeeCic: employeeR.employeeCic,
+                name: employeeR.name,
+                lastName: employeeR.lastName,
+                identities: employeeEntities,
+                role: employeeR.role,
+                imageUrl: employeeR.imageUrl,
+                active: employeeR.isActive,
+                phoneNumber: employeeR.phoneNumber
+            )
         }
-        return employee
     }
     func isOwnProfile(employeeCic: String) -> Bool {
         self.sessionConfig.employeeCic == employeeCic
     }
+}
+
+struct EmployeeRow {
+    let employeeCic: String
+    let name: String
+    let lastName: String
+    let role: Role
+    let imageUrl: String?
+    let isActive: Bool
+    let phoneNumber: String?
 }

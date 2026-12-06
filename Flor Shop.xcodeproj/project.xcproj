@@ -40,7 +40,7 @@
       "kind": "remote",
       "repository": "https://github.com/AngelFox24/florshop-dtos.git",
       "version": {
-        "version": "1.0.30",
+        "revision": "9c1fc648c7aa28c51018cb9f8bc3ab0c079e66aa",
       },
     }, {
       "kind": "remote",
@@ -179,6 +179,7 @@
                             { "path": "CustomerQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                             { "path": "CartDetailQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                             { "path": "CartQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                            { "path": "EmployeeQueries.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                           ],
                         },
                         { "path": "SQLiteEmployeeManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -271,9 +272,12 @@
                   ],
                 },
                 { "path": "Company.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Permissions.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Subsidiary.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Customer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Employee.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Role.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "EmployeeIdentity.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Car.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "CartDetail.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Product.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -396,6 +400,13 @@
           "kind": "group",
           "path": "Presentation",
           "children": [
+            {
+              "kind": "group",
+              "path": "PresentationError",
+              "children": [
+                { "path": "PresentationError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            },
             { "path": "FlorShopApp.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
             { "path": "VersionCheckView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
             { "path": "RootView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -479,31 +490,6 @@
                       "children": [
                         { "kind": "group", "path": "Components" },
                         { "path": "SubsidiarySelectionView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                      ],
-                    },
-                  ],
-                }, {
-                  "kind": "group",
-                  "path": "CompleteEmployeeProfileView",
-                  "children": [
-                    {
-                      "kind": "group",
-                      "path": "Factory",
-                      "children": [
-                        { "path": "CompleteEmployeeProfileViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                      ],
-                    }, {
-                      "kind": "group",
-                      "path": "ViewModel",
-                      "children": [
-                        { "path": "CompleteEmployeeProfileViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                      ],
-                    }, {
-                      "kind": "group",
-                      "path": "View",
-                      "children": [
-                        { "kind": "group", "path": "Components" },
-                        { "path": "CompleteEmployeeProfileView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                       ],
                     },
                   ],
@@ -1150,6 +1136,7 @@
       ],
     },
     { "kind": "group", "name": "Frameworks" },
+    { "path": "<PROJECT>/../florshop-dtos" },
   ],
   "targets": [
     {
@@ -1305,7 +1292,7 @@
     "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
     "GCC_WARN_UNUSED_FUNCTION": "YES",
     "GCC_WARN_UNUSED_VARIABLE": "YES",
-    "IPHONEOS_DEPLOYMENT_TARGET": "15.0",
+    "IPHONEOS_DEPLOYMENT_TARGET": "26.6",
     "MTL_ENABLE_DEBUG_INFO": "INCLUDE_SOURCE",
     "MTL_FAST_MATH": "YES",
     "ONLY_ACTIVE_ARCH": "YES",

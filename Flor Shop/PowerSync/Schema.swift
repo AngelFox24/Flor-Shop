@@ -114,7 +114,8 @@ let CustomersTable = Table(
         .text("company_id"),
         .text("company_cic"),
         .text("created_at"),
-        .text("updated_at")
+        .text("updated_at"),
+        .integer("is_active")
     ],
     indexes: [
         Index(
@@ -157,7 +158,6 @@ let EmployeesTable = Table(
 let EmployeesSubsidiariesTable = Table(
     name: "employees_subsidiaries",
     columns: [
-        .text("role"),
         .integer("active"),
         .text("subsidiary_id"),
         .text("subsidiary_cic"),
@@ -241,7 +241,8 @@ let SubsidiariesTable = Table(
         .text("company_id"),
         .text("company_cic"),
         .text("created_at"),
-        .text("updated_at")
+        .text("updated_at"),
+        .integer("is_active")
     ],
     indexes: [
         Index(

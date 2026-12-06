@@ -1,11 +1,10 @@
 import FlorShopDTOs
 
 extension RegisterCompanyRequest {
-    init?(from registerStuff: RegisterStuffs, provider: AuthProvider, role: UserSubsidiaryRole) {
+    init?(from registerStuff: RegisterStuffs, provider: AuthProvider) {
         self = .init(
             company: registerStuff.company.toCompanyDTO(),
-            subsidiary: registerStuff.subsidiary.toSubsidiaryDTO(),
-            role: role
+            subsidiary: registerStuff.subsidiary.toSubsidiaryDTO()
         )
     }
 }

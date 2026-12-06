@@ -4,6 +4,7 @@ import FlorShopDTOs
 struct Customer: Identifiable {
     var id: UUID
     let customerCic: String?
+    var isActive: Bool
     var name: String
     var lastName: String?
     var imageUrl: String?
@@ -52,6 +53,7 @@ extension Customer {
     func toCustomerDTO() -> CustomerServerDTO {
         return CustomerServerDTO(
             customerCic: customerCic,
+            isActive: isActive,
             name: name,
             lastName: lastName,
             totalDebt: totalDebt.cents,

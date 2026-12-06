@@ -32,6 +32,7 @@ struct VersionCheckView: View {
     }
 }
 
+@MainActor
 struct VersionCheckViewModelFactory {
     static func getViewModel() -> VersionCheckViewModel {
         return VersionCheckViewModel(
@@ -43,6 +44,7 @@ struct VersionCheckViewModelFactory {
     }
 }
 
+@MainActor
 protocol AlertPresenting: AnyObject {
     var alert: Bool { get set }
     var alertInfo: AlertInfo? { get set }
@@ -51,12 +53,11 @@ protocol AlertPresenting: AnyObject {
 }
 
 extension AlertPresenting {
-    func showAlert(alertInfo: AlertInfo) async {
-        await MainActor.run {
-            self.alertInfo = alertInfo
-            self.alert = true
-        }
+    func showAlert(alertInfo: AlertInfo) {
+        self.alertInfo = alertInfo
+        self.alert = true
     }
+    
     func dismissAlert() {
         self.alertInfo = nil
         self.alert = false
@@ -87,7 +88,7 @@ final class VersionCheckViewModel: AlertPresenting {
             let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
                 self?.dismissAlert()
             }))
-            await showAlert(alertInfo: alertInfo)
+            showAlert(alertInfo: alertInfo)
         }
     }
     private func fetchLatestVersion() async throws {

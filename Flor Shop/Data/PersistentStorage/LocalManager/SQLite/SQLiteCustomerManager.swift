@@ -50,6 +50,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
         let sql = """
             SELECT
                 c.customer_cic,
+                c.is_active,
                 c.name,
                 c.last_name,
                 c.total_debt,
@@ -81,6 +82,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
                     try Customer(
                         id: UUID(),
                         customerCic: cursor.getStringOptional(name: "customer_cic"),
+                        isActive: cursor.getBoolean(name: "is_active"),
                         name: try cursor.getString(name: "name"),
                         lastName: cursor.getStringOptional(name: "last_name"),
                         imageUrl: cursor.getStringOptional(name: "image_url"),
@@ -89,7 +91,8 @@ final class SQLiteCustomerManager: LocalCustomerManager {
                         creditScore: try cursor.getInt(name: "credit_score"),
                         dateLimit: cursor
                             .getStringOptional(name: "date_limit")
-                            .flatMap { ISO8601DateFormatter().date(from: $0) },
+                            .flatMap { ISO8601DateFormatter().date(from: $0)
+                            },
                         firstDatePurchaseWithCredit: cursor
                             .getStringOptional(name: "first_date_purchase_with_credit")
                             .flatMap { ISO8601DateFormatter().date(from: $0) },
@@ -172,6 +175,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
         let sql = """
                 SELECT
                     c.customer_cic,
+                    c.is_active,
                     c.name,
                     c.last_name,
                     c.total_debt,
@@ -201,6 +205,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
                     return try Customer(
                         id: UUID(),
                         customerCic: cursor.getStringOptional(name: "customer_cic"),
+                        isActive: cursor.getBoolean(name: "is_active"),
                         name: try cursor.getString(name: "name"),
                         lastName: cursor.getStringOptional(name: "last_name"),
                         imageUrl: cursor.getStringOptional(name: "image_url"),

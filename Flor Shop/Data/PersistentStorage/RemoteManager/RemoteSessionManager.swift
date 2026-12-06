@@ -25,7 +25,7 @@ final class RemoteSessionManagerMock: RemoteSessionManager {
         [.init(
             subsidiary_cic: UUID().uuidString,
             name: "Mock Subsidiary 1",
-            subsidiary_role: .cashier
+            role_cic: UUID().uuidString
         )]
     }
     func register(registerStuff: RegisterStuffs) async throws -> SessionConfig {
@@ -103,7 +103,7 @@ final class RemoteSessionManagerImpl: RemoteSessionManager {
         )
     }
     func register(registerStuff: RegisterStuffs) async throws -> SessionConfig {
-        guard let registerRequest = RegisterCompanyRequest(from: registerStuff, provider: registerStuff.authProvider, role: registerStuff.role) else {
+        guard let registerRequest = RegisterCompanyRequest(from: registerStuff, provider: registerStuff.authProvider) else {
             throw LocalStorageError.invalidInput("[RemoteSessionManagerImpl] Base token is invalid")
         }
         let request = FlorShopAuthApiRequest.registerCompany(request: registerRequest, providerToken: registerStuff.token)

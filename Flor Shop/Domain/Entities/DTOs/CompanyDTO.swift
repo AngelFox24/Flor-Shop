@@ -25,7 +25,7 @@ extension SubsidiaryResponseDTO: @retroactive Equatable {
     public static func == (lhs: SubsidiaryResponseDTO, rhs: SubsidiaryResponseDTO) -> Bool {
         return lhs.name == rhs.name &&
         lhs.subsidiary_cic == rhs.subsidiary_cic &&
-        lhs.subsidiary_role == rhs.subsidiary_role
+        lhs.role_cic == rhs.role_cic
     }
 }
 
@@ -40,23 +40,27 @@ extension SubsidiaryResponseDTO: @retroactive Identifiable {
         return self.subsidiary_cic
     }
 }
-extension UserSubsidiaryRole {
-    public var description: String {
-        switch self {
-        case .cashier: return "Cajero"
-        case .manager: return "Gerente"
-        case .employee: return "Empleado"
-        case .saler: return "Vendedor"
-        }
+extension RoleClientDTO {
+    public var description: String { self.roleName }
+}
+
+extension RoleClientDTO: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(roleCic)
+    }
+}
+extension PermissionClientDTO: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(permissionCic)
     }
 }
 
-extension UserSubsidiaryRole: Listable {
+extension RoleClientDTO: Listable {
     var id: String {
-        self.rawValue
+        self.roleCic
     }
     
     var name: String {
-        self.description
+        self.roleName
     }
 }

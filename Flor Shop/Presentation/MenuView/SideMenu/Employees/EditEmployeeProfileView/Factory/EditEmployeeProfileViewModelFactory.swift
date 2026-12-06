@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 struct EditEmployeeProfileViewModelFactory {
     static func getViewModel(sessionContainer: SessionContainer) -> EditEmployeeProfileViewModel {
         return EditEmployeeProfileViewModel(

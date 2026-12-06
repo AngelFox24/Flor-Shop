@@ -52,7 +52,7 @@ extension Product {
             productCic: productCic,
             productName: name,
             barCode: barCode ?? "",//TODO: barcode shoul'd be optional
-            active: active,
+            isActive: active,
             expirationDate: expirationDate,
             quantityStock: qty,
             unitType: unitType,

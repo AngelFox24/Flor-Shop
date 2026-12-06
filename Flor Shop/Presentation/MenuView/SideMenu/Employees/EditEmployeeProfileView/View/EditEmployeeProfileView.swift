@@ -18,7 +18,7 @@ struct EditEmployeeProfileView: View {
             .disabled(viewModel.isLoading)
             .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
             .toolbar {
-                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveEmployeeTransaccion)
+                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: { viewModel.saveEmployeeTransaccion(dismiss: dismiss) })
             }
             .task(id: self.viewModel.editEmployeeTransaction) {
                 guard case let .edit(employeeCic) = viewModel.editEmployeeTransaction else { return }
@@ -55,7 +55,7 @@ struct EditEmployeeProfileListView: View {
             CustomTextField(title: "Apellidos" , value: $viewModel.fields.lastName, edited: .constant(false), disable: viewModel.fields.isLastNameDisable)
             CustomTextField(title: "Correo" , value: $viewModel.fields.email, edited: .constant(false), disable: viewModel.fields.isEmailDisable)
             CustomTextField(title: "Móvil" , value: $viewModel.fields.phone, edited: .constant(false), disable: viewModel.fields.isPhoneDisable)
-            CustomTextField(title: "Rol" , value: .constant(viewModel.fields.role.description), edited: .constant(false), disable: viewModel.fields.isRoleDisable)
+//            CustomTextField(title: "Rol" , value: .constant(viewModel.fields.role.description), edited: .constant(false), disable: viewModel.fields.isRoleDisable)
         }
         .padding(.horizontal, 10)
     }

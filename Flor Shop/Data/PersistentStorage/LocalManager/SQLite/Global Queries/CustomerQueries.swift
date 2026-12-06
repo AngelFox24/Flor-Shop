@@ -7,6 +7,7 @@ enum CustomerQueries {
         let sql = """
         SELECT
             c.customer_cic,
+            c.is_active,
             c.name,
             c.last_name,
             c.image_url,
@@ -30,8 +31,10 @@ enum CustomerQueries {
             parameters: [customerCic, companyCic],
             mapper: { cursor in
                 try Customer(
-                    id: UUID(), // id local, customer_cic es el identificador de negocio
+                    id: UUID(),
+                    // id local, customer_cic es el identificador de negocio
                     customerCic: cursor.getStringOptional(name: "customer_cic"),
+                    isActive: cursor.getBoolean(name: "is_active"),
                     name: cursor.getString(name: "name"),
                     lastName: cursor.getStringOptional(name: "last_name"),
                     imageUrl: cursor.getStringOptional(name: "image_url"),
@@ -40,7 +43,8 @@ enum CustomerQueries {
                     creditScore: cursor.getInt(name: "credit_score"),
                     dateLimit: cursor
                         .getStringOptional(name: "date_limit")
-                        .flatMap { ISO8601DateFormatter().date(from: $0) },
+                        .flatMap { ISO8601DateFormatter().date(from: $0)
+                        },
                     firstDatePurchaseWithCredit: cursor
                         .getStringOptional(name: "first_date_purchase_with_credit")
                         .flatMap { ISO8601DateFormatter().date(from: $0) },

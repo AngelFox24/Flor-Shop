@@ -4,7 +4,7 @@ import FlorShopNetworking
 
 protocol RemoteEmployeeManager {
     func save(employee: Employee) async throws
-    func invite(email: String, role: UserSubsidiaryRole) async throws
+    func invite(email: String, roleCic: String) async throws
 }
 
 final class RemoteEmployeeManagerImpl: RemoteEmployeeManager {
@@ -24,11 +24,11 @@ final class RemoteEmployeeManagerImpl: RemoteEmployeeManager {
         )
         let _: DefaultResponse = try await NetworkManager.shared.perform(request, decodeTo: DefaultResponse.self)
     }
-    func invite(email: String, role: UserSubsidiaryRole) async throws {
+    func invite(email: String, roleCic: String) async throws {
         guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
             throw LocalStorageError.invalidInput("[RemoteEmployeeManagerImpl] Scoped token is invalid")
         }
-        let request = FlorShopAuthApiRequest.registerInvitation(request: InvitationRequest(email: email, role: role), scopedToken: scopedToken.accessToken)
+        let request = FlorShopAuthApiRequest.registerInvitation(request: InvitationRequest(email: email, roleCic: roleCic), scopedToken: scopedToken.accessToken)
         let _: DefaultResponse = try await NetworkManager.shared.perform(request, decodeTo: DefaultResponse.self)
     }
 }

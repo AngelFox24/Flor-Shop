@@ -32,7 +32,7 @@ final class RegistrationViewModel {
         return RegisterStuffs(
             company: newCompany,
             subsidiary: newSubsidiary,
-            role: .manager,
+            roleCic: UUID().uuidString, //TODO: Complete this
             authProvider: authProvider,
             token: token
         )
