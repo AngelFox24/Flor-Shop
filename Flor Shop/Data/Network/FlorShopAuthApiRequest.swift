@@ -14,7 +14,7 @@ enum FlorShopAuthApiRequest {
 
 extension FlorShopAuthApiRequest: NetworkRequest {
     var url: URL? {
-        let baseUrl = AppConfig.florShopAuthBaseURL
+        let baseUrl = AppConfig.florShopCoreBaseURL
         let path: String
         switch self {
         case .auth:

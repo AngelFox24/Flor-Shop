@@ -38,15 +38,15 @@
       },
     }, {
       "kind": "remote",
-      "repository": "https://github.com/AngelFox24/florshop-dtos.git",
-      "version": {
-        "revision": "9c1fc648c7aa28c51018cb9f8bc3ab0c079e66aa",
-      },
-    }, {
-      "kind": "remote",
       "repository": "https://github.com/AngelFox24/florshop-networking.git",
       "version": {
         "version": "0.0.7",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/AngelFox24/florshop-dtos.git",
+      "version": {
+        "revision": "7dbd24d9384ab110e87af41baa24265fbf5e2ccc",
       },
     },
   ],
@@ -1137,7 +1137,6 @@
       ],
     },
     { "kind": "group", "name": "Frameworks" },
-    { "path": "<PROJECT>/../florshop-dtos" },
   ],
   "targets": [
     {

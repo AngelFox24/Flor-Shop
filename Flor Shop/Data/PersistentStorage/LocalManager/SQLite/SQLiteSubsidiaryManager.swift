@@ -44,9 +44,11 @@ final class SQLiteSubsidiaryManager: LocalSubsidiaryManager {
     private func subsidiaryExists() async throws -> Bool {
         let sql = """
             SELECT 1
-            FROM subsidiaries
-            WHERE subsidiary_cic = ?
-              AND company_cic = ?
+            FROM subsidiaries sb
+            INNER JOIN companies cp
+                ON cp.id = sb.company_id
+            WHERE sb.subsidiary_cic = ?
+              AND cp.company_cic = ?
             LIMIT 1
             """
         

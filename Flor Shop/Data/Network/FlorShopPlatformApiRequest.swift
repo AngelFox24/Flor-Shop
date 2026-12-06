@@ -8,7 +8,7 @@ enum FlorShopPlatformApiRequest {
 
 extension FlorShopPlatformApiRequest: NetworkRequest {
     var url: URL? {
-        let baseUrl = AppConfig.florShopPlatformBaseURL
+        let baseUrl = AppConfig.florShopCoreBaseURL
         let path: String
         switch self {
         case .getVersionStatus:

@@ -27,7 +27,6 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                        e.employee_cic,
                        e.name,
                        e.last_name,
-                       e.email,
                        e.phone_number,
                        e.image_url,
                        es.is_active,
@@ -35,7 +34,7 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                        rl.role_name,
                        rl.is_active
                     FROM employees e
-                    INNER JOIN employees_subsidiaries es
+                    INNER JOIN employee_subsidiaries es
                         ON es.employee_id = e.id
                     INNER JOIN roles rl
                         ON rl.id = es.role_id

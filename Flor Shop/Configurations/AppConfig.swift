@@ -13,12 +13,6 @@ enum AppConfig {
         }
         return url
     }()
-    static let florShopAuthBaseURL: String = {
-        guard let url = AppConfig.infoDict["FLORSHOP_AUTH_BASE_URL"] as? String else {
-            fatalError("FLORSHOP_AUTH_BASE_URL not found")
-        }
-        return url
-    }()
     static let florShopImagesBaseURL: String = {
         guard let url = AppConfig.infoDict["FLORSHOP_IMAGES_BASE_URL"] as? String else {
             fatalError("FLORSHOP_IMAGES_BASE_URL not found")
@@ -28,12 +22,6 @@ enum AppConfig {
     static let powerSyncWS: String = {
         guard let url = AppConfig.infoDict["FLORSHOP_SYNC_WS"] as? String else {
             fatalError("FLORSHOP_SYNC_WS not found")
-        }
-        return url
-    }()
-    static let florShopPlatformBaseURL: String = {
-        guard let url = AppConfig.infoDict["FLORSHOP_PLATFORM_BASE_URL"] as? String else {
-            fatalError("FLORSHOP_PLATFORM_BASE_URL not found")
         }
         return url
     }()
