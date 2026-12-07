@@ -13,47 +13,71 @@ struct DropDownView<T: Listable>: View {
     @Environment(\.colorScheme) private var scheme
     @SceneStorage("drop_down_zindex") private var index = 1000.0
     @State private var zIndex: Double = 1000.0
+    // Floating title Properties
+    private let fieldHeight: CGFloat = 42
+    private let floatingTitleSpace: CGFloat = 24
+    private var isTitleFloating: Bool { selection != nil }
+    /// When the options open towards the top they cover the floating title, so the title must stay behind them
+    private var keepsTitleBehindOptions: Bool { showOptions && anchor == .top }
     var body: some View {
         GeometryReader {
             let size = $0.size
-            VStack(spacing: 0) {
-                if showOptions && anchor == .top {
-                    OptionView()
-                }
-                HStack(alignment: .center, spacing: 0) {
-                    Spacer()
-                    Text(selection?.name ?? hind)
-                        .font(.custom("Artifika-Regular", size: 20))
-                        .foregroundStyle(selection == nil ? Color.textFieldTittle : Color.black)
-                        .lineLimit(1)
-                    Spacer()
-                    Image(systemName: "chevron.down")
-                        .font(.title3)
-                        .foregroundStyle(selection == nil ? .gray : Color.primary)
-                        .rotationEffect(.init(degrees: showOptions ? -180 : 0))
-                }
-                .padding(.horizontal, 15)
-                .frame(width: size.width, height: size.height)
-                .background(scheme == .dark ? .black : .white)
-                .contentShape(.rect)
-                .onTapGesture {
-                    index += 1
-                    zIndex = index
-                    withAnimation(.snappy) {
-                        showOptions.toggle()
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    if showOptions && anchor == .top {
+                        OptionView()
+                    }
+                    HStack(alignment: .center, spacing: 0) {
+                        Spacer()
+                        Text(selection?.name ?? "")
+                            .font(.custom("Artifika-Regular", size: 20))
+                            .foregroundStyle(Color.black)
+                            .lineLimit(1)
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .font(.title3)
+                            .foregroundStyle(selection == nil ? .gray : Color.primary)
+                            .rotationEffect(.init(degrees: showOptions ? -180 : 0))
+                    }
+                    .padding(.horizontal, 15)
+                    .frame(width: size.width, height: fieldHeight)
+                    .background(scheme == .dark ? .black : .white)
+                    .contentShape(.rect)
+                    .onTapGesture {
+                        index += 1
+                        zIndex = index
+                        withAnimation(.snappy) {
+                            showOptions.toggle()
+                        }
+                    }
+                    .zIndex(10)
+                    if showOptions && anchor == .bottom {
+                        OptionView()
                     }
                 }
-                .zIndex(10)
-                if showOptions && anchor == .bottom {
-                    OptionView()
-                }
+                .clipped()
+                .contentShape(.rect)
+                .background((scheme == .dark ? Color.black : Color.white).shadow(.drop(color: .primary.opacity(0.15), radius: 4)), in: .rect(cornerRadius: cornerRadius))
+                .frame(height: fieldHeight, alignment: anchor == .top ? .bottom : .top)
+                .padding(.top, floatingTitleSpace)
+                .zIndex(keepsTitleBehindOptions ? 1 : 0)
+                
+                /// Floating title: it starts centered in the selector and moves up to the title position once an option is selected
+                Text(hind)
+                    .font(.custom("Artifika-Regular", size: isTitleFloating ? 14 : 20))
+                    .foregroundStyle(Color.textFieldTittle)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: isTitleFloating ? .leading : .center)
+                    .padding(.horizontal, isTitleFloating ? 10 : 0)
+                    .frame(height: fieldHeight)
+                    .offset(y: floatingTitleSpace + (isTitleFloating ? -34 : 0))
+                    .opacity(keepsTitleBehindOptions ? 0 : 1)
+                    .allowsHitTesting(false)
+                    .animation(.easeOut(duration: 0.2), value: isTitleFloating)
+                    .animation(.easeOut(duration: 0.2), value: keepsTitleBehindOptions)
             }
-            .clipped()
-            .contentShape(.rect)
-            .background((scheme == .dark ? Color.black : Color.white).shadow(.drop(color: .primary.opacity(0.15), radius: 4)), in: .rect(cornerRadius: cornerRadius))
-            .frame(height: size.height, alignment: anchor == .top ? .bottom : .top)
         }
-        .frame(height: 42)
+        .frame(height: fieldHeight + floatingTitleSpace)
         .zIndex(zIndex)
     }
     
@@ -71,7 +95,7 @@ struct DropDownView<T: Listable>: View {
                         Spacer(minLength: 0)
                         Image(systemName: "checkmark")
                             .foregroundStyle(Color.primary)
-                            .font(.caption)
+                            .font(.body)
                             .opacity(selection?.identifier == option.identifier ? 1 : 0)
                     }
                     .foregroundStyle(selection?.identifier == option.identifier ? Color.primary : Color.gray)
@@ -130,5 +154,5 @@ struct DropDownView<T: Listable>: View {
         CustomTextField(value: $name, edited: $ed)
         Spacer()
     }
-    .background(Color.gray)
+//    .background(Color.gray)
 }
