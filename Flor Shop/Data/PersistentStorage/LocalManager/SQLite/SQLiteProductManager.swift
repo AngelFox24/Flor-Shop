@@ -158,7 +158,7 @@ final class SQLiteProductManager: LocalProductManager {
             \(whereSQL)
             \(orderBySQL)
             """
-
+        print("[SQLiteProductManager] watchProducts query: \(sql)")
         return try db.watch(
             sql: sql,
             parameters: parameters,

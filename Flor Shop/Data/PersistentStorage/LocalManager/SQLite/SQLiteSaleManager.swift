@@ -45,10 +45,11 @@ final class SQLiteSaleManager: LocalSaleManager {
                     s.sale_date
                 FROM sale_details sd
                 JOIN sales s ON s.id = sd.sale_id
-                WHERE \(interval.whereClause)
-                  AND s.subsidiary_cic = ?
+                JOIN employee_subsidiaries es ON es.id = s.employee_subsidiary_id
+                JOIN subsidiaries sb ON sb.id = es.subsidiary_id
+                WHERE \(interval.whereClause) AND sb.subsidiary_cic = ?
             """
-
+            print("[SQLiteSaleManager] getSalesDetailsHistoric: query: \(sql)")
             var parameters: [Any?] = [dateString, sessionConfig.subsidiaryCic]
 
             if let sale = sale {
@@ -111,9 +112,10 @@ final class SQLiteSaleManager: LocalSaleManager {
                     sd.unit_type
                 FROM sale_details sd
                 JOIN sales s ON s.id = sd.sale_id
-                WHERE \(interval.whereClause) AND s.subsidiary_cic = ?
+                JOIN employee_subsidiaries es ON es.id = s.employee_subsidiary_id
+                JOIN subsidiaries sb ON sb.id = es.subsidiary_id
+                WHERE \(interval.whereClause) AND sb.subsidiary_cic = ?
             """
-        
         var parameters: [Any?] = [dateString, sessionConfig.subsidiaryCic]
         
         if let sale = sale {
@@ -132,7 +134,7 @@ final class SQLiteSaleManager: LocalSaleManager {
         
         let finalSql = sql
         let finalParameters = parameters
-        
+        print("[SQLiteSaleManager] getSalesDetailsGroupedByProduct query: \(finalSql), parameters: \(finalParameters)")
         return try await db.readTransaction { tx in
             try tx.getAll(
                 sql: finalSql,
@@ -168,15 +170,18 @@ final class SQLiteSaleManager: LocalSaleManager {
         let offset = (page - 1) * pageSize
         
         var sql = """
-                SELECT
-                  COALESCE(s.customer_cic, 'UNASSIGNED') AS customer_cic,
-                  SUM(sd.quantity_sold) AS total_quantity,
-                  SUM(sd.subtotal) AS total_income,
-                  sd.unit_type
-                FROM sale_details sd
-                JOIN sales s ON s.id = sd.sale_id
-                WHERE \(interval.whereClause) AND s.subsidiary_cic = ?
-            """
+        SELECT
+          COALESCE(cs.customer_cic, 'UNASSIGNED') AS customer_cic,
+          SUM(sd.quantity_sold) AS total_quantity,
+          SUM(sd.subtotal) AS total_income,
+          sd.unit_type
+        FROM sale_details sd
+        JOIN sales s ON s.id = sd.sale_id
+        JOIN employee_subsidiaries es ON es.id = s.employee_subsidiary_id
+        LEFT JOIN customers cs ON cs.id = s.customer_id
+        JOIN subsidiaries sb ON sb.id = es.subsidiary_id
+        WHERE \(interval.whereClause) AND sb.subsidiary_cic = ?
+        """
         
         var parameters: [Any?] = [dateString, sessionConfig.subsidiaryCic]
         
@@ -186,7 +191,7 @@ final class SQLiteSaleManager: LocalSaleManager {
         }
         
         sql += """
-                GROUP BY s.customer_cic
+                GROUP BY cs.customer_cic
                 ORDER BY \(order.orderByClause)
                 LIMIT ? OFFSET ?
             """
@@ -196,37 +201,41 @@ final class SQLiteSaleManager: LocalSaleManager {
         
         let finalSql = sql
         let finalParameters = parameters
-        
+        print("[SQLiteSaleManager] getSalesDetailsGroupedByCustomer query: \(finalSql), parameters: \(finalParameters)")
         return try await db.readTransaction { tx in
-            try tx.getAll(
-                sql: finalSql,
-                parameters: finalParameters,
-                mapper: { cursor in
-                    let customerCic = try cursor.getString(name: "customer_cic")
-                    let pruductName: String
-                    let imageUrl: String?
-                    if customerCic == "UNASSIGNED" {
-                        pruductName = "Venta sin cliente"
-                        imageUrl = nil
-                    } else {
-                        let customerEntity = try CustomerQueries.getCustomer(customerCic: customerCic, companyCic: self.sessionConfig.companyCic, tx: tx)
-                        pruductName = customerEntity.name + " \(customerEntity.lastName, default: "")"
-                        imageUrl = customerEntity.imageUrl
+            do {
+                return try tx.getAll(
+                    sql: finalSql,
+                    parameters: finalParameters,
+                    mapper: { cursor in
+                        let customerCic = try cursor.getString(name: "customer_cic")
+                        let pruductName: String
+                        let imageUrl: String?
+                        if customerCic == "UNASSIGNED" {
+                            pruductName = "Venta sin cliente"
+                            imageUrl = nil
+                        } else {
+                            let customerEntity = try CustomerQueries.getCustomer(customerCic: customerCic, companyCic: self.sessionConfig.companyCic, tx: tx)
+                            pruductName = customerEntity.name + " \(customerEntity.lastName, default: "")"
+                            imageUrl = customerEntity.imageUrl
+                        }
+                        return try SaleDetail(
+                            id: UUID(),
+                            imageUrl: imageUrl,
+                            productName: pruductName,
+                            unitType: UnitType(rawValue: cursor.getString(name: "unit_type")) ?? .unit,
+                            unitCost: Money(0),
+                            unitPrice: Money(0),
+                            quantitySold: cursor.getInt(name: "total_quantity"),
+                            paymentType: .cash,
+                            saleDate: date,
+                            subtotal: Money(cursor.getInt(name: "total_income"))
+                        )
                     }
-                    return try SaleDetail(
-                        id: UUID(),
-                        imageUrl: imageUrl,
-                        productName: pruductName,
-                        unitType: UnitType(rawValue: cursor.getString(name: "unit_type")) ?? .unit,
-                        unitCost: Money(0),
-                        unitPrice: Money(0),
-                        quantitySold: cursor.getInt(name: "total_quantity"),
-                        paymentType: .cash,
-                        saleDate: date,
-                        subtotal: Money(cursor.getInt(name: "total_income"))
-                    )
-                }
-            )
+                )
+            } catch {
+                throw LocalStorageError.fetchFailed("Error en getAll error: \(error)")
+            }
         }
     }
     

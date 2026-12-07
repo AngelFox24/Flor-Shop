@@ -9,6 +9,7 @@ enum CartQueries {
         let customerCic: String?
     }
     static func getCart(employeeCic: String, subsidiaryCic: String, tx: Transaction) throws -> Car {
+        print("[CartQueries] getCart: employeeCic: \(employeeCic), subsidiaryCic: \(subsidiaryCic)")
         let sql = """
                 SELECT c.id, c.customer_cic
                 FROM cart c
@@ -42,6 +43,7 @@ enum CartQueries {
         )
     }
     static func getCart2(employeeCic: String, subsidiaryCic: String, tx: Transaction) throws -> Car {
+        print("[CartQueries] getCart2: employeeCic: \(employeeCic), subsidiaryCic: \(subsidiaryCic)")
         let checkCartSQL = """
             SELECT c.id, c.customer_cic
             FROM cart c

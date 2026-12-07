@@ -104,6 +104,7 @@ enum CartDetailQueries {
         )
     }
     static func getCartDetail(cartId: String, productCic: String, subsidiaryCic: String, tx: Transaction) throws -> CartDetail? {
+        print("[CartDetailQueries] getCartDetail: productCic\(productCic), subsidiaryCic: \(subsidiaryCic)")
         let checkCartSQL = """
             SELECT cd.id, cd.quantity, cd.product_cic
             FROM cart_detail cd
@@ -147,6 +148,7 @@ enum CartDetailQueries {
         }
     }
     static func insertCartDetail(cartId: String, productCic: String, tx: Transaction) throws {
+        print("[CartDetailQueries] insertCartDetail: productCic\(productCic)")
         let sql = """
                 INSERT INTO cart_detail (
                     id,

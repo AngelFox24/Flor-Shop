@@ -22,7 +22,8 @@ enum CustomerQueries {
             c.is_credit_limit_active,
             c.is_date_limit_active
         FROM customers c
-        WHERE c.customer_cic = ? AND c.company_cic = ?
+        JOIN companies co ON co.id = c.company_id
+        WHERE c.customer_cic = ? AND co.company_cic = ?
         LIMIT 1
         """
         

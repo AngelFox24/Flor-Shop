@@ -53,6 +53,7 @@ struct SaleProductView: View {
 //    }
     private func watchProducts() async {
         do {
+            print("[SaleProductView] watchProducts")
             try await self.productViewModel.watchProducts()
         } catch {
             self.overlayViewModel.showAlert(

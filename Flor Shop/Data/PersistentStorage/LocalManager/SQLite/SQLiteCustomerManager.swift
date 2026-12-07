@@ -73,7 +73,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
         parameters.append(pageSize)
         parameters.append(offset)
         let finalParameters = parameters
-        
+        print("[SQLiteCustomerManager] getCustomers: query: \(sql), params: \(finalParameters)")
         return try await db.readTransaction { tx in
             try tx.getAll(
                 sql: sql,

@@ -18,7 +18,7 @@ protocol LocalCartManager {
     func emptyCart() async throws
     func getCartQuantity() async throws -> Int
     func setCustomerInCart(customerCic: String?) async throws
-    func createCartIfNotExists() async throws
+//    func createCartIfNotExists() async throws
 }
 
 final class SQLiteCartManager: LocalCartManager {
@@ -35,7 +35,7 @@ final class SQLiteCartManager: LocalCartManager {
         return try await self.db.writeTransaction { tx in
             try self.createCartModel(tx: tx)
             try self.createCartDetailModel(tx: tx)
-//            try self.createCartIfNotExists(tx: tx)
+            try self.createCartIfNotExists(tx: tx)
             let tables = try tx.getAll(
                 sql: "SELECT name FROM sqlite_master WHERE type='table'",
                 parameters: [],
@@ -193,8 +193,7 @@ final class SQLiteCartManager: LocalCartManager {
             }
         }
     }
-    func createCartIfNotExists() async throws {
-        try await self.db.writeTransaction { tx in
+    func createCartIfNotExists(tx: Transaction) throws {
             let checkCartSQL = """
                 SELECT id
                 FROM cart
@@ -222,7 +221,6 @@ final class SQLiteCartManager: LocalCartManager {
                 print("[SQLiteCartManager] Creating new cart")
                 try self.insertEmptyCart(tx: tx)
             }
-        }
     }
     //MARK: Private funtions
     private func createCartModel(tx: Transaction) throws {
@@ -266,6 +264,7 @@ final class SQLiteCartManager: LocalCartManager {
         }
     }
     private func getCartWithoutDetails(tx: Transaction) throws -> Car {
+        print("[SQLiteCartManager] getCartWithoutDetails")
         let sql = """
             SELECT id
             FROM cart
