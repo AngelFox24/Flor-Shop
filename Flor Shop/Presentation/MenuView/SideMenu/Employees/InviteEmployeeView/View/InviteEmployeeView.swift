@@ -2,6 +2,7 @@ import SwiftUI
 import FlorShopDTOs
 
 struct InviteEmployeeView: View {
+    @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) private var router
     @Environment(OverlayViewModel.self) private var overlayViewModel
     @State var viewModel: InviteEmployeeViewModel
@@ -14,6 +15,9 @@ struct InviteEmployeeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 MainConfirmationToolbar(disabled: false, action: inviteEmployee)
+            }
+            .task {
+                await self.viewModel.loadInitialData(dismiss: dismiss)
             }
     }
     
@@ -28,7 +32,7 @@ struct InviteEmployeeView: View {
                 print("Error al registrar invitacion de empleado: \(error.localizedDescription)")
                 self.overlayViewModel.showAlert(
                     title: "Error",
-                    message: "Ha ocurrido un error al registrar invitacion de empleado.",
+                    message: "Error al registrar invitacion de empleado: \(error.localizedDescription)",
                     primary: ConfirmAction(
                         title: "Aceptar",
                         action: {
@@ -55,14 +59,7 @@ struct InviteEmployeeListController: View {
         ScrollView {
             LazyVStack(spacing: 10) {
                 CustomTextField(title: "Correo" , value: $viewModel.email, edited: .constant(false))
-                DropDownView(
-                    hind: "Role",
-                    options: [Local(name: "Youtube"),
-                                    Local(name: "Google"),
-                                    Local(name: "Apple")],//TODO: Fix this
-                    anchor: .bottom,
-                    selection: $viewModel.role
-                )
+                DropDownView(hind: "Role", options: viewModel.availableRoles, anchor: .bottom, selection: $viewModel.currentRole)
             }
         }
         .padding(.horizontal, 10)
