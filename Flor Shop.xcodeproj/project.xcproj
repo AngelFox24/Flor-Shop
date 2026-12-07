@@ -142,6 +142,7 @@
                 { "path": "EmployeeRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "CarRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "ProductRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "RoleRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "SaleRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "ImageRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "AppConfigRepository.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -187,6 +188,7 @@
                         { "path": "SQLiteSubsidiaryManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "SQLiteCustomerManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "SQLiteProductManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SQLiteRoleManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "SQLiteSaleManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "SQLiteCartManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                       ],
@@ -320,6 +322,7 @@
                   "path": "Subsidiary",
                   "children": [
                     { "path": "CreateSubsidiaryUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RolesUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                   ],
                 }, {
                   "kind": "group",

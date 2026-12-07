@@ -20,9 +20,11 @@ struct DropDownView<T: Listable>: View {
                 if showOptions && anchor == .top {
                     OptionView()
                 }
-                HStack(spacing: 0) {
+                HStack(alignment: .center, spacing: 0) {
+                    Spacer()
                     Text(selection?.name ?? hind)
-                        .foregroundStyle(selection == nil ? .gray : Color.primary)
+                        .font(.custom("Artifika-Regular", size: 20))
+                        .foregroundStyle(selection == nil ? Color.textFieldTittle : Color.black)
                         .lineLimit(1)
                     Spacer()
                     Image(systemName: "chevron.down")
@@ -51,7 +53,7 @@ struct DropDownView<T: Listable>: View {
             .background((scheme == .dark ? Color.black : Color.white).shadow(.drop(color: .primary.opacity(0.15), radius: 4)), in: .rect(cornerRadius: cornerRadius))
             .frame(height: size.height, alignment: anchor == .top ? .bottom : .top)
         }
-        .frame(height: 50)
+        .frame(height: 42)
         .zIndex(zIndex)
     }
     
@@ -61,18 +63,19 @@ struct DropDownView<T: Listable>: View {
         let maxLines = 5
         VStack(spacing: 10) {
             ScrollView {
-                ForEach(options, id: \.id) { option in
+                ForEach(options, id: \.identifier) { option in
                     HStack(spacing: 0) {
                         Text(option.name)
+                            .font(.custom("Artifika-Regular", size: 20))
                             .lineLimit(1)
                         Spacer(minLength: 0)
                         Image(systemName: "checkmark")
                             .foregroundStyle(Color.primary)
                             .font(.caption)
-                            .opacity(selection?.id == option.id ? 1 : 0)
+                            .opacity(selection?.identifier == option.identifier ? 1 : 0)
                     }
-                    .foregroundStyle(selection?.id == option.id ? Color.primary : Color.gray)
-                    .animation(.none, value: selection?.id)
+                    .foregroundStyle(selection?.identifier == option.identifier ? Color.primary : Color.gray)
+                    .animation(.none, value: selection?.identifier)
                     .frame(height: 40)
                     .contentShape(.rect)
                     .onTapGesture {
@@ -97,42 +100,35 @@ struct DropDownView<T: Listable>: View {
     }
 }
 
-//#Preview {
-//    @Previewable @State var selected: Local?
-//    @Previewable @State var selected2: Local?
-//    VStack {
-//        DropDownView(
-//            hind: "Select",
-//            options: [
-//            ],
-//            selection: $selected
-//        )
-//        DropDownView(
-//            hind: "Select",
-//            options: [
-//                Local(codLocal: "Youtube"),
-//                Local(codLocal: "Google"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple"),
-//                Local(codLocal: "Apple2")
-//            ],
-//            anchor: .top,
-//            selection: $selected2
-//        )
-//        Button {
-//            
-//        } label: {
-//            Text("Click me")
-//        }
-//
-//    }
-//}
+#Preview {
+    @Previewable @State var selected2: Local?
+    @Previewable @State var name = ""
+    @Previewable @State var ed = false
+    VStack {
+        Spacer()
+        DropDownView(
+            hind: "Select",
+            options: [
+                Local(name: "Youtube"),
+                Local(name: "Google"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple"),
+                Local(name: "Apple2")
+            ],
+            anchor: .top,
+            selection: $selected2
+        )
+        CustomTextField(value: $name, edited: $ed)
+        Spacer()
+    }
+    .background(Color.gray)
+}

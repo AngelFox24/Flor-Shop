@@ -1,4 +1,4 @@
 protocol Listable: Hashable, Equatable {
-    var id: String { get }
+    var identifier: String { get }
     var name: String { get }
 }

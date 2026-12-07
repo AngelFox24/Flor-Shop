@@ -54,8 +54,8 @@ struct EmployeeListController: View {
                             imageUrl: employee.imageUrl,
                             topStatusColor: .green,
                             topStatus: "Falta de estatus",
-                            mainText: employee.name + " " + (employee.lastName ?? ""),
-                            secondaryText: "Falta",
+                            mainText: employee.name + " " + (employee.lastName),
+                            secondaryText: employee.role.roleName,
                             size: 80
                         )
                         .listRowSeparator(.hidden)

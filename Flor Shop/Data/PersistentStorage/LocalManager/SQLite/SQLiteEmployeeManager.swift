@@ -32,7 +32,8 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                        es.is_active,
                        rl.role_cic,
                        rl.role_name,
-                       rl.is_active
+                       rl.is_active,
+                       rl.is_system_role
                     FROM employees e
                     INNER JOIN employee_subsidiaries es
                         ON es.employee_id = e.id
@@ -50,6 +51,7 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                         roleCic: cursor.getString(name: "role_cic"),
                         roleName: cursor.getString(name: "role_name"),
                         isActive: cursor.getBoolean(name: "is_active"),
+                        isSystemRole: cursor.getBoolean(name: "is_system_role"),
                         permissions: []
                     )
                     return try EmployeeRow(
@@ -70,6 +72,7 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                     Employee(
                         id: UUID(),
                         employeeCic: employeeRow.employeeCic,
+                        isOwnProfile: employeeRow.employeeCic == self.sessionConfig.employeeCic,
                         name: employeeRow.name,
                         lastName: employeeRow.lastName,
                         identities: employeeEntities,
@@ -96,7 +99,8 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                     es.is_active,
                     rl.role_cic,
                     rl.role_name,
-                    rl.is_active
+                    rl.is_active,
+                    rl.is_system_role
                 FROM employees e
                 INNER JOIN employee_subsidiaries es
                     ON es.employee_id = e.id
@@ -120,6 +124,7 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
                         roleCic: cursor.getString(name: "role_cic"),
                         roleName: cursor.getString(name: "role_name"),
                         isActive: cursor.getBoolean(name: "is_active"),
+                        isSystemRole: cursor.getBoolean(name: "is_system_role"),
                         permissions: []
                     )
                     return try EmployeeRow(
@@ -140,6 +145,7 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
             return Employee(
                 id: UUID(),
                 employeeCic: employeeR.employeeCic,
+                isOwnProfile: employeeR.employeeCic == self.sessionConfig.employeeCic,
                 name: employeeR.name,
                 lastName: employeeR.lastName,
                 identities: employeeEntities,

@@ -4,6 +4,7 @@ import FlorShopDTOs
 struct Employee: Identifiable {
     var id: UUID
     let employeeCic: String?
+    let isOwnProfile: Bool
     var name: String
     var lastName: String
     var identities: [EmployeeIdentity]

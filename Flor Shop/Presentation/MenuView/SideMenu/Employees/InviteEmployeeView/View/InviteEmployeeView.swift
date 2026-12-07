@@ -71,7 +71,7 @@ struct InviteEmployeeListController: View {
 }
 
 struct Local: Listable {
-    let id: String = UUID().uuidString
+    let identifier: String = UUID().uuidString
     let name: String
 }
 

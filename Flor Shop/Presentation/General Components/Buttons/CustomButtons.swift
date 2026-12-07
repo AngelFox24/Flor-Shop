@@ -70,7 +70,7 @@ struct CustomButton6: View {
 
 #Preview {
     VStack(spacing: 10, content: {
-        CustomButton1(text: "Limpiar")
+        CustomButton1(text: "Limpiar No")
         CustomButton2(text: "Limpiar")
         CustomButton4(simbol: "plus")
         CustomButton6(simbol: "chevron.backward")

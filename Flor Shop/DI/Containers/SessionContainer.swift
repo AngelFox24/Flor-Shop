@@ -14,6 +14,7 @@ final class SessionContainer {
     private let sqlLiteProductManager: LocalProductManager
     private let sqlLiteCartManager: LocalCartManager
     private let sqlLiteSaleManager: LocalSaleManager
+    private let sqlLiteRoleManager: LocalRoleManager
     //Remote Managers
     private let remoteImageManager: RemoteImageManagerImpl
     private let remoteProductManager: RemoteProductManagerImpl
@@ -31,6 +32,7 @@ final class SessionContainer {
     let cartRepository: CarRepository
     let salesRepository: SaleRepository
     let imageRepository: ImageRepository
+    let roleRepository: RoleRepository
     let powerSyncService: PowerSyncService
     init(sessionConfig: SessionConfig) {
         self.session = sessionConfig
@@ -45,6 +47,7 @@ final class SessionContainer {
         self.sqlLiteProductManager = SQLiteProductManager(sessionConfig: sessionConfig, db: powerSyncService.db)
         self.sqlLiteCartManager = SQLiteCartManager(sessionConfig: sessionConfig, db: powerSyncService.db)
         self.sqlLiteSaleManager = SQLiteSaleManager(sessionConfig: sessionConfig, db: powerSyncService.db)
+        self.sqlLiteRoleManager = SQLiteRoleManager(sessionConfig: sessionConfig, db: powerSyncService.db)
         //MARK: Remote Managers
         self.remoteImageManager = RemoteImageManagerImpl()
         self.remoteProductManager = RemoteProductManagerImpl(sessionConfig: sessionConfig)
@@ -62,6 +65,7 @@ final class SessionContainer {
         self.cartRepository = CarRepositoryImpl(localManager: sqlLiteCartManager)
         self.salesRepository = SaleRepositoryImpl(localManager: sqlLiteSaleManager, remoteManager: remoteSaleManager, localCartManager: sqlLiteCartManager)
         self.imageRepository = ImageRepositoryImpl(localManager: localImageManager, remoteManager: remoteImageManager)
+        self.roleRepository = RoleRepositoryImpl(localManager: sqlLiteRoleManager)
     }
 }
 

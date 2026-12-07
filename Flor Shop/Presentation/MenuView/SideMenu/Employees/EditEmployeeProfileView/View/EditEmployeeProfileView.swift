@@ -51,11 +51,12 @@ struct EditEmployeeProfileListView: View {
             )
             .photosPicker(isPresented: $viewModel.fields.isShowingPicker, selection: $viewModel.selectionImage, matching: .any(of: [.images, .screenshots]))
             .disabled(viewModel.fields.isPickerDisable)
+            //TODO: Cambiar CustomTextField por otro que solo muestre texto sin editar solo para los que definitivamente no se editaran
             CustomTextField(title: "Nombre" , value: $viewModel.fields.name, edited: .constant(false), disable: viewModel.fields.isNameDisable)
             CustomTextField(title: "Apellidos" , value: $viewModel.fields.lastName, edited: .constant(false), disable: viewModel.fields.isLastNameDisable)
             CustomTextField(title: "Correo" , value: $viewModel.fields.email, edited: .constant(false), disable: viewModel.fields.isEmailDisable)
             CustomTextField(title: "Móvil" , value: $viewModel.fields.phone, edited: .constant(false), disable: viewModel.fields.isPhoneDisable)
-//            CustomTextField(title: "Rol" , value: .constant(viewModel.fields.role.description), edited: .constant(false), disable: viewModel.fields.isRoleDisable)
+            DropDownView(hind: "Role", options: viewModel.availableRoles, anchor: .bottom, selection: $viewModel.currentRole)
         }
         .padding(.horizontal, 10)
     }

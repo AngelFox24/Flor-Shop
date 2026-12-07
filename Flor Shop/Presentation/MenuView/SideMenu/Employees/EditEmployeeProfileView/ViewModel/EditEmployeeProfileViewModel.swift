@@ -21,18 +21,23 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
             setImage(from: selectionImage)
         }
     }
+    var availableRoles: [Role] = []
+    var currentRole: Role?
     var editEmployeeTransaction: EditEmployeeTransaction = .none
     private let saveImageUseCase: SaveImageUseCase
     private let createEmployeeUseCase: CreateEmployeeUseCase
     private let getEmployeesUseCase: GetEmployeesUseCase
+    private let rolesUseCase: RolesUseCase
     init(
         saveImageUseCase: SaveImageUseCase,
         createEmployeeUseCase: CreateEmployeeUseCase,
-        getEmployeesUseCase: GetEmployeesUseCase
+        getEmployeesUseCase: GetEmployeesUseCase,
+        rolesUseCase: RolesUseCase
     ) {
         self.saveImageUseCase = saveImageUseCase
         self.createEmployeeUseCase = createEmployeeUseCase
         self.getEmployeesUseCase = getEmployeesUseCase
+        self.rolesUseCase = rolesUseCase
     }
     @MainActor
     func saveEmployeeTransaccion(dismiss: DismissAction) {
@@ -64,6 +69,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         self.fields.phone = employee.phoneNumber ?? ""
         self.fields.name = employee.name
         self.fields.employeeCic = employee.employeeCic ?? ""
+        self.currentRole = employee.role
         
         if let imageUrlString = employee.imageUrl,
            let imageUrl = URL(string: imageUrlString) {
@@ -115,6 +121,8 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         do {
             let employee = try await self.getEmployeesUseCase.getEmployee(employeeCic: employeeCic)
             let isOwnProfile = self.getEmployeesUseCase.isOwnProfile(employeeCic: employeeCic)
+            let allRoles = try await self.rolesUseCase.getAllActiveRolesWithoutPermissions()
+            self.availableRoles = allRoles
             try await self.setEmployeeField(employee: employee, isOwnProfile: isOwnProfile)
         } catch {
             print("Error: \(error.localizedDescription)")
@@ -122,7 +130,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
                 dismiss()
                 self?.dismissAlert()
             }))
-            await showAlert(alertInfo: alertInfo)
+            showAlert(alertInfo: alertInfo)
         }
     }
     func saveSelectedImage() async throws {
@@ -161,7 +169,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
                 self?.dismissAlert()
                 dismiss()
             }))
-            await showAlert(alertInfo: alertInfo)
+            showAlert(alertInfo: alertInfo)
         }
     }
     private func getEmployee(imageUrl: String? = nil) throws -> Employee {
@@ -171,12 +179,13 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         } else {
             employeeCic = self.fields.employeeCic
         }
-        guard let role = fields.role else {
+        guard let role = self.currentRole else {
             throw PresentationError.imcompleteFields("Un rol debe asignarse al empleado")
         }
         return Employee(
             id: UUID(),
-            employeeCic: employeeCic,//nil porque es completar registro
+            employeeCic: employeeCic,
+            isOwnProfile: false,
             name: self.fields.name,
             lastName: self.fields.lastName,
             identities: [],
@@ -221,6 +230,5 @@ struct EditEmployeeProfileFields {
     var isEmailDisable: Bool = false
     var phone: String = ""
     var isPhoneDisable: Bool = false
-    var role: Role? = nil
     var isRoleDisable: Bool = false
 }
