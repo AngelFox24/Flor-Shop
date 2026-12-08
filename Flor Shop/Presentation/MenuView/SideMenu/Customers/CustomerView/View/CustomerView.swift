@@ -1,29 +1,31 @@
 import SwiftUI
 
 struct CustomerView: View {
-    @State var customerViewModel: CustomerViewModel
+    @State var viewModel: CustomerViewModel
     let showMenu: () -> Void
     init(
         ses: SessionContainer,
         showMenu: @escaping () -> Void
     ) {
-        self.customerViewModel = CustomerViewModelFactory.getCustomerViewModelFactory(sessionContainer: ses)
+        self.viewModel = CustomerViewModelFactory.getCustomerViewModelFactory(sessionContainer: ses)
         self.showMenu = showMenu
     }
     var body: some View {
-        CustomerListController(customerViewModel: $customerViewModel)
+        CustomerListController(customerViewModel: $viewModel)
             .padding(.horizontal, 10)
             .navigationTitle("Clientes")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $customerViewModel.searchText, placement: .toolbar)
+            .disabled(viewModel.isLoading)
+            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
+            .searchable(text: $viewModel.searchText, placement: .toolbar)
             .searchToolbarBehavior(.minimize)
             .toolbar {
                 LogoToolBar(action: showMenu)
-                CustomerTopToolbar(viewModel: $customerViewModel)
+                CustomerTopToolbar(viewModel: $viewModel)
                 MainBottomToolbar(destination: .addCustomer)
             }
             .task {
-                customerViewModel.updateUI()
+                viewModel.updateUI()
             }
     }
 }

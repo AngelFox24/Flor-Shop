@@ -18,12 +18,10 @@ struct EditEmployeeProfileView: View {
             .disabled(viewModel.isLoading)
             .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
             .toolbar {
-                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: { viewModel.saveEmployeeTransaccion(dismiss: dismiss) })
+                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
             }
-            .task(id: self.viewModel.editEmployeeTransaction) {
-                guard case let .edit(employeeCic) = viewModel.editEmployeeTransaction else { return }
-                await self.viewModel.saveEmployeeProfile(employeeCic: employeeCic, dismiss: dismiss)
-                self.viewModel.editEmployeeTransaction = .none
+            .saveTransactionTask(viewModel) {
+                await viewModel.saveEmployeeProfile(dismiss: dismiss)
             }
             .task {
                 await self.viewModel.loadEmployeeProfile(employeeCic: employeeCic, dismiss: dismiss)

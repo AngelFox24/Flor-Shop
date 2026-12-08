@@ -13,23 +13,10 @@ struct PaymentView: View {
             .disabled(paymentViewModel.isLoading)
             .alert(alert: $paymentViewModel.alert, alertInfo: paymentViewModel.alertInfo)
             .toolbar {
-                MainConfirmationAsyncToolbar(disabled: paymentViewModel.disabled,isLoading: paymentViewModel.isLoading, action: paymentViewModel.setSaleTransacction)
+                MainConfirmationAsyncToolbar(disabled: paymentViewModel.disabled, isLoading: paymentViewModel.isLoading, action: paymentViewModel.saveTransaccion)
             }
-            .onDisappear {
-                paymentViewModel.registerTask?.cancel()
-                paymentViewModel.registerTask = nil
-                paymentViewModel.isLoading = false
-            }
-            .task(id: paymentViewModel.paymentTransaction) {
-                guard self.paymentViewModel.paymentTransaction != .none else { return }
-                switch self.paymentViewModel.paymentTransaction {
-                case .send(let car, let customer, let paymentType):
-                    await self.paymentViewModel.registerSale()
-                    self.paymentViewModel.paymentTransaction = .none
-                default:
-                    self.paymentViewModel.paymentTransaction = .none
-                    return
-                }
+            .saveTransactionTask(paymentViewModel) {
+                await paymentViewModel.registerSale()
             }
             .task {
                 await self.paymentViewModel.fetchCart()

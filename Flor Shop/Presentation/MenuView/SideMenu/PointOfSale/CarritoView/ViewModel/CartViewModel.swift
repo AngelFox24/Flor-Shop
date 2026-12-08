@@ -2,7 +2,10 @@ import Foundation
 import FlorShopDTOs
 
 @Observable
-final class CartViewModel {
+final class CartViewModel: AlertPresenting {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
+    
     var cartCoreData: Car?
     var customerInCar: Customer?
     var paymentType: PaymentType = .cash
@@ -17,38 +20,46 @@ final class CartViewModel {
             return [.cash]
         }
     }
-    private let getCartUseCase: GetCartUseCase
+    private let cartUseCase: CartUseCase
     private let deleteCartDetailUseCase: DeleteCartDetailUseCase
     private let addProductoToCartUseCase: AddProductoToCartUseCase
     private let emptyCartUseCase: EmptyCartUseCase
     private let changeProductAmountInCartUseCase: ChangeProductAmountInCartUseCase
     private let getCustomersUseCase: GetCustomersUseCase
-    private let setCustomerInCartUseCase: SetCustomerInCartUseCase
     
     init(
-        getCartUseCase: GetCartUseCase,
+        cartUseCase: CartUseCase,
         deleteCartDetailUseCase: DeleteCartDetailUseCase,
         addProductoToCartUseCase: AddProductoToCartUseCase,
         emptyCartUseCase: EmptyCartUseCase,
         changeProductAmountInCartUseCase: ChangeProductAmountInCartUseCase,
-        getCustomersUseCase: GetCustomersUseCase,
-        setCustomerInCartUseCase: SetCustomerInCartUseCase
+        getCustomersUseCase: GetCustomersUseCase
     ) {
-        self.getCartUseCase = getCartUseCase
+        self.cartUseCase = cartUseCase
         self.deleteCartDetailUseCase = deleteCartDetailUseCase
         self.addProductoToCartUseCase = addProductoToCartUseCase
         self.emptyCartUseCase = emptyCartUseCase
         self.changeProductAmountInCartUseCase = changeProductAmountInCartUseCase
         self.getCustomersUseCase = getCustomersUseCase
-        self.setCustomerInCartUseCase = setCustomerInCartUseCase
     }
     
     // MARK: CRUD Core Data
     @MainActor
     func fetchCart() async {
-        self.cartCoreData = await self.getCartUseCase.execute()
-        print("When fecthing cart, totalInCart: \(self.cartCoreData?.total.cents ?? 0)")
-        await fechtCustomer()
+        do {
+            self.cartCoreData = try await self.cartUseCase.getCart()
+            print("When fecthing cart, totalInCart: \(self.cartCoreData?.total.cents ?? 0)")
+            await fechtCustomer()
+        } catch {
+            print("Error: \(error.localizedDescription)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: error.localizedDescription,
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
+        }
     }
     func fechtCustomer() async {
         let customerInCar: Customer?
@@ -81,8 +92,19 @@ final class CartViewModel {
     func unlinkClient() {
         Task {
             guard let _ = customerInCar else { return }
-            await self.setCustomerInCartUseCase.execute(customerCic: nil)
-            await fetchCart()
+            do {
+                try await self.cartUseCase.setCustomerInCart(customerCic: nil)
+                await fetchCart()
+            } catch {
+                print("Error: \(error.localizedDescription)")
+                showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: error.localizedDescription,
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
+                        self?.dismissAlert()
+                    })
+                ))
+            }
         }
     }
     func releaseResources() {

@@ -1,8 +1,14 @@
 import Foundation
 import Combine
 
+@MainActor
 @Observable
-final class CustomerViewModel {
+final class CustomerViewModel: AlertPresenting {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
+    
+    var isLoading: Bool = false
+    
     var searchText: String = ""
     var customerList: [Customer] = []
     var searchWord: String = "" {
@@ -20,14 +26,14 @@ final class CustomerViewModel {
     private var searchTask: Task<Void, Never>? = nil
     //Dependencies
     private let getCustomersUseCase: GetCustomersUseCase
-    private let setCustomerInCart: SetCustomerInCartUseCase
+    private let cartUseCase: CartUseCase
     
     init(
         getCustomersUseCase: GetCustomersUseCase,
-        setCustomerInCart: SetCustomerInCartUseCase
+        cartUseCase: CartUseCase
     ) {
         self.getCustomersUseCase = getCustomersUseCase
-        self.setCustomerInCart = setCustomerInCart
+        self.cartUseCase = cartUseCase
     }
     // MARK: CRUD Core Data
     func fetchListCustomer(page: Int = 1) async {
@@ -52,7 +58,18 @@ final class CustomerViewModel {
             return
         }
         Task {
-            await self.setCustomerInCart.execute(customerCic: customerCic)
+            do {
+                try await self.cartUseCase.setCustomerInCart(customerCic: customerCic)
+            } catch {
+                print("Error: \(error.localizedDescription)")
+                showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: error.localizedDescription,
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
+                        self?.dismissAlert()
+                    })
+                ))
+            }
         }
     }
     func setOrder(order: CustomerOrder) {

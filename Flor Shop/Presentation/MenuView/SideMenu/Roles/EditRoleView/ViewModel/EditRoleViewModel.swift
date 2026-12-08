@@ -71,8 +71,6 @@ final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
 
     func saveRole(dismiss: DismissAction) async {
         guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
 
         let dto = RoleServerDTO(
             roleCic: roleCic,// nil al crear

@@ -55,11 +55,13 @@ protocol SaveTransactionHandling: AnyObject {
 extension SaveTransactionHandling {
     func saveTransaccion() {
         guard !isLoading else { return }
+        isLoading = true
         saveTransactionState = .save
     }
     
     func finishTransaction() {
         saveTransactionState = .none
+        isLoading = false
     }
 }
 

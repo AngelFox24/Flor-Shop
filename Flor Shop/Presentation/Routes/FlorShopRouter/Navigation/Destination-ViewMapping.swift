@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 @ViewBuilder
 func view(for destination: PushDestination) -> some View {
     switch destination {

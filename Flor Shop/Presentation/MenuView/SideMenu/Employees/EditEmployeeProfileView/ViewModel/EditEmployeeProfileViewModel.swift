@@ -4,13 +4,8 @@ import _PhotosUI_SwiftUI
 import FlorShopDTOs
 import Kingfisher
 
-enum EditEmployeeTransaction: Equatable {
-    case none
-    case edit(employeeCic: String)
-}
-
 @Observable
-final class EditEmployeeProfileViewModel: AlertPresenting {
+final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
     var alertInfo: AlertInfo?
     var isLoading: Bool = false
@@ -23,7 +18,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
     }
     var availableRoles: [Role] = []
     var currentRole: Role?
-    var editEmployeeTransaction: EditEmployeeTransaction = .none
+    var saveTransactionState: SaveTransaction = .none
     private let saveImageUseCase: SaveImageUseCase
     private let createEmployeeUseCase: CreateEmployeeUseCase
     private let getEmployeesUseCase: GetEmployeesUseCase
@@ -38,22 +33,6 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         self.createEmployeeUseCase = createEmployeeUseCase
         self.getEmployeesUseCase = getEmployeesUseCase
         self.rolesUseCase = rolesUseCase
-    }
-    @MainActor
-    func saveEmployeeTransaccion(dismiss: DismissAction) {
-        do {
-            let employee = try self.getEmployee()
-            guard let employeeCic = employee.employeeCic else { return }
-            self.editEmployeeTransaction = .edit(employeeCic: employeeCic)
-        } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.isLoading = false
-                self?.dismissAlert()
-                dismiss()
-            }))
-            showAlert(alertInfo: alertInfo)
-        }
     }
     @MainActor
     private func setEmployeeField(employee: Employee, isOwnProfile: Bool) async throws {
@@ -141,7 +120,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
         }
     }
     @MainActor
-    func saveEmployeeProfile(employeeCic: String, dismiss: DismissAction) async {
+    func saveEmployeeProfile(dismiss: DismissAction) async {
         do {
             if self.fields.imageUrl == "" && self.selectedLocalImage != nil {
                 try await self.saveSelectedImage()
@@ -156,16 +135,13 @@ final class EditEmployeeProfileViewModel: AlertPresenting {
                 }
                 employee = try self.getEmployee(imageUrl: imageUrl.absoluteString)
             }
-            self.isLoading = true
             try Task.checkCancellation()
             try await self.createEmployeeUseCase.execute(employee: employee)
             self.fields = .init()
-            self.isLoading = false
             dismiss()
         } catch {
             print("Error: \(error.localizedDescription)")
             let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.isLoading = false
                 self?.dismissAlert()
                 dismiss()
             }))

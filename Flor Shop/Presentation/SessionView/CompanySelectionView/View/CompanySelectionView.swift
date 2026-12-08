@@ -4,7 +4,6 @@ import FlorShopDTOs
 @MainActor
 struct CompanySelectionView: View {
     @Environment(SessionManager.self) var sessionManager
-    @Environment(OverlayViewModel.self) var overlayViewModel
     @Binding var path: [SessionRoutes]
     @State private var viewModel: CompanySelectionViewModel
     @State private var companies: [CompanyResponseDTO] = []
@@ -18,12 +17,9 @@ struct CompanySelectionView: View {
     }
     var body: some View {
         CompanySelectionListView(path: $path, action: registerCompany, companies: companies)
-            .background(Color.background)
             .navigationTitle("Seleccione la compañía")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                CompanySelectionToolbar(action: registerCompany)
-            }
+            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
             .task {
                 await self.loadInfo()
             }
@@ -32,24 +28,18 @@ struct CompanySelectionView: View {
         self.path.append(.registrationCompany(provider: self.provider, token: self.token))
     }
     private func loadInfo() async {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[CompanySelectionView]")
         do {
             let companies = try await self.sessionManager.login(provider: self.provider, token: self.token)
-//            await MainActor.run {
-                self.companies = companies
-//            }
-            self.overlayViewModel.endLoading(id: loadingId, origin: "[CompanySelectionView]")
+            self.companies = companies
         } catch {
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Ocurrio un error en la conexión. Intente nuevamente.",
-                primary: ConfirmAction(
-                    title: "Ok",
-                    action: {
-                        self.overlayViewModel.endLoading(id: loadingId, origin: "[CompanySelectionView]")
-                    }
-                )
-            )
+            print("Error: \(error.localizedDescription)")
+            viewModel.showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: error.localizedDescription,
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: {
+                    viewModel.dismissAlert()
+                })
+            ))
         }
     }
 }
@@ -111,5 +101,6 @@ struct CompanySelectionListView: View {
                 }
             }
         }
+        .background(Color.background)
     }
 }

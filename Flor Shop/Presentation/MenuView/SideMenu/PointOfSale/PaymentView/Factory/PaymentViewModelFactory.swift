@@ -5,14 +5,13 @@ struct PaymentViewModelFactory {
     static func getPaymentViewModel(sessionContainer: SessionContainer) -> PaymentViewModel {
         return PaymentViewModel(
             registerSaleUseCase: getRegisterSaleUseCase(sessionContainer: sessionContainer),
-            getCartUseCase: getCartUseCase(sessionContainer: sessionContainer),
+            cartUseCase: getCartUseCase(sessionContainer: sessionContainer),
             emptyCartUseCase: getEmptyCartUseCase(sessionContainer: sessionContainer),
-            getCustomersUseCase: getRegisterSaleUseCase(sessionContainer: sessionContainer),
-            setCustomerInCartUseCase: getSetCustomerInCartUserCase(sessionContainer: sessionContainer)
+            getCustomersUseCase: getRegisterSaleUseCase(sessionContainer: sessionContainer)
         )
     }
-    static private func getCartUseCase(sessionContainer: SessionContainer) -> GetCartUseCase {
-        return GetCartInteractor(cartRepository: sessionContainer.cartRepository)
+    static private func getCartUseCase(sessionContainer: SessionContainer) -> CartUseCase {
+        return CartInteractor(cartRepository: sessionContainer.cartRepository)
     }
     static private func getEmptyCartUseCase(sessionContainer: SessionContainer) -> EmptyCartUseCase {
         return EmptyCartInteractor(cartRepository: sessionContainer.cartRepository)
@@ -22,10 +21,5 @@ struct PaymentViewModelFactory {
     }
     static private func getRegisterSaleUseCase(sessionContainer: SessionContainer) -> GetCustomersUseCase {
         return GetCustomersInteractor(customerRepository: sessionContainer.customerRepository)
-    }
-    static private func getSetCustomerInCartUserCase(sessionContainer: SessionContainer) -> SetCustomerInCartUseCase {
-        return SetCustomerInCartInteractor(
-            cartRepository: sessionContainer.cartRepository
-        )
     }
 }

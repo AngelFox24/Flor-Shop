@@ -1,19 +1,19 @@
 import Foundation
 
+@MainActor
 struct CartViewModelFactory {
     static func getCartViewModel(sessionContainer: SessionContainer) -> CartViewModel {
         return CartViewModel(
-            getCartUseCase: getCartUseCase(sessionContainer: sessionContainer),
+            cartUseCase: getCartUseCase(sessionContainer: sessionContainer),
             deleteCartDetailUseCase: getDeleteCartDetailUseCase(sessionContainer: sessionContainer),
             addProductoToCartUseCase: getAddProductoToCartUseCase(sessionContainer: sessionContainer),
             emptyCartUseCase: getEmptyCartUseCase(sessionContainer: sessionContainer),
             changeProductAmountInCartUseCase: getChangeProductAmountInCartUseCase(sessionContainer: sessionContainer),
-            getCustomersUseCase: getCustomersUseCase(sessionContainer: sessionContainer),
-            setCustomerInCartUseCase: getSetCustomerInCartUserCase(sessionContainer: sessionContainer)
+            getCustomersUseCase: getCustomersUseCase(sessionContainer: sessionContainer)
         )
     }
-    static private func getCartUseCase(sessionContainer: SessionContainer) -> GetCartUseCase {
-        return GetCartInteractor(cartRepository: sessionContainer.cartRepository)
+    static private func getCartUseCase(sessionContainer: SessionContainer) -> CartUseCase {
+        return CartInteractor(cartRepository: sessionContainer.cartRepository)
     }
     static private func getDeleteCartDetailUseCase(sessionContainer: SessionContainer) -> DeleteCartDetailUseCase {
         return DeleteCartDetailInteractor(cartRepository: sessionContainer.cartRepository)
@@ -29,10 +29,5 @@ struct CartViewModelFactory {
     }
     static private func getCustomersUseCase(sessionContainer: SessionContainer) -> GetCustomersUseCase {
         return GetCustomersInteractor(customerRepository: sessionContainer.customerRepository)
-    }
-    static private func getSetCustomerInCartUserCase(sessionContainer: SessionContainer) -> SetCustomerInCartUseCase {
-        return SetCustomerInCartInteractor(
-            cartRepository: sessionContainer.cartRepository
-        )
     }
 }

@@ -345,8 +345,7 @@
                   "kind": "group",
                   "path": "Cart",
                   "children": [
-                    { "path": "GetCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "SetCustomerInCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "CartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "DeleteCartDetailUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "AddProductoToCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "EmptyCartUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -1374,9 +1373,10 @@
     "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Cert]": "CERT",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
+    "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
     "VALIDATE_PRODUCT": "NO",
   },
-  "last-upgrade": "27.0",
+  "last-upgrade": "27.2",
   "last-swift-update": "14.3",
 }

@@ -2,7 +2,7 @@ import Foundation
 
 protocol CarRepository {
     func initializeModel() async throws
-    func getCart() async throws -> Car?
+    func getCart() async throws -> Car
     func deleteCartDetail(cartDetailId: UUID) async throws
     func addProductoToCarrito(productCic: String) async throws
     func addProductWithBarcode(barcode: String) async throws
@@ -24,7 +24,7 @@ class CarRepositoryImpl: CarRepository {
     func initializeModel() async throws {
         try await self.localManager.initializeModel()
     }
-    func getCart() async throws -> Car? {
+    func getCart() async throws -> Car {
         return try await self.localManager.getCart()
     }
     func deleteCartDetail(cartDetailId: UUID) async throws {

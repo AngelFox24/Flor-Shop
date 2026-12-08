@@ -5,7 +5,6 @@ import FlorShopDTOs
 @Equatable(isolation: .isolated)
 struct SubsidiarySelectionView: View {
     @Environment(SessionManager.self) var sessionManager
-    @Environment(OverlayViewModel.self) var overlayViewModel
     @Binding var path: [SessionRoutes]
     @State private var viewModel: SubsidiarySelectionViewModel
     @State var subsidiaries: [SubsidiaryResponseDTO] = []
@@ -22,6 +21,7 @@ struct SubsidiarySelectionView: View {
             .background(Color.background)
             .navigationTitle("Seleccione la sucursal")
             .navigationBarTitleDisplayMode(.inline)
+            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
             .task {
                 // TODO: Revisar invalidaciones/re-renderizados innecesarios.
                 // Cuando `selectSubsidiary` asigna `sessionContainer` dentro de SessionManager,
@@ -36,39 +36,18 @@ struct SubsidiarySelectionView: View {
             }
     }
     private func loadInfo() async {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[SubsidiarySelectionView]")
         do {
-            print("[SubsidiarySelectionView] Loading subsidiaries")
             let subsidiaries = try await self.sessionManager.getSubsidiaries(companyCic: self.companyCic)
-            print("[SubsidiarySelectionView] Finished loading subsidiaries")
-            await MainActor.run {
-                self.subsidiaries = subsidiaries
-            }
-            self.overlayViewModel.endLoading(id: loadingId, origin: "[SubsidiarySelectionView]")
-        } catch is CancellationError {
-            print("[SubsidiarySelectionView] Task cancelled")
-            self.overlayViewModel.endLoading(
-                id: loadingId,
-                origin: "[SubsidiarySelectionView]"
-            )
-        } catch let error as URLError where error.code == .cancelled {
-            print("[SubsidiarySelectionView] URLSession cancelled")
-            self.overlayViewModel.endLoading(
-                id: loadingId,
-                origin: "[SubsidiarySelectionView]"
-            )
+            self.subsidiaries = subsidiaries
         } catch {
-            print("[SubsidiarySelectionView] Error: \(error)")
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Ocurrio un error en la conexión. Intente nuevamente.",
-                primary: ConfirmAction(
-                    title: "Ok",
-                    action: {
-                        self.overlayViewModel.endLoading(id: loadingId, origin: "[SubsidiarySelectionView]")
-                    }
-                )
-            )
+            print("Error: \(error.localizedDescription)")
+            viewModel.showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: error.localizedDescription,
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: {
+                    viewModel.dismissAlert()
+                })
+            ))
         }
     }
 }
@@ -130,7 +109,18 @@ struct SubsidiarySelectionListView: View {
     
     private func selectSubsidiary(subsidiaryCic: String) {
         Task {
-            let _ = try await self.sessionManager.selectSubsidiary(subsidiaryCic: subsidiaryCic)
+            do {
+                try await self.sessionManager.selectSubsidiary(subsidiaryCic: subsidiaryCic)
+            } catch {
+                print("Error: \(error.localizedDescription)")
+                viewModel.showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: error.localizedDescription,
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: {
+                        viewModel.dismissAlert()
+                    })
+                ))
+            }
         }
     }
 }

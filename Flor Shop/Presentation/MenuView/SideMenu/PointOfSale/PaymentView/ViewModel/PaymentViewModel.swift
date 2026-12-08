@@ -1,32 +1,12 @@
 import Foundation
 import FlorShopDTOs
 
-enum PaymentTransaction: Equatable {
-    static func == (lhs: PaymentTransaction, rhs: PaymentTransaction) -> Bool {
-            switch (lhs, rhs) {
-            case (.none, .none):
-                return true
-
-            case let (.send(lCar, lCustomer, lType),
-                      .send(rCar, rCustomer, rType)):
-
-                return lCar.id == rCar.id &&
-                       lCustomer?.customerCic == rCustomer?.customerCic &&
-                       lType == rType
-
-            default:
-                return false
-            }
-        }
-    
-    case none
-    case send(car: Car, customer: Customer?, paymentType: PaymentType)
-}
-
+@MainActor
 @Observable
-final class PaymentViewModel: AlertPresenting {
+final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
     var alertInfo: AlertInfo?
+    
     var cartCoreData: Car?
     var customerInCar: Customer?
     var paymentType: PaymentType = .cash
@@ -34,7 +14,7 @@ final class PaymentViewModel: AlertPresenting {
     var disabled: Bool {
         cartCoreData == nil
     }
-    var paymentTransaction: PaymentTransaction = .none
+    var saveTransactionState: SaveTransaction = .none
     var paymentTypes: [PaymentType] {
         guard let customer = customerInCar else {
             return [.cash]
@@ -56,32 +36,35 @@ final class PaymentViewModel: AlertPresenting {
             return car.total.solesString
         }
     }
-    var registerTask: Task<Void, Never>?
     //Use Cases
-    private let getCartUseCase: GetCartUseCase
+    private let cartUseCase: CartUseCase
     private let emptyCartUseCase: EmptyCartUseCase
     private let registerSaleUseCase: RegisterSaleUseCase
     private let getCustomersUseCase: GetCustomersUseCase
-    private let setCustomerInCartUseCase: SetCustomerInCartUseCase
     
     init(
         registerSaleUseCase: RegisterSaleUseCase,
-        getCartUseCase: GetCartUseCase,
+        cartUseCase: CartUseCase,
         emptyCartUseCase: EmptyCartUseCase,
-        getCustomersUseCase: GetCustomersUseCase,
-        setCustomerInCartUseCase: SetCustomerInCartUseCase
+        getCustomersUseCase: GetCustomersUseCase
     ) {
         self.registerSaleUseCase = registerSaleUseCase
-        self.getCartUseCase = getCartUseCase
+        self.cartUseCase = cartUseCase
         self.emptyCartUseCase = emptyCartUseCase
         self.getCustomersUseCase = getCustomersUseCase
-        self.setCustomerInCartUseCase = setCustomerInCartUseCase
     }
     
-    @MainActor
     func fetchCart() async {
-        self.cartCoreData = await self.getCartUseCase.execute()
-        await fechtCustomer()
+        do {
+            self.cartCoreData = try await self.cartUseCase.getCart()
+            await fechtCustomer()
+        } catch {
+            print("Error: \(error.localizedDescription)")
+            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                self?.dismissAlert()
+            }))
+            showAlert(alertInfo: alertInfo)
+        }
     }
     
     func fechtCustomer() async {
@@ -99,50 +82,49 @@ final class PaymentViewModel: AlertPresenting {
         try await self.emptyCartUseCase.execute()
         await fetchCart()
     }
-    @MainActor
+    
     private func clearView() {
         self.customerInCar = nil
         self.cartCoreData = nil
     }
-    @MainActor
-    func setSaleTransacction() {
-        guard let cart = cartCoreData else { return }
-        self.paymentTransaction = .send(car: cart, customer: self.customerInCar, paymentType: self.paymentType)
-    }
-    @MainActor
+    
     func registerSale() async {
-        self.isLoading = true
+        do {
             guard let cart = cartCoreData else {
-                await MainActor.run {
-                    self.isLoading = false
-                }
-                return
+                throw PresentationError.imcompleteFields("El carrito no existe en la BD")
             }
-            do {
-                try Task.checkCancellation()
-                try await self.registerSaleUseCase.execute(cart: cart, paymentType: paymentType, customerCic: customerInCar?.customerCic)
-                self.clearView()
-                await MainActor.run {
-                    self.isLoading = false
-                }
-            } catch is CancellationError {
-                await MainActor.run {
-                    self.isLoading = false
-                }
-            } catch {
-                print("Error: \(error.localizedDescription)")
-                let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                    self?.isLoading = false
-                }))
-                showAlert(alertInfo: alertInfo)
+            guard !cart.cartDetails.isEmpty else {
+                throw PresentationError.imcompleteFields("El carrito esta vacío")
             }
+            try Task.checkCancellation()
+            try await self.registerSaleUseCase.execute(cart: cart, paymentType: paymentType, customerCic: customerInCar?.customerCic)
+            self.clearView()
+            try await self.cartUseCase.setCustomerInCart(customerCic: nil)
+        } catch {
+            print("Error: \(error.localizedDescription)")
+            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                self?.dismissAlert()
+            }))
+            showAlert(alertInfo: alertInfo)
+        }
     }
+    
     func unlinkClient() {
         Task {
             guard let _ = customerInCar else { return }
-            await self.setCustomerInCartUseCase.execute(customerCic: nil)
-            await fetchCart()
+            do {
+                try await self.cartUseCase.setCustomerInCart(customerCic: nil)
+                await fetchCart()
+            } catch {
+                print("Error: \(error.localizedDescription)")
+                showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: error.localizedDescription,
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
+                        self?.dismissAlert()
+                    })
+                ))
+            }
         }
     }
 }
