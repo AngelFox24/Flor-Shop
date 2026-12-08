@@ -1,13 +1,21 @@
 import Foundation
+import SwiftUI
 import FlorShopDTOs
+
+enum SaveTransaction: Equatable {
+    case none
+    case save
+}
 
 @MainActor
 @Observable
-final class EditRoleViewModel: AlertPresenting {
+final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
     //AlertPresenting
     var alert: Bool = false
     var alertInfo: AlertInfo?
+    //Transaccionable
     var isLoading: Bool = false
+    var saveTransactionState: SaveTransaction = .none
     
     var roleCic: String? = nil
     var roleName: String = ""
@@ -60,34 +68,31 @@ final class EditRoleViewModel: AlertPresenting {
             selectedPermissionKeys.insert(permission.key)
         }
     }
-    func saveRole() {
+
+    func saveRole(dismiss: DismissAction) async {
         guard !isLoading else { return }
         isLoading = true
+        defer { isLoading = false }
+
         let dto = RoleServerDTO(
-            roleCic: roleCic,                 // nil al crear
+            roleCic: roleCic,// nil al crear
             roleName: roleName,
             permissions: Array(selectedPermissionKeys),
             isActive: isActive
         )
-        Task {
-            defer { isLoading = false }
-            do {
-                guard !isLoading else { return }
-                self.isLoading = true
-                try await self.rolesUseCase.save(dto: dto)
-                self.isLoading = false
-            } catch {
-                print("Error: \(error.localizedDescription)")
-                showAlert(
-                    alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: error.localizedDescription,
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                        self?.dismissAlert()
-                        // Ya no hace falta tocar isLoading aquí: lo hace el defer
-                    })
-                ))
-            }
+
+        do {
+            try await rolesUseCase.save(dto: dto)
+            dismiss()
+        } catch {
+            print("Error: \(error.localizedDescription)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: error.localizedDescription,
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
         }
     }
 }

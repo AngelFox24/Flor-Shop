@@ -986,6 +986,13 @@
                               "kind": "group",
                               "path": "View",
                               "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "SaveTransactionModifier.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
                                 { "path": "EditRoleView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                               ],
                             },

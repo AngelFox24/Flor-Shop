@@ -23,7 +23,10 @@ struct EditRoleView: View {
             .disabled(viewModel.isLoading)
             .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
             .toolbar {
-                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveRole)
+                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+            }
+            .saveTransactionTask(viewModel) {
+                await viewModel.saveRole(dismiss: dismiss)
             }
             .task {
                 await self.viewModel.loadInitialData(roleCic: roleCic)

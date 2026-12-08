@@ -45,6 +45,25 @@ struct VersionCheckViewModelFactory {
 }
 
 @MainActor
+protocol SaveTransactionHandling: AnyObject {
+    var isLoading: Bool { get set }
+    var saveTransactionState: SaveTransaction { get set }
+    func saveTransaccion()
+    func finishTransaction()
+}
+
+extension SaveTransactionHandling {
+    func saveTransaccion() {
+        guard !isLoading else { return }
+        saveTransactionState = .save
+    }
+    
+    func finishTransaction() {
+        saveTransactionState = .none
+    }
+}
+
+@MainActor
 protocol AlertPresenting: AnyObject {
     var alert: Bool { get set }
     var alertInfo: AlertInfo? { get set }
