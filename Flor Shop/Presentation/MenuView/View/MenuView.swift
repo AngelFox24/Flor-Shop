@@ -29,6 +29,10 @@ struct MenuView: View {
                     NavigationContainer(parentRouter: mainRouter, tab: .sales, showMenu: $showMenu) {
                         SalesView(ses: sessionContainer, showMenu: changeShowMenu)
                     }
+                case .roles:
+                    NavigationContainer(parentRouter: mainRouter, tab: .roles, showMenu: $showMenu) {
+                        RoleView(ses: sessionContainer, showMenu: changeShowMenu)
+                    }
                 case .settings:
                     Text("Not implemented")
                 }

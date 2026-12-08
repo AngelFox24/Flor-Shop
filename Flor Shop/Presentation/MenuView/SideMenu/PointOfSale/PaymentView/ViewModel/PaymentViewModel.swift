@@ -135,7 +135,7 @@ final class PaymentViewModel: AlertPresenting {
                     self?.dismissAlert()
                     self?.isLoading = false
                 }))
-                await showAlert(alertInfo: alertInfo)
+                showAlert(alertInfo: alertInfo)
             }
     }
     func unlinkClient() {

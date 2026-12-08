@@ -23,6 +23,7 @@ public enum TabDestination: String, Hashable {
     case sales
     case customers
     case employees
+    case roles
     case settings
 }
 
@@ -39,6 +40,7 @@ enum PushDestination: Hashable, CustomStringConvertible {
     case inviteEmployee
     case payCustomerTotalDebd(customerCic: String)
     case editEmployee(employeeCic: String)
+    case editRole(roleCic: String?)
 
     var description: String {
         switch self {
@@ -54,6 +56,7 @@ enum PushDestination: Hashable, CustomStringConvertible {
         case .inviteEmployee: ".addEmployee"
         case .payCustomerTotalDebd(let customerCic): ".payCustomerTotalDebd(\(String(describing: customerCic)))"
         case .editEmployee(let employeeCic): ".editEmployee(\(String(describing: employeeCic)))"
+        case .editRole(let roleCic): ".editRole(\(String(describing: roleCic)))"
         }
     }
 }

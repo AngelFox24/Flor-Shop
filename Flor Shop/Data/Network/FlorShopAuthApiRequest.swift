@@ -10,6 +10,7 @@ enum FlorShopAuthApiRequest {
     case registerCompany(request: RegisterCompanyRequest, providerToken: String)
     case registerInvitation(request: InvitationRequest, scopedToken: String)
     case refresh(request: RefreshTokenRequest)
+    case saveRole(dto: RoleServerDTO, scopedToken: String)
 }
 
 extension FlorShopAuthApiRequest: NetworkRequest {
@@ -31,13 +32,15 @@ extension FlorShopAuthApiRequest: NetworkRequest {
             path = "/invitation"
         case .refresh:
             path = "/auth/refresh"
+        case .saveRole:
+            path = "/roles"
         }
         return URL(string: baseUrl + path)
     }
     
     var method: HTTPMethod {
         switch self {
-        case .auth:
+        case .auth, .saveRole:
                 .post
         case .getCompanies:
                 .get
@@ -70,6 +73,8 @@ extension FlorShopAuthApiRequest: NetworkRequest {
             headers[.authorization] = "Bearer \(providerToken)"
         case .registerInvitation(_, let scopedToken):
             headers[.scopedToken] = scopedToken
+        case .saveRole(_, let scopedToken):
+            headers[.scopedToken] = scopedToken
         case .refresh:
             headers[.contentType] = ContentType.json.rawValue//TODO: Mejorar esto
         }
@@ -91,6 +96,8 @@ extension FlorShopAuthApiRequest: NetworkRequest {
         case .registerInvitation(let request, _):
             return request
         case .refresh(let request):
+            return request
+        case .saveRole(let request, _):
             return request
         }
     }

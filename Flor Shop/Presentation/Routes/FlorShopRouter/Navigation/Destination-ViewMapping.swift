@@ -47,6 +47,10 @@ func view(for destination: PushDestination) -> some View {
         WithSession { ses in
             EditEmployeeProfileView(employeeCic: employeeCic, ses: ses)
         }
+    case .editRole(let roleCic):
+        WithSession { ses in
+            EditRoleView(roleCic: roleCic, ses: ses)
+        }
     }
 }
 

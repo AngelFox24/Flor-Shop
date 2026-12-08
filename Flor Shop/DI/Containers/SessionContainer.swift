@@ -23,6 +23,7 @@ final class SessionContainer {
     private let remoteSubsidiaryManager: RemoteSubsidiaryManagerImpl
     private let remoteEmployeeManager: RemoteEmployeeManagerImpl
     private let remoteCustomerManager: RemoteCustomerManagerImpl
+    private let remoteRoleManager: RemoteRoleManagerImpl
     //Repositories
     let companyRepository: CompanyRepository
     let subsidiaryRepository: SubsidiaryRepository
@@ -56,6 +57,7 @@ final class SessionContainer {
         self.remoteSubsidiaryManager = RemoteSubsidiaryManagerImpl(sessionConfig: sessionConfig)
         self.remoteEmployeeManager = RemoteEmployeeManagerImpl(sessionConfig: sessionConfig)
         self.remoteCustomerManager = RemoteCustomerManagerImpl(sessionConfig: sessionConfig)
+        self.remoteRoleManager = RemoteRoleManagerImpl(sessionConfig: sessionConfig)
         //MARK: Repositorios
         self.companyRepository = CompanyRepositoryImpl(remoteManager: remoteCompanyManager)
         self.subsidiaryRepository = SubsidiaryRepositoryImpl(localManager: sqlLiteSubsidiaryManager, remoteManager: remoteSubsidiaryManager)
@@ -65,7 +67,7 @@ final class SessionContainer {
         self.cartRepository = CarRepositoryImpl(localManager: sqlLiteCartManager)
         self.salesRepository = SaleRepositoryImpl(localManager: sqlLiteSaleManager, remoteManager: remoteSaleManager, localCartManager: sqlLiteCartManager)
         self.imageRepository = ImageRepositoryImpl(localManager: localImageManager, remoteManager: remoteImageManager)
-        self.roleRepository = RoleRepositoryImpl(localManager: sqlLiteRoleManager)
+        self.roleRepository = RoleRepositoryImpl(localManager: sqlLiteRoleManager, remoteManager: remoteRoleManager)
     }
 }
 

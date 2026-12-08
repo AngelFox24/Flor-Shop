@@ -46,7 +46,7 @@
       "kind": "remote",
       "repository": "https://github.com/AngelFox24/florshop-dtos.git",
       "version": {
-        "revision": "7dbd24d9384ab110e87af41baa24265fbf5e2ccc",
+        "revision": "2eb510562eccfa5d4df1a883c0b29b108038454b",
       },
     },
   ],
@@ -209,6 +209,7 @@
                     { "path": "RemoteSubsidiaryManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RemoteCustomerManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RemoteEmployeeManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "RemoteRoleManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RemoteProductManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RemoteSaleManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RemoteImageManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -924,6 +925,68 @@
                               "children": [
                                 { "kind": "group", "path": "Components" },
                                 { "path": "EmployeeView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Roles",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "RolesView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "RoleViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "RoleViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "RoleCardView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "RoleBottomToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "RoleView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "EditRoleView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "EditRoleViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "EditRoleViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                { "path": "EditRoleView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                               ],
                             },
                           ],
