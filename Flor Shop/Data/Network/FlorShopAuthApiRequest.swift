@@ -9,6 +9,8 @@ enum FlorShopAuthApiRequest {
     case selectSubsidiary(subsidiaryCic: String, baseToken: String)
     case registerCompany(request: RegisterCompanyRequest, providerToken: String)
     case registerInvitation(request: InvitationRequest, scopedToken: String)
+    case getSubsidiaryInvitations(scopedToken: String)
+    case revokeInvitations(invitationCic: String, scopedToken: String)
     case refresh(request: RefreshTokenRequest)
     case saveRole(dto: RoleServerDTO, scopedToken: String)
 }
@@ -30,6 +32,10 @@ extension FlorShopAuthApiRequest: NetworkRequest {
             path = "/company/register"
         case .registerInvitation:
             path = "/invitation"
+        case .getSubsidiaryInvitations:
+            path = "/subsidiary-invitations"
+        case .revokeInvitations(let invitationCic, _):
+            path = "/invitation/\(invitationCic)/revoke"
         case .refresh:
             path = "/auth/refresh"
         case .saveRole:
@@ -40,20 +46,10 @@ extension FlorShopAuthApiRequest: NetworkRequest {
     
     var method: HTTPMethod {
         switch self {
-        case .auth, .saveRole:
+        case .auth, .saveRole, .registerCompany, .registerInvitation, .refresh, .revokeInvitations:
                 .post
-        case .getCompanies:
+        case .getCompanies, .getSubsidiaryInvitations, .getSubsidiaries, .selectSubsidiary:
                 .get
-        case .getSubsidiaries:
-                .get
-        case .selectSubsidiary:
-                .get
-        case .registerCompany:
-                .post
-        case .registerInvitation:
-                .post
-        case .refresh:
-                .post
         }
     }
     
@@ -73,6 +69,10 @@ extension FlorShopAuthApiRequest: NetworkRequest {
             headers[.authorization] = "Bearer \(providerToken)"
         case .registerInvitation(_, let scopedToken):
             headers[.scopedToken] = scopedToken
+        case .getSubsidiaryInvitations(let scopedToken):
+            headers[.scopedToken] = scopedToken
+        case .revokeInvitations(_, let scopedToken):
+            headers[.scopedToken] = scopedToken
         case .saveRole(_, let scopedToken):
             headers[.scopedToken] = scopedToken
         case .refresh:
@@ -85,7 +85,7 @@ extension FlorShopAuthApiRequest: NetworkRequest {
         switch self {
         case .auth(let provider, _):
             return ["provider": provider]
-        case .getCompanies:
+        case .getCompanies, .getSubsidiaryInvitations, .revokeInvitations:
             return nil
         case .getSubsidiaries:
             return nil

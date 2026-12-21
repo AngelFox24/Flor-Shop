@@ -83,6 +83,8 @@ extension TabDestination {
             return "Empleados"
         case .roles:
             return "Roles"
+        case .invitations:
+            return "Invitaciones"
         case .settings:
             return "Ajustes"
         }
@@ -98,6 +100,8 @@ extension TabDestination {
         case .employees:
             return "person.text.rectangle"
         case .roles:
+            return "person.text.rectangle"
+        case .invitations:
             return "person.text.rectangle"
         case .settings:
             return "gearshape"
@@ -115,13 +119,15 @@ extension TabDestination {
             return "person.text.rectangle.fill"
         case .roles:
             return "person.text.rectangle.fill"
+        case .invitations:
+            return "person.text.rectangle.fill"
         case .settings:
             return "gearshape.fill"
         }
     }
     static func navTabs() -> [TabDestination] {
         //return [.pointOfSaleTab, .salesTab, .customersTab, .employeesTab, .settingsTab]
-        return [.pointOfSale, employees, .sales, .customers, .roles]
+        return [.pointOfSale, employees, .sales, .customers, .roles, .invitations]
     }
 }
 

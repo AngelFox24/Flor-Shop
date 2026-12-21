@@ -4,6 +4,8 @@ import FlorShopDTOs
 protocol SubsidiaryRepository {
     func save(subsidiary: Subsidiary) async throws
     func initialDataExist() async throws -> Bool
+    func getSubsidiaryInvitations() async throws -> [InvitationClientDTO]
+    func revokeInvitations(invitationCic: String) async throws
 }
 
 class SubsidiaryRepositoryImpl: SubsidiaryRepository {
@@ -24,5 +26,11 @@ class SubsidiaryRepositoryImpl: SubsidiaryRepository {
     }
     func initialDataExist() async throws -> Bool {
         return try await self.localManager.initialDataExist()
+    }
+    func getSubsidiaryInvitations() async throws -> [InvitationClientDTO] {
+        return try await self.remoteManager.getSubsidiaryInvitations()
+    }
+    func revokeInvitations(invitationCic: String) async throws {
+        return try await self.remoteManager.revokeInvitations(invitationCic: invitationCic)
     }
 }

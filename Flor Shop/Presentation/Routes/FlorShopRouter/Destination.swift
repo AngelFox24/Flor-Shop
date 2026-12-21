@@ -24,6 +24,7 @@ public enum TabDestination: String, Hashable {
     case customers
     case employees
     case roles
+    case invitations
     case settings
 }
 

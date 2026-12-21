@@ -46,7 +46,7 @@
       "kind": "remote",
       "repository": "https://github.com/AngelFox24/florshop-dtos.git",
       "version": {
-        "revision": "2eb510562eccfa5d4df1a883c0b29b108038454b",
+        "revision": "88a0d2cfd560f68218db429dcc3d7d90dece5899",
       },
     },
   ],
@@ -281,6 +281,7 @@
                 { "path": "Customer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Employee.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Role.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "Invitation.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "EmployeeIdentity.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "Car.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "CartDetail.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
@@ -323,6 +324,7 @@
                   "path": "Subsidiary",
                   "children": [
                     { "path": "CreateSubsidiaryUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "InvitationUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RolesUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                   ],
                 }, {
@@ -993,6 +995,44 @@
                                   ],
                                 },
                                 { "path": "EditRoleView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Invitations",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "InvitationView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Factory",
+                              "children": [
+                                { "path": "InvitationViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "ViewModel",
+                              "children": [
+                                { "path": "InvitationViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "View",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Components",
+                                  "children": [
+                                    { "path": "InvitationCardView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                    { "path": "InvitationBottomToolbar.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "InvitationView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                               ],
                             },
                           ],

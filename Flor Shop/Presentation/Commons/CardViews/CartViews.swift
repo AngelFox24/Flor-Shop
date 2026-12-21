@@ -1,6 +1,6 @@
 import SwiftUI
 import Kingfisher
-
+//MARK: CardViewTipe1
 struct CardViewTipe1: View {
     let imageUrl: String?
     let topStatusColor: Color
@@ -52,6 +52,7 @@ struct CardViewTipe1: View {
         .cornerRadius(15)
     }
 }
+//MARK: CardViewTipe2
 struct CardViewTipe2: View {
     var imageUrl: String?
     var topStatusColor: Color?
@@ -133,7 +134,7 @@ struct CardViewTipe2: View {
         .cornerRadius(15)
     }
 }
-
+//MARK: CardViewTipe3
 struct CardViewTipe3: View {
     let cartDetail: CartDetail
     let size: CGFloat
@@ -215,7 +216,7 @@ struct CardViewTipe3: View {
         .cornerRadius(15)
     }
 }
-
+//MARK: CardViewTipe4
 struct CardViewTipe4: View {
     var icon: String
     var text: String
@@ -237,7 +238,46 @@ struct CardViewTipe4: View {
         .cornerRadius(15)
     }
 }
-
+//MARK: CardViewTipe5
+struct CardViewTipe5: View {
+    let topStatus: String
+    let mainText: String
+    let secondaryText: String
+    let size: CGFloat
+    var body: some View {
+        VStack(alignment: .leading) {
+            HStack(spacing: 0) {
+                VStack(spacing: 5) {
+                    HStack{
+                        Text(topStatus)
+                            .foregroundColor(.black)
+                            .font(.custom("Artifika-Regular", size: 9))
+                        Spacer()
+                    }
+                    HStack {
+                        Text(mainText)
+                            .foregroundColor(.black)
+                            .font(.custom("Artifika-Regular", size: 16))
+                            .lineLimit(3)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    }
+                    HStack {
+                        Text(secondaryText)
+                            .foregroundColor(.black)
+                            .font(.custom("Artifika-Regular", size: 11))
+                        Spacer()
+                    }
+                }
+                .padding(.vertical, 6)
+                .padding(.horizontal, 8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: size)
+            .background(.white)
+        }
+        .cornerRadius(15)
+    }
+}
+//MARK: CardViewPlaceHolder1
 struct CardViewPlaceHolder1: View {
     //No se declara modelos de datos de capa vista porque se reutilizara para varias vistas
     let size: CGFloat
@@ -272,7 +312,7 @@ struct CardViewPlaceHolder1: View {
         .cornerRadius(15)
     }
 }
-
+//MARK: CardViewPlaceHolder2
 struct CardViewPlaceHolder2: View {
     var text: String = "Sin Imagen"
     let size: CGFloat
