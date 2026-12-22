@@ -2,6 +2,7 @@ import Foundation
 
 struct ProductViewModelFactory {
     static func getProductViewModel(sessionContainer: SessionContainer) -> ProductViewModel {
+        print("[ProductViewModelFactory] getViewModel")
         return ProductViewModel(
             getProductsUseCase: getProductsUseCase(sessionContainer: sessionContainer),
             addProductoToCartUseCase: getAddProductUseCase(sessionContainer: sessionContainer)
