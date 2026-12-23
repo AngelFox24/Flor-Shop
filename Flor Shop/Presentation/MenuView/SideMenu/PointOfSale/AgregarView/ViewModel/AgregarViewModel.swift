@@ -124,15 +124,7 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
         do {
             try await addProduct()
         } catch {
-            guard !Task.isCancelled else { return }
-            print("[AddProductView] Ha ocurrido un error: \(error)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al guardar.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            handle(error)
         }
     }
     func editProduct(product: Product) async throws {

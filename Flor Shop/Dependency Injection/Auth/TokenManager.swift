@@ -46,10 +46,7 @@ actor TokenManager {
         if let t = refreshTask { return try await t.value }
         let task = Task<TokenRefreshable, any Error> {
             defer { Task { await clearRefreshTask() } }
-            guard let newToken = try? await token.refreshToken() else {
-                try await store.clear(identifier: identifier)
-                throw LocalStorageError.invalidInput("[TokenManager] refreshToken is nil")
-            }
+            let newToken = try await token.refreshToken()
             await self.save(token: newToken)
             return newToken
         }

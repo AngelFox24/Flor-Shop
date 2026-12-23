@@ -387,6 +387,48 @@
                   ],
                 },
               ],
+            }, {
+              "kind": "group",
+              "path": "Errors",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Core",
+                  "children": [
+                    { "path": "ErrorCategory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "ErrorDisplayMode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "ErrorDescriptor.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "AppErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "AppError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "ErrorMapper.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "AppLogger.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "BE",
+                  "children": [
+                    { "path": "BusinessErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "NE",
+                  "children": [
+                    { "path": "NetworkErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "AE",
+                  "children": [
+                    { "path": "AuthErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "SE",
+                  "children": [
+                    { "path": "SystemErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                  ],
+                },
+              ],
             },
           ],
         }, {

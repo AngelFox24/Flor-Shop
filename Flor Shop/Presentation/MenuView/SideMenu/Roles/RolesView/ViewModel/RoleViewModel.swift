@@ -21,12 +21,7 @@ final class RoleViewModel: AlertPresenting {
             let roles = try await self.rolesUseCase.getAllActiveRolesWithoutPermissions()
             self.availableRoles = roles
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-                self?.isLoading = false
-            }))
-            showAlert(alertInfo: alertInfo)
+            handle(error)
         }
     }
 }
