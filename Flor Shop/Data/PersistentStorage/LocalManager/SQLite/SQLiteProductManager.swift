@@ -98,7 +98,6 @@ nonisolated final class SQLiteProductManager: LocalProductManager {
     }
 
     func getProduct(productCic: String) async throws -> Product {
-        debugLogIsolation()
         return try await db.readTransaction { tx in
             try ProductQueries.getProduct(
                 productCic: productCic,

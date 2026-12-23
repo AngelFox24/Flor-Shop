@@ -31,7 +31,6 @@ nonisolated public final class ProductRepositoryImpl: ProductRepository {
         return try await localManager.getProducts(seachText: seachText, primaryOrder: primaryOrder, filterAttribute: filterAttribute, page: page, pageSize: pageSize)
     }
     func getProduct(productCic: String) async throws -> Product {
-        debugLogIsolation()
         return try await localManager.getProduct(productCic: productCic)
     }
     func watchProducts(seachText: String, primaryOrder: PrimaryOrder, filterAttribute: ProductsFilterAttributes)

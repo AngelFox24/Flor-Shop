@@ -20,12 +20,10 @@ nonisolated final class GetProductInteractor: GetProductsUseCase {
         return try await self.productRepository.getProducts(seachText: seachText, primaryOrder: primaryOrder, filterAttribute: filterAttribute, page: page, pageSize: 15)
     }
     @concurrent func getProduct(productCic: String) async throws -> Product {
-        debugLogIsolation()
         return try await self.productRepository.getProduct(productCic: productCic)
     }
     func watchProducts(seachText: String, primaryOrder: PrimaryOrder, filterAttribute: ProductsFilterAttributes)
     throws -> AsyncThrowingStream<[Product], any Error> {
-        debugLogIsolation()
         return try self.productRepository.watchProducts(seachText: seachText, primaryOrder: primaryOrder, filterAttribute: filterAttribute)
     }
 }

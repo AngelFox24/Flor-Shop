@@ -8,7 +8,6 @@ nonisolated enum ProductQueries {
         subsidiaryCic: String,
         tx: any Transaction
     ) throws -> Product {
-        debugLogIsolation()
         let sql = """
             SELECT
                 p.id,
