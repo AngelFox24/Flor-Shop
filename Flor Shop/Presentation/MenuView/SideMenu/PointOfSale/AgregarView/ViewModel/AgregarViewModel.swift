@@ -5,7 +5,9 @@ import FlorShopDTOs
 import _PhotosUI_SwiftUI
 
 @Observable
-final class AgregarViewModel {
+final class AgregarViewModel: SaveTransactionHandling {
+    var isLoading: Bool = false
+    var saveTransactionState: SaveTransaction = .none
     var agregarFields = AgregarFields()
     var selectedLocalImage: UIImage?
     var selectionImage: PhotosPickerItem? = nil {

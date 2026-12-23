@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 struct AgregarViewModelFactory {
     static func getAgregarViewModel(sessionContainer: SessionContainer) -> AgregarViewModel {
         return AgregarViewModel(

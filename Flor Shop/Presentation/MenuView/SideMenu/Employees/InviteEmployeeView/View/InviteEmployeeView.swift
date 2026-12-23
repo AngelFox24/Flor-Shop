@@ -5,42 +5,45 @@ struct InviteEmployeeView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) private var router
     @Environment(OverlayViewModel.self) private var overlayViewModel
-    @State var viewModel: InviteEmployeeViewModel
-    init(ses: SessionContainer) {
-        self.viewModel = InviteEmployeeViewModelFactory.getInviteEmployeeViewModel(sessionContainer: ses)
-    }
+    let ses: SessionContainer
     var body: some View {
-        InviteEmployeeListController(viewModel: $viewModel)
-            .navigationTitle("Invitar empleado")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                MainConfirmationToolbar(disabled: false, action: inviteEmployee)
-            }
-            .task {
-                await self.viewModel.loadInitialData(dismiss: dismiss)
-            }
+        ViewModelView { viewModel, binding in
+            InviteEmployeeListController(viewModel: binding)
+                .navigationTitle("Invitar empleado")
+                .navigationBarTitleDisplayMode(.inline)
+                .disabled(viewModel.isLoading)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await inviteEmployee(viewModel: viewModel)
+                }
+                .task {
+                    await viewModel.loadInitialData(dismiss: dismiss)
+                }
+        } factory: {
+            InviteEmployeeViewModelFactory.getInviteEmployeeViewModel(sessionContainer: ses)
+        }
     }
     
-    private func inviteEmployee() {
+    private func inviteEmployee(viewModel: InviteEmployeeViewModel) async {
         let loadingId = self.overlayViewModel.showLoading(origin: "[AddEmployeeView]")
-        Task {
-            do {
-                try await self.viewModel.inviteEmployee()
-                router.back()
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[AddEmployeeView]")
-            } catch {
-                print("Error al registrar invitacion de empleado: \(error.localizedDescription)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Error al registrar invitacion de empleado: \(error.localizedDescription)",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[AddEmployeeView]")
-                        }
-                    )
+        do {
+            try await viewModel.inviteEmployee()
+            router.back()
+            self.overlayViewModel.endLoading(id: loadingId, origin: "[AddEmployeeView]")
+        } catch {
+            print("Error al registrar invitacion de empleado: \(error.localizedDescription)")
+            self.overlayViewModel.showAlert(
+                title: "Error",
+                message: "Error al registrar invitacion de empleado: \(error.localizedDescription)",
+                primary: ConfirmAction(
+                    title: "Aceptar",
+                    action: {
+                        self.overlayViewModel.endLoading(id: loadingId, origin: "[AddEmployeeView]")
+                    }
                 )
-            }
+            )
         }
     }
 }

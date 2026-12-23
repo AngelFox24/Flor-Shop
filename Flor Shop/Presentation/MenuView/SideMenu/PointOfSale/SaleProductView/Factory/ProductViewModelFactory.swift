@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 struct ProductViewModelFactory {
     static func getProductViewModel(sessionContainer: SessionContainer) -> ProductViewModel {
         print("[ProductViewModelFactory] getViewModel")

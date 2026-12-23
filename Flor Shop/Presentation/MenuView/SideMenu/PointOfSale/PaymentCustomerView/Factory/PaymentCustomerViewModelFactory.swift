@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 struct PaymentCustomerViewModelFactory {
     static func getPaymentViewModel(sessionContainer: SessionContainer) -> PaymentCustomerViewModel {
         return PaymentCustomerViewModel(

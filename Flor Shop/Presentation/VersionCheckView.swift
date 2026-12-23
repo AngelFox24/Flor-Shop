@@ -8,21 +8,20 @@ enum VersionCheckState {
 
 struct VersionCheckView: View {
     @Environment(\.scenePhase) var scenePhase
-    @State private var viewModel: VersionCheckViewModel
-    init() {
-        print("[VersionCheckView] Init.")
-        self._viewModel = State(initialValue: VersionCheckViewModelFactory.getViewModel())
-    }
     var body: some View {
-        VStack(spacing: 0) {
-            switch viewModel.versionCheck {
-            case .iddle:
-                RootView()
-            case .loading:
-                LaunchScreenView(viewModel: $viewModel)
-            case .lockVersion:
-                LockScreenView(viewModel: $viewModel)
+        ViewModelView { viewModel, binding in
+            VStack(spacing: 0) {
+                switch viewModel.versionCheck {
+                case .iddle:
+                    RootView()
+                case .loading:
+                    LaunchScreenView(viewModel: binding)
+                case .lockVersion:
+                    LockScreenView(viewModel: binding)
+                }
             }
+        } factory: {
+            VersionCheckViewModelFactory.getViewModel()
         }
 //        .task(id: scenePhase) {
 //            guard scenePhase == .active else { return }

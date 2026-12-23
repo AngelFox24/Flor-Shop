@@ -4,10 +4,11 @@ import FlorShopDTOs
 
 @MainActor
 @Observable
-final class InviteEmployeeViewModel: AlertPresenting {
+final class InviteEmployeeViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
     var alertInfo: AlertInfo?
     var isLoading: Bool = false
+    var saveTransactionState: SaveTransaction = .none
     var email: String = ""
     var availableRoles: [Role] = []
     var currentRole: Role?

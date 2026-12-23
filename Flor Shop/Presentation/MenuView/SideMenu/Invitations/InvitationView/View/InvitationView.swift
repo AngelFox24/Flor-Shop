@@ -4,26 +4,26 @@ import FlorShopDTOs
 struct InvitationView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) var florShopRouter
-    @State private var viewModel: InvitationViewModel
+    let ses: SessionContainer
     let showMenu: () -> Void
-    init(ses: SessionContainer, showMenu: @escaping () -> Void) {
-        self.viewModel = InvitationViewModelFactory.getViewModel(sessionContainer: ses)
-        self.showMenu = showMenu
-    }
     var body: some View {
-        InvitationListView(viewModel: $viewModel)
-            .navigationTitle("Invitaciones")
-            .navigationBarTitleDisplayMode(.inline)
-            .background(Color.background)
-            .disabled(viewModel.isLoading)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .toolbar {
-                LogoToolBar(action: showMenu)
-                RoleBottomToolbar(destination: .inviteEmployee)
-            }
-            .task {
-                await self.viewModel.loadInitialData()
-            }
+        ViewModelView { viewModel, binding in
+            InvitationListView(viewModel: binding)
+                .navigationTitle("Invitaciones")
+                .navigationBarTitleDisplayMode(.inline)
+                .background(Color.background)
+                .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .toolbar {
+                    LogoToolBar(action: showMenu)
+                    RoleBottomToolbar(destination: .inviteEmployee)
+                }
+                .task {
+                    await viewModel.loadInitialData()
+                }
+        } factory: {
+            InvitationViewModelFactory.getViewModel(sessionContainer: ses)
+        }
     }
 }
 

@@ -1,37 +1,37 @@
 import SwiftUI
 
 struct SalesView: View {
-    @State var salesViewModel: SalesViewModel
+    let ses: SessionContainer
     let showMenu: () -> Void
-    init(ses: SessionContainer, showMenu: @escaping () -> Void) {
-        self.salesViewModel = SalesViewModelFactory.getSalesViewModel(sessionContainer: ses)
-        self.showMenu = showMenu
-    }
     var body: some View {
-        SalesListController(salesViewModel: $salesViewModel)
-            .navigationTitle("Ventas")
-            .navigationSubtitle(salesViewModel.salesCurrentDateFilterString)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                LogoToolBar(action: showMenu)
-                SalesTopToolbar(salesViewModel: $salesViewModel)
-                SalesBottomToolbar(salesViewModel: $salesViewModel)
-            }
-            .task {
-                self.salesViewModel.updateUI()
-            }
-            .onChange(of: salesViewModel.order) { _, _ in
-                self.salesViewModel.updateUI()
-            }
-            .onChange(of: salesViewModel.grouper) { _, _ in
-                self.salesViewModel.updateUI()
-            }
-            .onChange(of: salesViewModel.salesCurrentDateFilter) { _, _ in
-                self.salesViewModel.updateUI()
-            }
-            .onChange(of: salesViewModel.salesDateInterval) { _, _ in
-                self.salesViewModel.updateUI()
-            }
+        ViewModelView { viewModel, binding in
+            SalesListController(salesViewModel: binding)
+                .navigationTitle("Ventas")
+                .navigationSubtitle(viewModel.salesCurrentDateFilterString)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    LogoToolBar(action: showMenu)
+                    SalesTopToolbar(salesViewModel: binding)
+                    SalesBottomToolbar(salesViewModel: binding)
+                }
+                .task {
+                    viewModel.updateUI()
+                }
+                .onChange(of: viewModel.order) { _, _ in
+                    viewModel.updateUI()
+                }
+                .onChange(of: viewModel.grouper) { _, _ in
+                    viewModel.updateUI()
+                }
+                .onChange(of: viewModel.salesCurrentDateFilter) { _, _ in
+                    viewModel.updateUI()
+                }
+                .onChange(of: viewModel.salesDateInterval) { _, _ in
+                    viewModel.updateUI()
+                }
+        } factory: {
+            SalesViewModelFactory.getSalesViewModel(sessionContainer: ses)
+        }
     }
 }
 

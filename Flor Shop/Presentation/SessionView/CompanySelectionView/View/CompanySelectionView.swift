@@ -3,31 +3,28 @@ import FlorShopDTOs
 
 @MainActor
 struct CompanySelectionView: View {
-    @Environment(SessionManager.self) var sessionManager
-    @Binding var path: [SessionRoutes]
-    @State private var viewModel: CompanySelectionViewModel
-    @State private var companies: [CompanyResponseDTO] = []
     let provider: AuthProvider
     let token: String
-    init(provider: AuthProvider, token: String, path: Binding<[SessionRoutes]>) {
-        self.viewModel = CompanySelectionViewModelFactory.getViewModel()
-        self.provider = provider
-        self.token = token
-        self._path = path
-    }
+    @Binding var path: [SessionRoutes]
+    @Environment(SessionManager.self) var sessionManager
+    @State private var companies: [CompanyResponseDTO] = []
     var body: some View {
-        CompanySelectionListView(path: $path, action: registerCompany, companies: companies)
-            .navigationTitle("Seleccione la compañía")
-            .navigationBarTitleDisplayMode(.inline)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .task {
-                await self.loadInfo()
-            }
+        ViewModelView { viewModel, binding in
+            CompanySelectionListView(path: $path, action: registerCompany, companies: companies)
+                .navigationTitle("Seleccione la compañía")
+                .navigationBarTitleDisplayMode(.inline)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .task {
+                    await self.loadInfo(viewModel: viewModel)
+                }
+        } factory: {
+            CompanySelectionViewModelFactory.getViewModel()
+        }
     }
     private func registerCompany() {
         self.path.append(.registrationCompany(provider: self.provider, token: self.token))
     }
-    private func loadInfo() async {
+    private func loadInfo(viewModel: CompanySelectionViewModel) async {
         do {
             let companies = try await self.sessionManager.login(provider: self.provider, token: self.token)
             self.companies = companies

@@ -5,32 +5,29 @@ import FlorShopDTOs
 struct EditRoleView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) var florShopRouter
-    @State private var viewModel: EditRoleViewModel
     let roleCic: String?
-    var tittle: String = "Crear Rol"
-    init(roleCic: String?, ses: SessionContainer) {
-        self.viewModel = EditRoleViewModelFactory.getViewModel(sessionContainer: ses)
-        self.roleCic = roleCic
-        if let _ = roleCic {
-            self.tittle = "Editar rol"
-        }
-    }
+    let ses: SessionContainer
+    var tittle: String { roleCic == nil ? "Crear Rol" : "Editar rol" }
     var body: some View {
-        EditRoleListView(viewModel: $viewModel)
-            .navigationTitle(tittle)
-            .navigationBarTitleDisplayMode(.inline)
-            .background(Color.background)
-            .disabled(viewModel.isLoading)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .toolbar {
-                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
-            }
-            .saveTransactionTask(viewModel) {
-                await viewModel.saveRole(dismiss: dismiss)
-            }
-            .task {
-                await self.viewModel.loadInitialData(roleCic: roleCic)
-            }
+        ViewModelView { viewModel, binding in
+            EditRoleListView(viewModel: binding)
+                .navigationTitle(tittle)
+                .navigationBarTitleDisplayMode(.inline)
+                .background(Color.background)
+                .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await viewModel.saveRole(dismiss: dismiss)
+                }
+                .task {
+                    await viewModel.loadInitialData(roleCic: roleCic)
+                }
+        } factory: {
+            EditRoleViewModelFactory.getViewModel(sessionContainer: ses)
+        }
     }
 }
 

@@ -2,27 +2,25 @@ import SwiftUI
 import AVFoundation
 
 struct EmployeeView: View {
-    @State var employeeViewModel: EmployeeViewModel
+    let ses: SessionContainer
     let showMenu: () -> Void
-    init(ses: SessionContainer, showMenu: @escaping () -> Void) {
-        employeeViewModel = EmployeeViewModelFactory.getEmployeeViewModel(sessionContainer: ses)
-        self.showMenu = showMenu
-    }
     var body: some View {
-        //                ProductSearchTopBar(showMenu: $showMenu, productViewModel: $pro)
-        EmployeeListController(employeeViewModel: $employeeViewModel)
-            .navigationTitle("Empleados")
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $employeeViewModel.searchText, placement: .toolbar)
-            .searchToolbarBehavior(.minimize)
-            .toolbar {
-                LogoToolBar(action: showMenu)
-//                ProductTopToolbar(productViewModel: $productViewModel, badge: nil)
-                MainBottomToolbar(destination: .inviteEmployee)
-            }
-            .task {
-                try? await employeeViewModel.fetchListEmployees()
-            }
+        ViewModelView { viewModel, binding in
+            EmployeeListController(employeeViewModel: binding)
+                .navigationTitle("Empleados")
+                .navigationBarTitleDisplayMode(.inline)
+                .searchable(text: binding.searchText, placement: .toolbar)
+                .searchToolbarBehavior(.minimize)
+                .toolbar {
+                    LogoToolBar(action: showMenu)
+                    MainBottomToolbar(destination: .inviteEmployee)
+                }
+                .task {
+                    try? await viewModel.fetchListEmployees()
+                }
+        } factory: {
+            EmployeeViewModelFactory.getEmployeeViewModel(sessionContainer: ses)
+        }
     }
 }
 

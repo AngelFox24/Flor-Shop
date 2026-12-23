@@ -1,32 +1,29 @@
 import SwiftUI
 
 struct CustomerView: View {
-    @State var viewModel: CustomerViewModel
+    let ses: SessionContainer
     let showMenu: () -> Void
-    init(
-        ses: SessionContainer,
-        showMenu: @escaping () -> Void
-    ) {
-        self.viewModel = CustomerViewModelFactory.getCustomerViewModelFactory(sessionContainer: ses)
-        self.showMenu = showMenu
-    }
     var body: some View {
-        CustomerListController(customerViewModel: $viewModel)
-            .padding(.horizontal, 10)
-            .navigationTitle("Clientes")
-            .navigationBarTitleDisplayMode(.inline)
-            .disabled(viewModel.isLoading)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .searchable(text: $viewModel.searchText, placement: .toolbar)
-            .searchToolbarBehavior(.minimize)
-            .toolbar {
-                LogoToolBar(action: showMenu)
-                CustomerTopToolbar(viewModel: $viewModel)
-                MainBottomToolbar(destination: .addCustomer)
-            }
-            .task {
-                viewModel.updateUI()
-            }
+        ViewModelView { viewModel, binding in
+            CustomerListController(customerViewModel: binding)
+                .padding(.horizontal, 10)
+                .navigationTitle("Clientes")
+                .navigationBarTitleDisplayMode(.inline)
+                .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .searchable(text: binding.searchText, placement: .toolbar)
+                .searchToolbarBehavior(.minimize)
+                .toolbar {
+                    LogoToolBar(action: showMenu)
+                    CustomerTopToolbar(viewModel: binding)
+                    MainBottomToolbar(destination: .addCustomer)
+                }
+                .task {
+                    viewModel.updateUI()
+                }
+        } factory: {
+            CustomerViewModelFactory.getCustomerViewModelFactory(sessionContainer: ses)
+        }
     }
 }
 

@@ -4,28 +4,32 @@ import FlorShopDTOs
 struct CartView: View {
     @Environment(FlorShopRouter.self) private var router
     @Environment(OverlayViewModel.self) private var overlayViewModel
-    @State var cartViewModel: CartViewModel
-    init(ses: SessionContainer) {
-        cartViewModel = CartViewModelFactory.getCartViewModel(sessionContainer: ses)
-    }
+    let ses: SessionContainer
     var body: some View {
-        ListCartController(cartViewModel: $cartViewModel, backAction: router.back)
-            .navigationTitle("Carrito")
-            .navigationSubtitle(Text("\(cartViewModel.customerInCar?.name, default: "Cliente desconocido")"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                CartTopToolbar(cartViewModel: $cartViewModel, scannerAction: addProductInCart)
-            }
-            .task {
-                await cartViewModel.fetchCart()
-            }
+        ViewModelView { viewModel, binding in
+            ListCartController(cartViewModel: binding, backAction: router.back)
+                .navigationTitle("Carrito")
+                .navigationSubtitle(Text("\(viewModel.customerInCar?.name, default: "Cliente desconocido")"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    CartTopToolbar(
+                        cartViewModel: binding,
+                        scannerAction: { barcode in addProductInCart(barcode: barcode, viewModel: viewModel) }
+                    )
+                }
+                .task {
+                    await viewModel.fetchCart()
+                }
+        } factory: {
+            CartViewModelFactory.getCartViewModel(sessionContainer: ses)
+        }
     }
-    func addProductInCart(barcode: String) {
+    func addProductInCart(barcode: String, viewModel: CartViewModel) {
         let loadingId = self.overlayViewModel.showLoading(origin: "[SaleListProductView]")
         Task {
             do {
-                try await cartViewModel.addProductInCart(barcode: barcode)
-                await cartViewModel.fetchCart()
+                try await viewModel.addProductInCart(barcode: barcode)
+                await viewModel.fetchCart()
                 self.overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
             } catch {
                 print("[SaleListProductView] Ha ocurrido un error: \(error)")

@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 @Observable
 final class EmployeeViewModel {
     var employeeList: [Employee] = []
@@ -12,9 +13,4 @@ final class EmployeeViewModel {
     func fetchListEmployees() async throws {
         self.employeeList = try await self.getEmployeesUseCase.execute(page: 1)
     }
-//    func lazyFetchList() {
-//        if employeeList.isEmpty {
-//            fetchListEmployees()
-//        }
-//    }
 }

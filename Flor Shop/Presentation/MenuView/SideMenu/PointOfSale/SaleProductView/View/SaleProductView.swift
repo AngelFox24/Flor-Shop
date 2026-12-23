@@ -3,36 +3,34 @@ import Equatable
 
 @Equatable
 struct SaleProductView: View {
+    @Environment(SessionContainer.self) private var sessionContainer
     @Environment(OverlayViewModel.self) private var overlayViewModel
-    @Environment(SessionContainer.self) var sessionContainer
-    @Environment(FlorShopRouter.self) var florShopRouter
-    @State var productViewModel: ProductViewModel
     @EquatableIgnoredUnsafeClosure
     let showMenu: () -> Void
-    init(ses: SessionContainer, showMenu: @escaping () -> Void) {
-        print("[SaleProductView] Init.")
-        self.productViewModel = ProductViewModelFactory.getProductViewModel(sessionContainer: ses)
-        self.showMenu = showMenu
-    }
     var body: some View {
-        SaleListProductView(viewModel: productViewModel)
-            .navigationTitle("Productos")
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $productViewModel.searchText, placement: .toolbar)
-            .searchToolbarBehavior(.minimize)
-            .toolbar {
-                LogoToolBar(action: showMenu)
-                ProductTopToolbar(productViewModel: $productViewModel)
-                MainBottomToolbar(destination: .addProduct)
-            }
-            .task(id: productViewModel.taskID) {
-                await watchProducts()
-            }
+        ViewModelView { viewModel, binding in
+            SaleListProductView(viewModel: viewModel)
+                .navigationTitle("Productos")
+                .navigationBarTitleDisplayMode(.inline)
+                .searchable(text: binding.searchText, placement: .toolbar)
+                .searchToolbarBehavior(.minimize)
+                .toolbar {
+                    LogoToolBar(action: showMenu)
+                    ProductTopToolbar(productViewModel: binding)
+                    MainBottomToolbar(destination: .addProduct)
+                }
+                .task(id: viewModel.taskID) {
+                    await watchProducts(viewModel: viewModel)
+                }
+        } factory: {
+            ProductViewModelFactory.getProductViewModel(sessionContainer: sessionContainer)
+        }
     }
-    private func watchProducts() async {
+
+    private func watchProducts(viewModel: ProductViewModel) async {
         do {
             print("[SaleProductView] watchProducts")
-            try await self.productViewModel.watchProducts()
+            try await viewModel.watchProducts()
         } catch {
             self.overlayViewModel.showAlert(
                 title: "Error",
@@ -49,7 +47,7 @@ struct SaleProductView: View {
     @Previewable @State var overlay = OverlayViewModel()
     @Previewable @State var mainRouter = FlorShopRouter.previewRouter()
     let session = SessionContainer.preview
-    SaleProductView(ses: SessionContainer.preview, showMenu: {})
+    SaleProductView(showMenu: {})
         .environment(mainRouter)
         .environment(session)
         .environment(overlay)

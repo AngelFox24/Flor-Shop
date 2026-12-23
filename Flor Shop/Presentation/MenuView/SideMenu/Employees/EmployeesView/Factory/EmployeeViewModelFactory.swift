@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 struct EmployeeViewModelFactory {
     static func getEmployeeViewModel(sessionContainer: SessionContainer) -> EmployeeViewModel {
         return EmployeeViewModel(

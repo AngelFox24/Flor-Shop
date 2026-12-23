@@ -3,25 +3,25 @@ import FlorShopDTOs
 
 struct CustomerHistoryView: View {
     @Environment(FlorShopRouter.self) private var router
-    @State var customerHistoryViewModel: CustomerHistoryViewModel
+    let ses: SessionContainer
     let customerCic: String
-    init(ses: SessionContainer, customerCic: String) {
-        self.customerHistoryViewModel = CustomerHistoryViewModelFactory.getCustomerHistoryViewModel(sessionContainer: ses)
-        self.customerCic = customerCic
-    }
     var body: some View {
-        CustomerHistoryListView(customerHistoryViewModel: $customerHistoryViewModel)
-            .navigationTitle("Historial")
-            .navigationSubtitle(Text("\(customerHistoryViewModel.customer?.name, default: "Cliente desconocido")"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if let customer = customerHistoryViewModel.customer {
-                    CustomerHistoryTopBar(customer: customer)
+        ViewModelView { viewModel, binding in
+            CustomerHistoryListView(customerHistoryViewModel: binding)
+                .navigationTitle("Historial")
+                .navigationSubtitle(Text("\(viewModel.customer?.name, default: "Cliente desconocido")"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    if let customer = viewModel.customer {
+                        CustomerHistoryTopBar(customer: customer)
+                    }
                 }
-            }
-            .task {
-                await customerHistoryViewModel.updateUI(customerCic: customerCic)
-            }
+                .task {
+                    await viewModel.updateUI(customerCic: customerCic)
+                }
+        } factory: {
+            CustomerHistoryViewModelFactory.getCustomerHistoryViewModel(sessionContainer: ses)
+        }
     }
 }
 

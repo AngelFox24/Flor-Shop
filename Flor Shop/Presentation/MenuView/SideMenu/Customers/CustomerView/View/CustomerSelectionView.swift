@@ -15,23 +15,24 @@ struct WithSession<Content: View>: View {
 
 struct CustomerSelectionView: View {
     @Environment(FlorShopRouter.self) private var router
-    @State var customerViewModel: CustomerViewModel
-    init(ses: SessionContainer) {
-        self.customerViewModel = CustomerViewModelFactory.getCustomerViewModelFactory(sessionContainer: ses)
-    }
+    let ses: SessionContainer
     var body: some View {
-        CustomerSelectionListController(customerViewModel: $customerViewModel, backAction: router.back)
-            .navigationTitle("Clientes")
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $customerViewModel.searchText, placement: .toolbar)
-            .searchToolbarBehavior(.minimize)
-            .toolbar {
-                CustomerTopToolbar(viewModel: $customerViewModel)
-                MainBottomToolbar(destination: .addCustomer)
-            }
-            .task {
-                customerViewModel.updateUI()
-            }
+        ViewModelView { viewModel, binding in
+            CustomerSelectionListController(customerViewModel: binding, backAction: router.back)
+                .navigationTitle("Clientes")
+                .navigationBarTitleDisplayMode(.inline)
+                .searchable(text: binding.searchText, placement: .toolbar)
+                .searchToolbarBehavior(.minimize)
+                .toolbar {
+                    CustomerTopToolbar(viewModel: binding)
+                    MainBottomToolbar(destination: .addCustomer)
+                }
+                .task {
+                    viewModel.updateUI()
+                }
+        } factory: {
+            CustomerViewModelFactory.getCustomerViewModelFactory(sessionContainer: ses)
+        }
     }
 }
 

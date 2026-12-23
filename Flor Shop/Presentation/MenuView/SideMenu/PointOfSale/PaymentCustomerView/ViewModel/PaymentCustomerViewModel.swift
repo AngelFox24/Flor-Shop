@@ -2,7 +2,9 @@ import Foundation
 import FlorShopDTOs
 
 @Observable
-final class PaymentCustomerViewModel {
+final class PaymentCustomerViewModel: SaveTransactionHandling {
+    var isLoading: Bool = false
+    var saveTransactionState: SaveTransaction = .none
     var customer: Customer?
     var paymentType: PaymentType = .cash
     let paymentTypes: [PaymentType] = [.cash]

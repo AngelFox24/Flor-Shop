@@ -4,28 +4,28 @@ import FlorShopDTOs
 struct EditEmployeeProfileView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) var florShopRouter
-    @State private var viewModel: EditEmployeeProfileViewModel
     let employeeCic: String
-    init(employeeCic: String, ses: SessionContainer) {
-        self.viewModel = EditEmployeeProfileViewModelFactory.getViewModel(sessionContainer: ses)
-        self.employeeCic = employeeCic
-    }
+    let ses: SessionContainer
     var body: some View {
-        EditEmployeeProfileListView(viewModel: $viewModel)
-            .navigationTitle("Complete su perfil")
-            .navigationBarTitleDisplayMode(.inline)
-            .background(Color.background)
-            .disabled(viewModel.isLoading)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .toolbar {
-                MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
-            }
-            .saveTransactionTask(viewModel) {
-                await viewModel.saveEmployeeProfile(dismiss: dismiss)
-            }
-            .task {
-                await self.viewModel.loadEmployeeProfile(employeeCic: employeeCic, dismiss: dismiss)
-            }
+        ViewModelView { viewModel, binding in
+            EditEmployeeProfileListView(viewModel: binding)
+                .navigationTitle("Complete su perfil")
+                .navigationBarTitleDisplayMode(.inline)
+                .background(Color.background)
+                .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await viewModel.saveEmployeeProfile(dismiss: dismiss)
+                }
+                .task {
+                    await viewModel.loadEmployeeProfile(employeeCic: employeeCic, dismiss: dismiss)
+                }
+        } factory: {
+            EditEmployeeProfileViewModelFactory.getViewModel(sessionContainer: ses)
+        }
     }
 }
 

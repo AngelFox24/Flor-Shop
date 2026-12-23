@@ -4,26 +4,26 @@ import FlorShopDTOs
 struct RoleView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) var florShopRouter
-    @State private var viewModel: RoleViewModel
+    let ses: SessionContainer
     let showMenu: () -> Void
-    init(ses: SessionContainer, showMenu: @escaping () -> Void) {
-        self.viewModel = RoleViewModelFactory.getViewModel(sessionContainer: ses)
-        self.showMenu = showMenu
-    }
     var body: some View {
-        RoleListView(viewModel: $viewModel)
-            .navigationTitle("Roles")
-            .navigationBarTitleDisplayMode(.inline)
-            .background(Color.background)
-            .disabled(viewModel.isLoading)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .toolbar {
-                LogoToolBar(action: showMenu)
-                RoleBottomToolbar(destination: .editRole(roleCic: nil))
-            }
-            .task {
-                await self.viewModel.loadInitialData()
-            }
+        ViewModelView { viewModel, binding in
+            RoleListView(viewModel: binding)
+                .navigationTitle("Roles")
+                .navigationBarTitleDisplayMode(.inline)
+                .background(Color.background)
+                .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .toolbar {
+                    LogoToolBar(action: showMenu)
+                    RoleBottomToolbar(destination: .editRole(roleCic: nil))
+                }
+                .task {
+                    await viewModel.loadInitialData()
+                }
+        } factory: {
+            RoleViewModelFactory.getViewModel(sessionContainer: ses)
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 
+@MainActor
 @Observable
 final class ProductViewModel {
     var productsCoreData: [Product] = []
@@ -24,14 +25,10 @@ final class ProductViewModel {
     func updateCartQuantity() async {
         do {
             let quatity = try await self.addProductoToCartUseCase.getCartQuantity()
-            await MainActor.run {
-                self.cartCount = quatity
-                print("[ProductViewModel] Cart quantity: \(self.cartCount, default: "nil")")
-            }
+            self.cartCount = quatity
+            print("[ProductViewModel] Cart quantity: \(self.cartCount, default: "nil")")
         } catch {
-            await MainActor.run {
-                self.cartCount = 0
-            }
+            self.cartCount = 0
         }
     }
     func addProductoToCarrito(productCic: String) async throws {
@@ -41,10 +38,8 @@ final class ProductViewModel {
         for try await products in try self.getProductsUseCase
             .watchProducts(seachText: searchText, primaryOrder: primaryOrder, filterAttribute: filterAttribute) {
             try Task.checkCancellation()
-            await MainActor.run {
-                withAnimation {
-                    self.productsCoreData = products
-                }
+            withAnimation {
+                self.productsCoreData = products
             }
         }
     }

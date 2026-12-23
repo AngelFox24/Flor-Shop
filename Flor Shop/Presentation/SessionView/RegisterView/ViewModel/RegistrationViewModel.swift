@@ -2,7 +2,9 @@ import Foundation
 import FlorShopDTOs
 
 @Observable
-final class RegistrationViewModel {
+final class RegistrationViewModel: SaveTransactionHandling {
+    var isLoading: Bool = false
+    var saveTransactionState: SaveTransaction = .none
     var registrationFields: RegistrationFields = RegistrationFields()
     //Use Cases
     func fieldsTrue() {

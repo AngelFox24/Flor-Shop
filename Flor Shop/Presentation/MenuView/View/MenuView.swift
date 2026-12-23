@@ -15,7 +15,7 @@ struct MenuView: View {
                 switch mainRouter.selectedTab {
                 case .pointOfSale:
                     NavigationContainer(parentRouter: mainRouter, tab: .pointOfSale, showMenu: $showMenu) {
-                        SaleProductView(ses: sessionContainer, showMenu: changeShowMenu)
+                        SaleProductView(showMenu: changeShowMenu)
                     }
                 case .customers:
                     NavigationContainer(parentRouter: mainRouter, tab: .customers, showMenu: $showMenu) {

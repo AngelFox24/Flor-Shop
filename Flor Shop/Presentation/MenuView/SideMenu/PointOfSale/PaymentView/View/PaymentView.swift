@@ -2,25 +2,26 @@ import SwiftUI
 
 struct PaymentView: View {
     @Environment(FlorShopRouter.self) private var router
-    @State var paymentViewModel: PaymentViewModel
-    init(ses: SessionContainer) {
-        paymentViewModel = PaymentViewModelFactory.getPaymentViewModel(sessionContainer: ses)
-    }
+    let ses: SessionContainer
     var body: some View {
-        PaymentsFields(paymentViewModel: $paymentViewModel)
-            .padding(.horizontal, 10)
-            .background(Color.background)
-            .disabled(paymentViewModel.isLoading)
-            .alert(alert: $paymentViewModel.alert, alertInfo: paymentViewModel.alertInfo)
-            .toolbar {
-                MainConfirmationAsyncToolbar(disabled: paymentViewModel.disabled, isLoading: paymentViewModel.isLoading, action: paymentViewModel.saveTransaccion)
-            }
-            .saveTransactionTask(paymentViewModel) {
-                await paymentViewModel.registerSale()
-            }
-            .task {
-                await self.paymentViewModel.fetchCart()
-            }
+        ViewModelView { viewModel, binding in
+            PaymentsFields(paymentViewModel: binding)
+                .padding(.horizontal, 10)
+                .background(Color.background)
+                .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: viewModel.disabled, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await viewModel.registerSale()
+                }
+                .task {
+                    await viewModel.fetchCart()
+                }
+        } factory: {
+            PaymentViewModelFactory.getPaymentViewModel(sessionContainer: ses)
+        }
     }
 }
 

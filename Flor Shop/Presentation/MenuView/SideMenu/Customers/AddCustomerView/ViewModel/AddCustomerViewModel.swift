@@ -3,7 +3,9 @@ import Kingfisher
 import _PhotosUI_SwiftUI
 
 @Observable
-final class AddCustomerViewModel {
+final class AddCustomerViewModel: SaveTransactionHandling {
+    var isLoading: Bool = false
+    var saveTransactionState: SaveTransaction = .none
     var fieldsAddCustomer: FieldsAddCustomer = FieldsAddCustomer()
     var isPresented: Bool = false
     var selectedImage: UIImage?

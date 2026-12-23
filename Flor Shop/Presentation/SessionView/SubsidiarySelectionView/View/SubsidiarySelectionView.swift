@@ -4,38 +4,35 @@ import FlorShopDTOs
 
 @Equatable(isolation: .isolated)
 struct SubsidiarySelectionView: View {
-    @Environment(SessionManager.self) var sessionManager
-    @Binding var path: [SessionRoutes]
-    @State private var viewModel: SubsidiarySelectionViewModel
-    @State var subsidiaries: [SubsidiaryResponseDTO] = []
     let companyCic: String
-    init(companyCic: String, path: Binding<[SessionRoutes]>) {
-        print("[SubsidiarySelectionView] Init")
-        self.viewModel = SubsidiarySelectionViewModelFactory.getViewModel()
-        self.companyCic = companyCic
-        self._path = path
-    }
+    @Binding var path: [SessionRoutes]
+    @Environment(SessionManager.self) var sessionManager
+    @State var subsidiaries: [SubsidiaryResponseDTO] = []
     var body: some View {
         let _ = Self._printChanges()
-        SubsidiarySelectionListView(viewModel: viewModel, subsidiaries: subsidiaries)
-            .background(Color.background)
-            .navigationTitle("Seleccione la sucursal")
-            .navigationBarTitleDisplayMode(.inline)
-            .alert(alert: $viewModel.alert, alertInfo: viewModel.alertInfo)
-            .task {
-                // TODO: Revisar invalidaciones/re-renderizados innecesarios.
-                // Cuando `selectSubsidiary` asigna `sessionContainer` dentro de SessionManager,
-                // MainView cambia de WelcomeView -> MainContentView.
-                // Sin embargo, antes de salir completamente de jerarquía,
-                // SubsidiarySelectionView vuelve a invalidarse/re-renderizarse y `.task`
-                // se ejecuta nuevamente, generando requests duplicados/cancelados
-                // (`URLError.cancelled` -999).
-                // Investigar por qué el cambio observable de `@Environment(SessionManager.self)`
-                // provoca una nueva reconciliación/montaje de esta vista en lugar de desmontarla directamente.
-                await loadInfo()
-            }
+        ViewModelView { viewModel, binding in
+            SubsidiarySelectionListView(viewModel: viewModel, subsidiaries: subsidiaries)
+                .background(Color.background)
+                .navigationTitle("Seleccione la sucursal")
+                .navigationBarTitleDisplayMode(.inline)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
+                .task {
+                    // TODO: Revisar invalidaciones/re-renderizados innecesarios.
+                    // Cuando `selectSubsidiary` asigna `sessionContainer` dentro de SessionManager,
+                    // MainView cambia de WelcomeView -> MainContentView.
+                    // Sin embargo, antes de salir completamente de jerarquía,
+                    // SubsidiarySelectionView vuelve a invalidarse/re-renderizarse y `.task`
+                    // se ejecuta nuevamente, generando requests duplicados/cancelados
+                    // (`URLError.cancelled` -999).
+                    // Investigar por qué el cambio observable de `@Environment(SessionManager.self)`
+                    // provoca una nueva reconciliación/montaje de esta vista en lugar de desmontarla directamente.
+                    await loadInfo(viewModel: viewModel)
+                }
+        } factory: {
+            SubsidiarySelectionViewModelFactory.getViewModel()
+        }
     }
-    private func loadInfo() async {
+    private func loadInfo(viewModel: SubsidiarySelectionViewModel) async {
         do {
             let subsidiaries = try await self.sessionManager.getSubsidiaries(companyCic: self.companyCic)
             self.subsidiaries = subsidiaries

@@ -5,36 +5,33 @@ struct AddProductView: View {
     private let className: StaticString = #filePath
     @Environment(FlorShopRouter.self) private var router
     @Environment(OverlayViewModel.self) private var overlayViewModel
-    @State var agregarViewModel: AgregarViewModel
-    let productCic: String?
-    init(ses: SessionContainer) {
-        agregarViewModel = AgregarViewModelFactory.getAgregarViewModel(sessionContainer: ses)
-        self.productCic = nil
-    }
-    init(
-        ses: SessionContainer,
-        productCic: String
-    ) {
-        self.agregarViewModel = AgregarViewModelFactory.getAgregarViewModel(sessionContainer: ses)
-        self.productCic = productCic
-    }
+    let ses: SessionContainer
+    var productCic: String? = nil
     var body: some View {
-        CamposProductoAgregar(agregarViewModel: $agregarViewModel)
-            .navigationTitle(productCic == nil ? "Agregar" : "Editar")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                MainConfirmationToolbar(disabled: false, action: saveProduct)
-            }
-            .background(Color.background)
-            .task {
-                guard let productCic else { return }
-                await self.loadProduct(productCic: productCic)
-            }
+        ViewModelView { viewModel, binding in
+            CamposProductoAgregar(agregarViewModel: binding)
+                .navigationTitle(productCic == nil ? "Agregar" : "Editar")
+                .navigationBarTitleDisplayMode(.inline)
+                .disabled(viewModel.isLoading)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await saveProduct(viewModel: viewModel)
+                }
+                .background(Color.background)
+                .task {
+                    guard let productCic else { return }
+                    await self.loadProduct(viewModel: viewModel, productCic: productCic)
+                }
+        } factory: {
+            AgregarViewModelFactory.getAgregarViewModel(sessionContainer: ses)
+        }
     }
-    private func loadProduct(productCic: String) async {
+    private func loadProduct(viewModel: AgregarViewModel, productCic: String) async {
         let loadingId = self.overlayViewModel.showLoading(origin: "\(className)")
         do {
-            try await agregarViewModel.loadProduct(productCic: productCic)
+            try await viewModel.loadProduct(productCic: productCic)
             self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
         } catch {
             print("[AddProductView] Ha ocurrido un error: \(error)")
@@ -50,25 +47,23 @@ struct AddProductView: View {
             )
         }
     }
-    private func saveProduct() {
+    private func saveProduct(viewModel: AgregarViewModel) async {
         let loadingId = self.overlayViewModel.showLoading(origin: "\(className)")
-        Task {
-            do {
-                try await agregarViewModel.addProduct()
-                self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
-            } catch {
-                print("[AddProductView] Ha ocurrido un error: \(error)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Ha ocurrido un error al guardar.",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
-                        }
-                    )
+        do {
+            try await viewModel.addProduct()
+            self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
+        } catch {
+            print("[AddProductView] Ha ocurrido un error: \(error)")
+            self.overlayViewModel.showAlert(
+                title: "Error",
+                message: "Ha ocurrido un error al guardar.",
+                primary: ConfirmAction(
+                    title: "Aceptar",
+                    action: {
+                        self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
+                    }
                 )
-            }
+            )
         }
     }
 }

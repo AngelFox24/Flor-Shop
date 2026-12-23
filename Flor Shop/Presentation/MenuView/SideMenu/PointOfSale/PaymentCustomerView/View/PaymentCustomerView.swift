@@ -3,43 +3,45 @@ import SwiftUI
 struct PaymentCustomerView: View {
     @Environment(FlorShopRouter.self) private var router
     @Environment(OverlayViewModel.self) private var overlayViewModel
-    @State var paymentViewModel: PaymentCustomerViewModel
     let customerCic: String
-    init(customerCic: String, ses: SessionContainer) {
-        paymentViewModel = PaymentCustomerViewModelFactory.getPaymentViewModel(sessionContainer: ses)
-        self.customerCic = customerCic
-    }
+    let ses: SessionContainer
     var body: some View {
-        PaymentsCustomerFields(paymentViewModel: $paymentViewModel)
-            .padding(.horizontal, 10)
-            .background(Color.background)
-            .toolbar {
-                MainConfirmationToolbar(disabled: false, action: payCustomerTotalDebd)
-            }
-            .task {
-                await self.paymentViewModel.updateUI(customerCic: customerCic)
-            }
+        ViewModelView { viewModel, binding in
+            PaymentsCustomerFields(paymentViewModel: binding)
+                .padding(.horizontal, 10)
+                .background(Color.background)
+                .disabled(viewModel.isLoading)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await payCustomerTotalDebd(viewModel: viewModel)
+                }
+                .task {
+                    await viewModel.updateUI(customerCic: customerCic)
+                }
+        } factory: {
+            PaymentCustomerViewModelFactory.getPaymentViewModel(sessionContainer: ses)
+        }
     }
-    func payCustomerTotalDebd() {
+    func payCustomerTotalDebd(viewModel: PaymentCustomerViewModel) async {
         let loadingId = self.overlayViewModel.showLoading(origin: "[PaymentCustomerView]")
-        Task {
-            do {
-                try await self.paymentViewModel.payCustomerTotalDebd()
-                router.back()
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[PaymentCustomerView]")
-            } catch {
-                print("Error al registrar la venta: \(error.localizedDescription)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Ha ocurrido un error al pagar la deuda. Inténtalo más tarde.",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[PaymentCustomerView]")
-                        }
-                    )
+        do {
+            try await viewModel.payCustomerTotalDebd()
+            router.back()
+            self.overlayViewModel.endLoading(id: loadingId, origin: "[PaymentCustomerView]")
+        } catch {
+            print("Error al registrar la venta: \(error.localizedDescription)")
+            self.overlayViewModel.showAlert(
+                title: "Error",
+                message: "Ha ocurrido un error al pagar la deuda. Inténtalo más tarde.",
+                primary: ConfirmAction(
+                    title: "Aceptar",
+                    action: {
+                        self.overlayViewModel.endLoading(id: loadingId, origin: "[PaymentCustomerView]")
+                    }
                 )
-            }
+            )
         }
     }
 }

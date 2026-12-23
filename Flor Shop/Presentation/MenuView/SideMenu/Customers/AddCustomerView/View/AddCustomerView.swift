@@ -3,38 +3,35 @@ import SwiftUI
 struct AddCustomerView: View {
     @Environment(OverlayViewModel.self) private var overlayViewModel
     @Environment(FlorShopRouter.self) private var router
-    @State var addCustomerViewModel: AddCustomerViewModel
-    let customerCic: String?
-    init(ses: SessionContainer) {
-        addCustomerViewModel = AddCustomerViewModelFactory.getAddCustomerViewModel(sessionContainer: ses)
-        self.customerCic = nil
-    }
-    init(
-        ses: SessionContainer,
-        customerCic: String
-    ) {
-        addCustomerViewModel = AddCustomerViewModelFactory.getAddCustomerViewModel(sessionContainer: ses)
-        self.customerCic = customerCic
-    }
+    let ses: SessionContainer
+    var customerCic: String? = nil
     var body: some View {
-        AddCustomerFields(addCustomerViewModel: $addCustomerViewModel)
-            .padding(.horizontal, 10)
-            .background(Color.background)
-            .navigationTitle("Agregar cliente")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                MainConfirmationToolbar(disabled: false, action: addCustomer)
-            }
-            .task {
-                await loadCustomer()
-            }
+        ViewModelView { viewModel, binding in
+            AddCustomerFields(addCustomerViewModel: binding)
+                .padding(.horizontal, 10)
+                .background(Color.background)
+                .navigationTitle("Agregar cliente")
+                .navigationBarTitleDisplayMode(.inline)
+                .disabled(viewModel.isLoading)
+                .toolbar {
+                    MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
+                }
+                .saveTransactionTask(viewModel) {
+                    await addCustomer(viewModel: viewModel)
+                }
+                .task {
+                    await loadCustomer(viewModel: viewModel)
+                }
+        } factory: {
+            AddCustomerViewModelFactory.getAddCustomerViewModel(sessionContainer: ses)
+        }
     }
-    func loadCustomer() async {
+    func loadCustomer(viewModel: AddCustomerViewModel) async {
         guard let customerCic else { return }
         let loadingId = self.overlayViewModel.showLoading(origin: "[AddCustomerView]")
         Task {
             do {
-                try await self.addCustomerViewModel.loadCustomer(customerCic: customerCic)
+                try await viewModel.loadCustomer(customerCic: customerCic)
                 self.overlayViewModel.endLoading(id: loadingId, origin: "[AddCustomerView]")
             } catch {
                 print("Error al cargar cliente: \(error.localizedDescription)")
@@ -51,16 +48,12 @@ struct AddCustomerView: View {
             }
         }
     }
-    func addCustomer() {
-        Task {
-//            router.isLoading = true
-            do {
-                try await addCustomerViewModel.addCustomer()
-                router.back()
-            } catch {
-                print("Error al agregar cliente: \(error)")
-            }
-//            router.isLoading = false
+    func addCustomer(viewModel: AddCustomerViewModel) async {
+        do {
+            try await viewModel.addCustomer()
+            router.back()
+        } catch {
+            print("Error al agregar cliente: \(error)")
         }
     }
 }
