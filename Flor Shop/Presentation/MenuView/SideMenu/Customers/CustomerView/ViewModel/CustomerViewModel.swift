@@ -1,5 +1,4 @@
 import Foundation
-import Combine
 
 @Observable
 final class CustomerViewModel: AlertPresenting {
@@ -20,7 +19,6 @@ final class CustomerViewModel: AlertPresenting {
     //Pagination
     private var currentPage: Int = 1
     private var lastCarge: Int = 0
-    private var cancellableSet = Set<AnyCancellable>()
     //Search vars
     private var searchTask: Task<Void, Never>? = nil
     //Dependencies

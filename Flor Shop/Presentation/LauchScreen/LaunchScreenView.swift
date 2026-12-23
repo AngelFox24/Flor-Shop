@@ -15,24 +15,21 @@ struct LaunchScreenView: View {
     }
 }
 struct LoadingScreenView: View {
-    @State private var firstPhaseIsAnimating: Bool = false
     @State private var rotationAngle: Angle = .zero
     init() {
         print("[LoadingScreenView] Init.")
     }
-    private let timer = Timer.publish(every: 0.65, on: .main, in: .common).autoconnect()
     var body: some View {
         ZStack {
             Color.launchBackground
                 .edgesIgnoringSafeArea(.all)
             Image("logo")
-                .scaleEffect(firstPhaseIsAnimating ? 0.8 : 1)
+                .phaseAnimator([false, true]) { content, phase in
+                    content.scaleEffect(phase ? 0.8 : 1)
+                } animation: { _ in
+                    .spring(duration: 0.65)
+                }
                 .rotationEffect(rotationAngle)
-        }
-        .onReceive(timer) { _ in
-            withAnimation(.spring()) {
-                firstPhaseIsAnimating.toggle()
-            }
         }
         .onAppear {
             withAnimation(Animation.linear(duration: 6.0).repeatForever(autoreverses: false)) {
@@ -42,9 +39,7 @@ struct LoadingScreenView: View {
     }
 }
 struct LoadingFotoView: View {
-    @State private var firstPhaseIsAnimating: Bool = false
     @State private var rotationAngle: Angle = .zero
-    private let timer = Timer.publish(every: 0.65, on: .main, in: .common).autoconnect()
     var size: CGFloat = 105
     var body: some View {
         VStack(spacing: 0, content: {
@@ -53,13 +48,12 @@ struct LoadingFotoView: View {
                     .opacity(0.8)
                 Image("logo")
                     .resizable()
-                    .scaleEffect(firstPhaseIsAnimating ? 0.8 : 1)
+                    .phaseAnimator([false, true]) { content, phase in
+                        content.scaleEffect(phase ? 0.8 : 1)
+                    } animation: { _ in
+                        .spring(duration: 0.65)
+                    }
                     .rotationEffect(rotationAngle)
-            }
-            .onReceive(timer) { _ in
-                withAnimation(.spring()) {
-                    firstPhaseIsAnimating.toggle()
-                }
             }
             .onAppear {
                 withAnimation(Animation.linear(duration: 6.0).repeatForever(autoreverses: false)) {

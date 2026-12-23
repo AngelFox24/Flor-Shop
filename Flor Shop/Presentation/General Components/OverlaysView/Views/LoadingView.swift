@@ -1,18 +1,15 @@
 import SwiftUI
 
 struct LoadingView: View {
-    @State private var firstPhaseIsAnimating: Bool = false
     @State private var rotationAngle: Angle = .zero
-    private let timer = Timer.publish(every: 0.65, on: .main, in: .common).autoconnect()
     var body: some View {
         Image("logo")
-            .scaleEffect(firstPhaseIsAnimating ? 0.8 : 1)
-            .rotationEffect(rotationAngle)
-            .onReceive(timer) { _ in
-                withAnimation(.spring()) {
-                    firstPhaseIsAnimating.toggle()
-                }
+            .phaseAnimator([false, true]) { content, phase in
+                content.scaleEffect(phase ? 0.8 : 1)
+            } animation: { _ in
+                .spring(duration: 0.65)
             }
+            .rotationEffect(rotationAngle)
             .onAppear {
                 withAnimation(Animation.linear(duration: 6.0).repeatForever(autoreverses: false)) {
                     rotationAngle = .degrees(-360)
