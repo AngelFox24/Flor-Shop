@@ -2,7 +2,7 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-protocol LocalSaleManager {
+nonisolated protocol LocalSaleManager: Sendable {
     func getSalesDetailsHistoric(page: Int, pageSize: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async throws -> [SaleDetail]
     func getSalesDetailsGroupedByProduct(page: Int, pageSize: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes)  async throws -> [SaleDetail]
     func getSalesDetailsGroupedByCustomer(page: Int, pageSize: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async throws -> [SaleDetail]
@@ -11,12 +11,12 @@ protocol LocalSaleManager {
     func getRevenueAmount(date: Date, interval: SalesDateInterval) async throws -> Money
 }
 
-final class SQLiteSaleManager: LocalSaleManager {
+nonisolated final class SQLiteSaleManager: LocalSaleManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db
@@ -50,7 +50,7 @@ final class SQLiteSaleManager: LocalSaleManager {
                 WHERE \(interval.whereClause) AND sb.subsidiary_cic = ?
             """
             print("[SQLiteSaleManager] getSalesDetailsHistoric: query: \(sql)")
-            var parameters: [Any?] = [dateString, sessionConfig.subsidiaryCic]
+            var parameters: [any Sendable] = [dateString, sessionConfig.subsidiaryCic]
 
             if let sale = sale {
                 sql += " AND s.id = ?"
@@ -116,7 +116,7 @@ final class SQLiteSaleManager: LocalSaleManager {
                 JOIN subsidiaries sb ON sb.id = es.subsidiary_id
                 WHERE \(interval.whereClause) AND sb.subsidiary_cic = ?
             """
-        var parameters: [Any?] = [dateString, sessionConfig.subsidiaryCic]
+        var parameters: [any Sendable] = [dateString, sessionConfig.subsidiaryCic]
         
         if let sale = sale {
             sql += " AND s.id = ?"
@@ -183,7 +183,7 @@ final class SQLiteSaleManager: LocalSaleManager {
         WHERE \(interval.whereClause) AND sb.subsidiary_cic = ?
         """
         
-        var parameters: [Any?] = [dateString, sessionConfig.subsidiaryCic]
+        var parameters: [any Sendable] = [dateString, sessionConfig.subsidiaryCic]
         
         if let sale = sale {
             sql += " AND s.id = ?"
@@ -310,7 +310,7 @@ final class SQLiteSaleManager: LocalSaleManager {
     }
 }
 
-extension SalesDateInterval {
+nonisolated extension SalesDateInterval {
     var whereClause: String {
         switch self {
         case .diary: return "strftime('%Y-%m-%d', s.sale_date) = strftime('%Y-%m-%d', ?)"
@@ -320,7 +320,7 @@ extension SalesDateInterval {
     }
 }
 
-extension Date {
+nonisolated extension Date {
     func sqliteString() -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -330,7 +330,7 @@ extension Date {
     }
 }
 
-extension SalesOrder {
+nonisolated extension SalesOrder {
     var orderByClause: String {
         switch self {
         case .dateAsc:
@@ -349,7 +349,7 @@ extension SalesOrder {
     }
 }
 
-extension SalesOrder {
+nonisolated extension SalesOrder {
     var historicOrderByClause: String {
         switch self {
         case .dateAsc:

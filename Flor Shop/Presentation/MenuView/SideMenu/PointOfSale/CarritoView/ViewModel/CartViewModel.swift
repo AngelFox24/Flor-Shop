@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class CartViewModel: AlertPresenting {
     var alert: Bool = false
@@ -21,20 +20,20 @@ final class CartViewModel: AlertPresenting {
             return [.cash]
         }
     }
-    private let cartUseCase: CartUseCase
-    private let deleteCartDetailUseCase: DeleteCartDetailUseCase
-    private let addProductoToCartUseCase: AddProductoToCartUseCase
-    private let emptyCartUseCase: EmptyCartUseCase
-    private let changeProductAmountInCartUseCase: ChangeProductAmountInCartUseCase
-    private let getCustomersUseCase: GetCustomersUseCase
+    private let cartUseCase: any CartUseCase
+    private let deleteCartDetailUseCase: any DeleteCartDetailUseCase
+    private let addProductoToCartUseCase: any AddProductoToCartUseCase
+    private let emptyCartUseCase: any EmptyCartUseCase
+    private let changeProductAmountInCartUseCase: any ChangeProductAmountInCartUseCase
+    private let getCustomersUseCase: any GetCustomersUseCase
     
     init(
-        cartUseCase: CartUseCase,
-        deleteCartDetailUseCase: DeleteCartDetailUseCase,
-        addProductoToCartUseCase: AddProductoToCartUseCase,
-        emptyCartUseCase: EmptyCartUseCase,
-        changeProductAmountInCartUseCase: ChangeProductAmountInCartUseCase,
-        getCustomersUseCase: GetCustomersUseCase
+        cartUseCase: any CartUseCase,
+        deleteCartDetailUseCase: any DeleteCartDetailUseCase,
+        addProductoToCartUseCase: any AddProductoToCartUseCase,
+        emptyCartUseCase: any EmptyCartUseCase,
+        changeProductAmountInCartUseCase: any ChangeProductAmountInCartUseCase,
+        getCustomersUseCase: any GetCustomersUseCase
     ) {
         self.cartUseCase = cartUseCase
         self.deleteCartDetailUseCase = deleteCartDetailUseCase
@@ -81,7 +80,7 @@ final class CartViewModel: AlertPresenting {
     }
     func addProductInCart(barcode: String, overlayViewModel: OverlayViewModel) {
         let loadingId = overlayViewModel.showLoading(origin: "[SaleListProductView]")
-        Task {
+        Task { [self] in
             do {
                 try await self.addProductInCart(barcode: barcode)
                 await self.fetchCart()
@@ -132,7 +131,7 @@ final class CartViewModel: AlertPresenting {
     }
     func editProductAmount(cartDetailId: UUID, newAmount: Int, overlayViewModel: OverlayViewModel) {
         let loadingId = overlayViewModel.showLoading(origin: "[ListCartController]")
-        Task {
+        Task { [self] in
             do {
                 try await self.changeProductAmount(cartDetailId: cartDetailId, amount: newAmount)
                 await self.fetchCart()
@@ -162,7 +161,7 @@ final class CartViewModel: AlertPresenting {
         overlayViewModel.showEditAmountView(
             imageUrl: imageUrl,
             confirm: EditAction(title: productName) { [weak self] amount in
-                Task { @MainActor in
+                Task {
                     self?.editProductAmount(
                         cartDetailId: cartDetailId,
                         newAmount: amount,

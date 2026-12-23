@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct StableVersion {
+nonisolated struct StableVersion: Sendable {
     let minimumVersion: String
     let latestVersion: String
     let forceUpdate: Bool
@@ -9,7 +9,7 @@ struct StableVersion {
     let lastChecked: Date
 }
 
-extension AppConfigDTO {
+nonisolated extension AppConfigDTO {
     func toModel() -> StableVersion {
         return StableVersion(
             minimumVersion: self.minimumVersion,

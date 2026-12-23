@@ -2,12 +2,13 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-enum ProductQueries {
+nonisolated enum ProductQueries {
     static func getProduct(
         productCic: String,
         subsidiaryCic: String,
-        tx: Transaction
+        tx: any Transaction
     ) throws -> Product {
+        debugLogIsolation()
         let sql = """
             SELECT
                 p.id,
@@ -56,7 +57,7 @@ enum ProductQueries {
     static func getProductWithBarcode(
         barcode: String,
         subsidiaryCic: String,
-        tx: Transaction
+        tx: any Transaction
     ) throws -> Product {
         let sql = """
             SELECT
@@ -106,7 +107,7 @@ enum ProductQueries {
     static func getProductAmount(
         productCic: String,
         subsidiaryCic: String,
-        tx: Transaction
+        tx: any Transaction
     ) throws -> Int {
         let sql = """
             SELECT ps.quantity_stock
@@ -132,7 +133,7 @@ enum ProductQueries {
     static func getProductAmountWithBarcode(
         barcode: String,
         subsidiaryCic: String,
-        tx: Transaction
+        tx: any Transaction
     ) throws -> Int {
         let sql = """
             SELECT ps.quantity_stock

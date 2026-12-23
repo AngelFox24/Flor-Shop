@@ -1,7 +1,6 @@
 import SwiftUI
 import FlorShopDTOs
 
-@MainActor
 struct CompanySelectionView: View {
     let provider: AuthProvider
     let token: String

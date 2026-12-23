@@ -2,7 +2,7 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteSessionManager {
+nonisolated protocol RemoteSessionManager: Sendable {
     func login(provider: AuthProvider, token: String) async throws
     func getCompanies() async throws -> [CompanyResponseDTO]
     func getSubsidiaries(companyCic: String) async throws -> [SubsidiaryResponseDTO]
@@ -11,7 +11,7 @@ protocol RemoteSessionManager {
     func isRegistrationComplete(subsidiaryCic: String) async throws -> Bool
 }
 
-final class RemoteSessionManagerMock: RemoteSessionManager {
+nonisolated final class RemoteSessionManagerMock: RemoteSessionManager {
     func login(provider: AuthProvider, token: String) async throws {}
     func getCompanies() async throws -> [CompanyResponseDTO] {
         [.init(
@@ -47,7 +47,7 @@ final class RemoteSessionManagerMock: RemoteSessionManager {
     }
 }
 
-final class RemoteSessionManagerImpl: RemoteSessionManager {
+nonisolated final class RemoteSessionManagerImpl: RemoteSessionManager {
     func login(provider: AuthProvider, token: String) async throws {
         let request = FlorShopAuthApiRequest.auth(provider: provider, providerToken: token)
         let data: BaseTokenResponse = try await NetworkManager.shared.perform(request, decodeTo: BaseTokenResponse.self)

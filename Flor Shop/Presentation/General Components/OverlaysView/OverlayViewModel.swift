@@ -12,7 +12,6 @@ struct OverlayModel: Identifiable, Equatable {
     }
 }
 
-@MainActor
 @Observable
 final class OverlayViewModel {
     var overlays: [OverlayModel] = []

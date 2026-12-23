@@ -1,23 +1,18 @@
 import Foundation
 import FlorShopDTOs
 
-protocol AppConfigRepository {
+nonisolated protocol AppConfigRepository: Sendable {
     func getAppConfig() async throws -> StableVersion
 }
 
-class AppConfigRepositoryImpl: AppConfigRepository {
-    let remoteManager: RemoteAppConfigManager
-    let cloudBD = true
+nonisolated final class AppConfigRepositoryImpl: AppConfigRepository {
+    let remoteManager: any RemoteAppConfigManager
     init(
-        remoteManager: RemoteAppConfigManager
+        remoteManager: any RemoteAppConfigManager
     ) {
         self.remoteManager = remoteManager
     }
     func getAppConfig() async throws -> StableVersion {
-        if cloudBD {
-            try await self.remoteManager.getAppConfig()
-        } else {
-            throw LocalStorageError.invalidInput("No se verificar la version")
-        }
+        try await self.remoteManager.getAppConfig()
     }
 }

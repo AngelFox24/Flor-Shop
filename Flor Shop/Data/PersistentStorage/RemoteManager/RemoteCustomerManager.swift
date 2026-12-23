@@ -2,12 +2,12 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteCustomerManager {
+nonisolated protocol RemoteCustomerManager: Sendable {
     func save(customer: Customer) async throws
     func payDebt(customerCic: String, amount: Int) async throws -> Int
 }
 
-final class RemoteCustomerManagerImpl: RemoteCustomerManager {
+nonisolated final class RemoteCustomerManagerImpl: RemoteCustomerManager {
     let sessionConfig: SessionConfig
     init(
         sessionConfig: SessionConfig

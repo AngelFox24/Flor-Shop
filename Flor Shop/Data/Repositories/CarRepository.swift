@@ -1,6 +1,6 @@
 import Foundation
 
-protocol CarRepository {
+nonisolated protocol CarRepository: Sendable {
     func initializeModel() async throws
     func getCart() async throws -> Car
     func deleteCartDetail(cartDetailId: UUID) async throws
@@ -14,10 +14,10 @@ protocol CarRepository {
 //    func createCartIfNotExists() async throws
 }
 
-class CarRepositoryImpl: CarRepository {
-    let localManager: LocalCartManager
+nonisolated final class CarRepositoryImpl: CarRepository {
+    let localManager: any LocalCartManager
     init(
-        localManager: LocalCartManager
+        localManager: any LocalCartManager
     ) {
         self.localManager = localManager
     }

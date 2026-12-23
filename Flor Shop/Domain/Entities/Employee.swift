@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Employee: Identifiable {
+nonisolated struct Employee: Identifiable, Sendable {
     var id: UUID
     let employeeCic: String?
     let isOwnProfile: Bool
@@ -14,7 +14,7 @@ struct Employee: Identifiable {
     var phoneNumber: String?
 }
 
-extension Employee {
+nonisolated extension Employee {
     func toEmployeeDTO() -> EmployeeServerDTO {
         return EmployeeServerDTO(
             employeeCic: employeeCic,

@@ -2,11 +2,11 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-enum FlorShopPlatformApiRequest {
+nonisolated enum FlorShopPlatformApiRequest: Sendable {
     case getVersionStatus
 }
 
-extension FlorShopPlatformApiRequest: NetworkRequest {
+nonisolated extension FlorShopPlatformApiRequest: NetworkRequest {
     var url: URL? {
         let baseUrl = AppConfig.florShopCoreBaseURL
         let path: String

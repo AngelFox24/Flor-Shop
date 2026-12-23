@@ -1,17 +1,17 @@
 import Foundation
 
-protocol CreateCompanyUseCase {
-    func execute(company: Company) async throws
+nonisolated protocol CreateCompanyUseCase: Sendable {
+    @concurrent func execute(company: Company) async throws
 }
 
-final class CreateCompanyInteractor: CreateCompanyUseCase {
-    private let companyRepository: CompanyRepository
+nonisolated final class CreateCompanyInteractor: CreateCompanyUseCase {
+    private let companyRepository: any CompanyRepository
     
-    init(companyRepository: CompanyRepository) {
+    init(companyRepository: any CompanyRepository) {
         self.companyRepository = companyRepository
     }
     
-    func execute(company: Company) async throws {
+    @concurrent func execute(company: Company) async throws {
         try await self.companyRepository.save(company: company)
     }
 }

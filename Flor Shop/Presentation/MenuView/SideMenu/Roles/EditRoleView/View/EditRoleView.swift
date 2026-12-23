@@ -1,7 +1,6 @@
 import SwiftUI
 import FlorShopDTOs
 
-@MainActor
 struct EditRoleView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) var florShopRouter

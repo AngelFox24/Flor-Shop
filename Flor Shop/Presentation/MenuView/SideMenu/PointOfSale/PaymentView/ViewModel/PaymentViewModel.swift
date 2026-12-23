@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -37,16 +36,16 @@ final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
         }
     }
     //Use Cases
-    private let cartUseCase: CartUseCase
-    private let emptyCartUseCase: EmptyCartUseCase
-    private let registerSaleUseCase: RegisterSaleUseCase
-    private let getCustomersUseCase: GetCustomersUseCase
+    private let cartUseCase: any CartUseCase
+    private let emptyCartUseCase: any EmptyCartUseCase
+    private let registerSaleUseCase: any RegisterSaleUseCase
+    private let getCustomersUseCase: any GetCustomersUseCase
     
     init(
-        registerSaleUseCase: RegisterSaleUseCase,
-        cartUseCase: CartUseCase,
-        emptyCartUseCase: EmptyCartUseCase,
-        getCustomersUseCase: GetCustomersUseCase
+        registerSaleUseCase: any RegisterSaleUseCase,
+        cartUseCase: any CartUseCase,
+        emptyCartUseCase: any EmptyCartUseCase,
+        getCustomersUseCase: any GetCustomersUseCase
     ) {
         self.registerSaleUseCase = registerSaleUseCase
         self.cartUseCase = cartUseCase

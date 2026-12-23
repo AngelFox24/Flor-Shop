@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Customer: Identifiable {
+nonisolated struct Customer: Identifiable, Sendable {
     var id: UUID
     let customerCic: String?
     var isActive: Bool
@@ -49,7 +49,7 @@ struct Customer: Identifiable {
     }
 }
 
-extension Customer {
+nonisolated extension Customer {
     func toCustomerDTO() -> CustomerServerDTO {
         return CustomerServerDTO(
             customerCic: customerCic,

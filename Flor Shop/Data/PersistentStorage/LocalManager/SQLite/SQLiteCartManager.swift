@@ -2,12 +2,12 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-enum TypeOfVariation {
+nonisolated enum TypeOfVariation: Sendable {
     case increase
     case decrease
 }
 
-protocol LocalCartManager {
+nonisolated protocol LocalCartManager: Sendable {
     func initializeModel() async throws
     func getCart() async throws -> Car
     func deleteCartDetail(cartDetailId: UUID) async throws
@@ -21,12 +21,12 @@ protocol LocalCartManager {
 //    func createCartIfNotExists() async throws
 }
 
-final class SQLiteCartManager: LocalCartManager {
+nonisolated final class SQLiteCartManager: LocalCartManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db
@@ -193,7 +193,7 @@ final class SQLiteCartManager: LocalCartManager {
             }
         }
     }
-    func createCartIfNotExists(tx: Transaction) throws {
+    func createCartIfNotExists(tx: any Transaction) throws {
             let checkCartSQL = """
                 SELECT id
                 FROM cart
@@ -223,7 +223,7 @@ final class SQLiteCartManager: LocalCartManager {
             }
     }
     //MARK: Private funtions
-    private func createCartModel(tx: Transaction) throws {
+    private func createCartModel(tx: any Transaction) throws {
         let sql = """
             CREATE TABLE IF NOT EXISTS cart (
                 id TEXT PRIMARY KEY,
@@ -234,7 +234,7 @@ final class SQLiteCartManager: LocalCartManager {
             """
         try tx.execute(sql: sql, parameters: [])
     }
-    private func createCartDetailModel(tx: Transaction) throws {
+    private func createCartDetailModel(tx: any Transaction) throws {
         let sql = """
             CREATE TABLE IF NOT EXISTS cart_detail (
                 id TEXT PRIMARY KEY,
@@ -246,7 +246,7 @@ final class SQLiteCartManager: LocalCartManager {
             """
         try tx.execute(sql: sql, parameters: [])
     }
-    private func changeProductAmountInCartDetail(cartDetailId: String, amount: Int, tx: Transaction) throws {
+    private func changeProductAmountInCartDetail(cartDetailId: String, amount: Int, tx: any Transaction) throws {
         if let cartDetail = try CartDetailQueries.getCartDetail(
             cartDetailId: cartDetailId,
             subsidiaryCic: self.sessionConfig.subsidiaryCic,
@@ -263,7 +263,7 @@ final class SQLiteCartManager: LocalCartManager {
             }
         }
     }
-    private func getCartWithoutDetails(tx: Transaction) throws -> Car {
+    private func getCartWithoutDetails(tx: any Transaction) throws -> Car {
         print("[SQLiteCartManager] getCartWithoutDetails")
         let sql = """
             SELECT id
@@ -288,7 +288,7 @@ final class SQLiteCartManager: LocalCartManager {
         )
         return cart
     }
-    private func insertEmptyCart(tx: Transaction) throws {
+    private func insertEmptyCart(tx: any Transaction) throws {
         let cartId = UUID()
         
         let insertCartSQL = """

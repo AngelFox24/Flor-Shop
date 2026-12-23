@@ -5,16 +5,16 @@ final class SessionContainer {
     //Session Config
     let session: SessionConfig
     //Services
-    private let fileManager: LocalImageFileManager
+    private let fileManager: any LocalImageFileManager
     //Local Managers
     private let localImageManager: LocalImageManagerImpl
     private let sqlLiteSubsidiaryManager: SQLiteSubsidiaryManager
     private let sqlLiteEmployeeManager: SQLiteEmployeeManager
-    private let sqlLiteCustomerManager: LocalCustomerManager
-    private let sqlLiteProductManager: LocalProductManager
-    private let sqlLiteCartManager: LocalCartManager
-    private let sqlLiteSaleManager: LocalSaleManager
-    private let sqlLiteRoleManager: LocalRoleManager
+    private let sqlLiteCustomerManager: any LocalCustomerManager
+    private let sqlLiteProductManager: any LocalProductManager
+    private let sqlLiteCartManager: any LocalCartManager
+    private let sqlLiteSaleManager: any LocalSaleManager
+    private let sqlLiteRoleManager: any LocalRoleManager
     //Remote Managers
     private let remoteImageManager: RemoteImageManagerImpl
     private let remoteProductManager: RemoteProductManagerImpl
@@ -25,15 +25,15 @@ final class SessionContainer {
     private let remoteCustomerManager: RemoteCustomerManagerImpl
     private let remoteRoleManager: RemoteRoleManagerImpl
     //Repositories
-    let companyRepository: CompanyRepository
-    let subsidiaryRepository: SubsidiaryRepository
-    let employeeRepository: EmployeeRepository
-    let customerRepository: CustomerRepository
-    let productRepository: ProductRepository
-    let cartRepository: CarRepository
-    let salesRepository: SaleRepository
-    let imageRepository: ImageRepository
-    let roleRepository: RoleRepository
+    let companyRepository: any CompanyRepository
+    let subsidiaryRepository: any SubsidiaryRepository
+    let employeeRepository: any EmployeeRepository
+    let customerRepository: any CustomerRepository
+    let productRepository: any ProductRepository
+    let cartRepository: any CarRepository
+    let salesRepository: any SaleRepository
+    let imageRepository: any ImageRepository
+    let roleRepository: any RoleRepository
     let powerSyncService: PowerSyncService
     init(sessionConfig: SessionConfig) {
         self.session = sessionConfig

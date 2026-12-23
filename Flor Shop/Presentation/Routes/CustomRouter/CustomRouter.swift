@@ -3,7 +3,6 @@ import SwiftUI
 /// A simple navigation router for single-stack navigation with sheet presentation.
 /// Use this when you don't need tab-based navigation, just a single NavigationStack.
 @Observable
-@MainActor
 public final class FlorShopRouter2<Flow: FlowType, Sheet: SheetType, Alert: AlertType> {
     
     // MARK: - Public Properties

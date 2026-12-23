@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class PaymentCustomerViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -11,12 +10,12 @@ final class PaymentCustomerViewModel: AlertPresenting, SaveTransactionHandling {
     var customer: Customer?
     var paymentType: PaymentType = .cash
     let paymentTypes: [PaymentType] = [.cash]
-    private let getCustomersUseCase: GetCustomersUseCase
-    private let payClientDebtUseCase: PayClientDebtUseCase
+    private let getCustomersUseCase: any GetCustomersUseCase
+    private let payClientDebtUseCase: any PayClientDebtUseCase
     
     init(
-        getCustomersUseCase: GetCustomersUseCase,
-        payClientDebtUseCase: PayClientDebtUseCase
+        getCustomersUseCase: any GetCustomersUseCase,
+        payClientDebtUseCase: any PayClientDebtUseCase
     ) {
         self.getCustomersUseCase = getCustomersUseCase
         self.payClientDebtUseCase = payClientDebtUseCase

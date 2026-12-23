@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 struct PaymentViewModelFactory {
     static func getPaymentViewModel(sessionContainer: SessionContainer) -> PaymentViewModel {
         return PaymentViewModel(
@@ -10,16 +9,16 @@ struct PaymentViewModelFactory {
             getCustomersUseCase: getRegisterSaleUseCase(sessionContainer: sessionContainer)
         )
     }
-    static private func getCartUseCase(sessionContainer: SessionContainer) -> CartUseCase {
+    static private func getCartUseCase(sessionContainer: SessionContainer) -> any CartUseCase {
         return CartInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getEmptyCartUseCase(sessionContainer: SessionContainer) -> EmptyCartUseCase {
+    static private func getEmptyCartUseCase(sessionContainer: SessionContainer) -> any EmptyCartUseCase {
         return EmptyCartInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getRegisterSaleUseCase(sessionContainer: SessionContainer) -> RegisterSaleUseCase {
+    static private func getRegisterSaleUseCase(sessionContainer: SessionContainer) -> any RegisterSaleUseCase {
         return RegisterSaleInteractor(saleRepository: sessionContainer.salesRepository)
     }
-    static private func getRegisterSaleUseCase(sessionContainer: SessionContainer) -> GetCustomersUseCase {
+    static private func getRegisterSaleUseCase(sessionContainer: SessionContainer) -> any GetCustomersUseCase {
         return GetCustomersInteractor(customerRepository: sessionContainer.customerRepository)
     }
 }

@@ -8,42 +8,44 @@ struct MenuView: View {
         print("[MenuView] Init.")
     }
     var body: some View {
-        ZStack {
-            SideMenuView(menuTab: $mainRouter.selectedTab, showMenu: changeShowMenu)
+        GeometryReader { proxy in
             ZStack {
-                WindowsEffect(showMenu: $showMenu)
-                switch mainRouter.selectedTab {
-                case .pointOfSale:
-                    NavigationContainer(parentRouter: mainRouter, tab: .pointOfSale, showMenu: $showMenu) {
-                        SaleProductView(showMenu: changeShowMenu)
+                SideMenuView(menuTab: $mainRouter.selectedTab, showMenu: changeShowMenu)
+                ZStack {
+                    WindowsEffect(showMenu: $showMenu)
+                    switch mainRouter.selectedTab {
+                    case .pointOfSale:
+                        NavigationContainer(parentRouter: mainRouter, tab: .pointOfSale, showMenu: $showMenu) {
+                            SaleProductView(showMenu: changeShowMenu)
+                        }
+                    case .customers:
+                        NavigationContainer(parentRouter: mainRouter, tab: .customers, showMenu: $showMenu) {
+                            CustomerView(ses: sessionContainer, showMenu: changeShowMenu)
+                        }
+                    case .employees:
+                        NavigationContainer(parentRouter: mainRouter, tab: .employees, showMenu: $showMenu) {
+                            EmployeeView(ses: sessionContainer, showMenu: changeShowMenu)
+                        }
+                    case .sales:
+                        NavigationContainer(parentRouter: mainRouter, tab: .sales, showMenu: $showMenu) {
+                            SalesView(ses: sessionContainer, showMenu: changeShowMenu)
+                        }
+                    case .roles:
+                        NavigationContainer(parentRouter: mainRouter, tab: .roles, showMenu: $showMenu) {
+                            RoleView(ses: sessionContainer, showMenu: changeShowMenu)
+                        }
+                    case .invitations:
+                        NavigationContainer(parentRouter: mainRouter, tab: .roles, showMenu: $showMenu) {
+                            InvitationView(ses: sessionContainer, showMenu: changeShowMenu)
+                        }
+                    case .settings:
+                        Text("Not implemented")
                     }
-                case .customers:
-                    NavigationContainer(parentRouter: mainRouter, tab: .customers, showMenu: $showMenu) {
-                        CustomerView(ses: sessionContainer, showMenu: changeShowMenu)
-                    }
-                case .employees:
-                    NavigationContainer(parentRouter: mainRouter, tab: .employees, showMenu: $showMenu) {
-                        EmployeeView(ses: sessionContainer, showMenu: changeShowMenu)
-                    }
-                case .sales:
-                    NavigationContainer(parentRouter: mainRouter, tab: .sales, showMenu: $showMenu) {
-                        SalesView(ses: sessionContainer, showMenu: changeShowMenu)
-                    }
-                case .roles:
-                    NavigationContainer(parentRouter: mainRouter, tab: .roles, showMenu: $showMenu) {
-                        RoleView(ses: sessionContainer, showMenu: changeShowMenu)
-                    }
-                case .invitations:
-                    NavigationContainer(parentRouter: mainRouter, tab: .roles, showMenu: $showMenu) {
-                        InvitationView(ses: sessionContainer, showMenu: changeShowMenu)
-                    }
-                case .settings:
-                    Text("Not implemented")
+                    TempViewOverlay(showMenu: $showMenu)
                 }
-                TempViewOverlay(showMenu: $showMenu)
+                .scaleEffect(showMenu ? 0.84 : 1)
+                .offset(x: showMenu ? proxy.size.width - 180 : 0)
             }
-            .scaleEffect(showMenu ? 0.84 : 1)
-            .offset(x: showMenu ? getRect().width - 180 : 0)
         }
         .ignoresSafeArea()
     }

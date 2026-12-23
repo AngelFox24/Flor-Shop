@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class SalesViewModel {
     var salesDetailsList: [SaleDetail] = []
@@ -30,11 +29,11 @@ final class SalesViewModel {
     private var currentPage: Int = 1
     private var lastCarge: Int = 0
     
-    private let registerSaleUseCase: RegisterSaleUseCase
-    private let getSalesUseCase: GetSalesUseCase
-    private let getSalesDetailsUseCase: GetSalesDetailsUseCase
+    private let registerSaleUseCase: any RegisterSaleUseCase
+    private let getSalesUseCase: any GetSalesUseCase
+    private let getSalesDetailsUseCase: any GetSalesDetailsUseCase
     
-    init(registerSaleUseCase: RegisterSaleUseCase, getSalesUseCase: GetSalesUseCase, getSalesDetailsUseCase: GetSalesDetailsUseCase) {
+    init(registerSaleUseCase: any RegisterSaleUseCase, getSalesUseCase: any GetSalesUseCase, getSalesDetailsUseCase: any GetSalesDetailsUseCase) {
         self.registerSaleUseCase = registerSaleUseCase
         self.getSalesUseCase = getSalesUseCase
         self.getSalesDetailsUseCase = getSalesDetailsUseCase

@@ -7,6 +7,7 @@ struct SideMenuView: View {
     let showMenu: () -> Void
     let navTabsIter: [TabDestination] = TabDestination.navTabs()
     var body: some View {
+        GeometryReader { proxy in
             ZStack {
                 Color.accentColor
                     .ignoresSafeArea()
@@ -37,7 +38,7 @@ struct SideMenuView: View {
                             ForEach(navTabsIter, id: \.self) {tab in
                                 TabButton(tab: tab, selectedTab: $menuTab, showMenu: {
                                     showMenu()
-                                })
+                                }, width: proxy.size.width)
                             }
                         })
                         Spacer()
@@ -45,7 +46,7 @@ struct SideMenuView: View {
                             Button {
                                 self.logout()
                             } label: {
-                                LogoutButtonView()
+                                LogoutButtonView(width: proxy.size.width)
                             }
                             Text("App Version 2.0.2")
                                 .font(.caption)
@@ -59,10 +60,10 @@ struct SideMenuView: View {
                     Spacer()
                 }
             }
+        }
     }
-    @MainActor
     private func logout() {
-        Task { @MainActor in
+        Task {
             self.sessionManager.logout()
             try? await self.sessionContainer.powerSyncService.disconnect()
         }

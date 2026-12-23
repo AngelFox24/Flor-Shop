@@ -1,19 +1,19 @@
 import Foundation
 
-protocol CreateEmployeeUseCase {
-    func execute(employee: Employee) async throws
+nonisolated protocol CreateEmployeeUseCase: Sendable {
+    @concurrent func execute(employee: Employee) async throws
 }
 
-final class CreateEmployeeInteractor: CreateEmployeeUseCase {
-    private let employeeRepository: EmployeeRepository
+nonisolated final class CreateEmployeeInteractor: CreateEmployeeUseCase {
+    private let employeeRepository: any EmployeeRepository
     
     init(
-        employeeRepository: EmployeeRepository
+        employeeRepository: any EmployeeRepository
     ) {
         self.employeeRepository = employeeRepository
     }
     
-    func execute(employee: Employee) async throws {
+    @concurrent func execute(employee: Employee) async throws {
         try await self.employeeRepository.save(employee: employee)
     }
 }

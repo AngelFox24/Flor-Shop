@@ -1,11 +1,11 @@
 struct SessionManagerFactory {
-    @MainActor static func getSessionManager() -> SessionManager {
+    static func getSessionManager() -> SessionManager {
         return SessionManager(
             sessionRepository: getSessionRepository()
         )
     }
     //Repositories
-    static private func getSessionRepository() -> SessionRepository {
+    static private func getSessionRepository() -> any SessionRepository {
         return AppContainer.shared.sessionRepository
     }
 }

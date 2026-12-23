@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct CustomCorners: Shape {
+nonisolated struct CustomCorners: Shape {
     var corners: UIRectCorner
     var radius: CGFloat
     func path(in rect: CGRect) -> Path {

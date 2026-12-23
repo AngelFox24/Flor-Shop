@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-protocol SaleRepository {
+nonisolated protocol SaleRepository: Sendable {
     func registerSale(cart: Car, paymentType: PaymentType, customerCic: String?) async throws
     func getSalesDetailsHistoric(page: Int, pageSize: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async throws -> [SaleDetail]
     func getSalesDetailsGroupedByProduct(page: Int, pageSize: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async throws -> [SaleDetail]
@@ -11,25 +11,22 @@ protocol SaleRepository {
     func getRevenueAmount(date: Date, interval: SalesDateInterval) async throws -> Money
 }
 
-class SaleRepositoryImpl: SaleRepository {
-    let localManager: LocalSaleManager
-    let remoteManager: RemoteSaleManager
-    let localCartManager: LocalCartManager
-    let cloudBD = true
+nonisolated final class SaleRepositoryImpl: SaleRepository {
+    let localManager: any LocalSaleManager
+    let remoteManager: any RemoteSaleManager
+    let localCartManager: any LocalCartManager
     init(
-        localManager: LocalSaleManager,
-        remoteManager: RemoteSaleManager,
-        localCartManager: LocalCartManager
+        localManager: any LocalSaleManager,
+        remoteManager: any RemoteSaleManager,
+        localCartManager: any LocalCartManager
     ) {
         self.localManager = localManager
         self.remoteManager = remoteManager
         self.localCartManager = localCartManager
     }
     func registerSale(cart: Car, paymentType: PaymentType, customerCic: String?) async throws {
-        if cloudBD {
-            try await self.remoteManager.save(cart: cart, paymentType: paymentType, customerCic: customerCic)
-            try await self.localCartManager.emptyCart()
-        }
+        try await self.remoteManager.save(cart: cart, paymentType: paymentType, customerCic: customerCic)
+        try await self.localCartManager.emptyCart()
     }
     func getSalesDetailsHistoric(page: Int, pageSize: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async throws -> [SaleDetail] {
         return try await self.localManager.getSalesDetailsHistoric(page: page, pageSize: pageSize, sale: sale, date: date, interval: interval, order: order, grouper: grouper)

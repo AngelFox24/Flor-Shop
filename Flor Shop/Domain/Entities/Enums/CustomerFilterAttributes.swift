@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-enum CustomerFilterAttributes: CustomStringConvertible, Equatable {
+nonisolated enum CustomerFilterAttributes: CustomStringConvertible, Equatable, Sendable {
     case allCustomers
     case onTime
     case dueByDate
@@ -25,7 +25,7 @@ enum CustomerFilterAttributes: CustomStringConvertible, Equatable {
         return lhs.description == rhs.description
     }
 }
-enum CustomerOrder: CustomStringConvertible, Equatable {
+nonisolated enum CustomerOrder: CustomStringConvertible, Equatable, Sendable {
     case nameAsc
     case nextDate
     case quantityAsc
@@ -68,7 +68,7 @@ enum CustomerOrder: CustomStringConvertible, Equatable {
     }
 }
 
-enum CustomerTipeByCredit: CustomStringConvertible, Equatable {
+nonisolated enum CustomerTipeByCredit: CustomStringConvertible, Equatable, Sendable {
     case good
     case regular
     case bad

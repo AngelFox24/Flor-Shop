@@ -2,7 +2,7 @@ import Foundation
 import PowerSync
 
 // MARK: - Subscriptions
-let SuscriptionTable = Table(
+nonisolated let SuscriptionTable = Table(
     name: "subscriptions",
     columns: [
         .text("subscription_cic"),
@@ -23,7 +23,7 @@ let SuscriptionTable = Table(
 )
 
 // MARK: - Plans
-let PlanTable = Table(
+nonisolated let PlanTable = Table(
     name: "plans",
     columns: [
         .text("plan_cic"),
@@ -42,7 +42,7 @@ let PlanTable = Table(
 )
 
 // MARK: - Plan Features
-let PlanFeatureTable = Table(
+nonisolated let PlanFeatureTable = Table(
     name: "plan_features",
     columns: [
         .text("plan_id"),
@@ -62,7 +62,7 @@ let PlanFeatureTable = Table(
 )
 
 // MARK: - Companies
-let CompaniesTable = Table(
+nonisolated let CompaniesTable = Table(
     name: "companies",
     columns: [
         .text("owner_employee_id"),
@@ -79,7 +79,7 @@ let CompaniesTable = Table(
 )
 
 // MARK: - Customers
-let CustomersTable = Table(
+nonisolated let CustomersTable = Table(
     name: "customers",
     columns: [
         .text("customer_cic"),
@@ -110,7 +110,7 @@ let CustomersTable = Table(
 )
 
 // MARK: - Employees
-let EmployeesTable = Table(
+nonisolated let EmployeesTable = Table(
     name: "employees",
     columns: [
         .text("employee_cic"),
@@ -127,7 +127,7 @@ let EmployeesTable = Table(
 )
 
 // MARK: - Employee Subsidiaries
-let EmployeesSubsidiariesTable = Table(
+nonisolated let EmployeesSubsidiariesTable = Table(
     name: "employee_subsidiaries",
     columns: [
         .text("employee_id"),
@@ -145,7 +145,7 @@ let EmployeesSubsidiariesTable = Table(
 )
 
 // MARK: - Employee Identities
-let EmployeeIdentitiesTable = Table(
+nonisolated let EmployeeIdentitiesTable = Table(
     name: "employee_identities",
     columns: [
         .text("employee_id"),
@@ -162,7 +162,7 @@ let EmployeeIdentitiesTable = Table(
 )
 
 // MARK: - Roles
-let RolesTable = Table(
+nonisolated let RolesTable = Table(
     name: "roles",
     columns: [
         .text("subsidiary_id"),
@@ -180,7 +180,7 @@ let RolesTable = Table(
 )
 
 // MARK: - Permissions
-let PermissionsTable = Table(
+nonisolated let PermissionsTable = Table(
     name: "permissions",
     columns: [
         .text("permission_cic"),
@@ -196,7 +196,7 @@ let PermissionsTable = Table(
 )
 
 // MARK: - Role Permissions
-let RolePermissionsTable = Table(
+nonisolated let RolePermissionsTable = Table(
     name: "role_permissions",
     columns: [
         .text("role_id"),
@@ -211,7 +211,7 @@ let RolePermissionsTable = Table(
 )
 
 // MARK: - Products
-let ProductsTable = Table(
+nonisolated let ProductsTable = Table(
     name: "products",
     columns: [
         .text("product_cic"),
@@ -231,7 +231,7 @@ let ProductsTable = Table(
 )
 
 // MARK: - Product Subsidiaries
-let ProductSubsidiaryTable = Table(
+nonisolated let ProductSubsidiaryTable = Table(
     name: "product_subsidiaries",
     columns: [
         .text("product_id"),
@@ -251,7 +251,7 @@ let ProductSubsidiaryTable = Table(
 )
 
 // MARK: - Subsidiaries
-let SubsidiariesTable = Table(
+nonisolated let SubsidiariesTable = Table(
     name: "subsidiaries",
     columns: [
         .text("company_id"),
@@ -269,7 +269,7 @@ let SubsidiariesTable = Table(
 )
 
 // MARK: - Sales
-let SalesTable = Table(
+nonisolated let SalesTable = Table(
     name: "sales",
     columns: [
         .text("payment_type"),
@@ -289,7 +289,7 @@ let SalesTable = Table(
 )
 
 // MARK: - Sale Details
-let SaleDetailsTable = Table(
+nonisolated let SaleDetailsTable = Table(
     name: "sale_details",
     columns: [
         .text("sale_id"),
@@ -311,7 +311,7 @@ let SaleDetailsTable = Table(
 )
 
 // MARK: - FlorShopCoreSchema
-let FlorShopCoreSchema = Schema(
+nonisolated let FlorShopCoreSchema = Schema(
     tables: [
         SuscriptionTable,
         PlanTable,

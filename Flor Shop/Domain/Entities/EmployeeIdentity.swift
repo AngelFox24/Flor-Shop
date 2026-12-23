@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct EmployeeIdentity: Identifiable {
+nonisolated struct EmployeeIdentity: Identifiable, Sendable {
     var id: UUID
     let provider: AuthProvider
     let email: String

@@ -1,17 +1,17 @@
 import Foundation
 
-protocol GetSalesDetailsUseCase {
-    func execute(page: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async -> [SaleDetail]
+nonisolated protocol GetSalesDetailsUseCase: Sendable {
+    @concurrent func execute(page: Int, sale: Sale?, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async -> [SaleDetail]
 }
 
-final class GetSalesDetailsInteractor: GetSalesDetailsUseCase {
-    private let saleRepository: SaleRepository
+nonisolated final class GetSalesDetailsInteractor: GetSalesDetailsUseCase {
+    private let saleRepository: any SaleRepository
     
-    init(saleRepository: SaleRepository) {
+    init(saleRepository: any SaleRepository) {
         self.saleRepository = saleRepository
     }
     
-    func execute(page: Int, sale: Sale? = nil, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async -> [SaleDetail] {
+    @concurrent func execute(page: Int, sale: Sale? = nil, date: Date, interval: SalesDateInterval, order: SalesOrder, grouper: SalesGrouperAttributes) async -> [SaleDetail] {
         do {
             switch grouper {
             case .historic:

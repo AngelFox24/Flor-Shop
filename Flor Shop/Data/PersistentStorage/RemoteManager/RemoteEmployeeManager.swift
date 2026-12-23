@@ -2,12 +2,12 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteEmployeeManager {
+nonisolated protocol RemoteEmployeeManager: Sendable {
     func save(employee: Employee) async throws
     func invite(email: String, roleCic: String) async throws
 }
 
-final class RemoteEmployeeManagerImpl: RemoteEmployeeManager {
+nonisolated final class RemoteEmployeeManagerImpl: RemoteEmployeeManager {
     let sessionConfig: SessionConfig
     init(
         sessionConfig: SessionConfig

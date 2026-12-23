@@ -2,11 +2,11 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteProductManager {
+nonisolated protocol RemoteProductManager: Sendable {
     func save(product: Product) async throws
 }
 
-final class RemoteProductManagerImpl: RemoteProductManager {
+nonisolated final class RemoteProductManagerImpl: RemoteProductManager {
     let sessionConfig: SessionConfig
     init(
         sessionConfig: SessionConfig

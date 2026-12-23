@@ -4,7 +4,6 @@ import _PhotosUI_SwiftUI
 import FlorShopDTOs
 import Kingfisher
 
-@MainActor
 @Observable
 final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -20,15 +19,15 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
     var availableRoles: [Role] = []
     var currentRole: Role?
     var saveTransactionState: SaveTransaction = .none
-    private let saveImageUseCase: SaveImageUseCase
-    private let createEmployeeUseCase: CreateEmployeeUseCase
-    private let getEmployeesUseCase: GetEmployeesUseCase
-    private let rolesUseCase: RolesUseCase
+    private let saveImageUseCase: any SaveImageUseCase
+    private let createEmployeeUseCase: any CreateEmployeeUseCase
+    private let getEmployeesUseCase: any GetEmployeesUseCase
+    private let rolesUseCase: any RolesUseCase
     init(
-        saveImageUseCase: SaveImageUseCase,
-        createEmployeeUseCase: CreateEmployeeUseCase,
-        getEmployeesUseCase: GetEmployeesUseCase,
-        rolesUseCase: RolesUseCase
+        saveImageUseCase: any SaveImageUseCase,
+        createEmployeeUseCase: any CreateEmployeeUseCase,
+        getEmployeesUseCase: any GetEmployeesUseCase,
+        rolesUseCase: any RolesUseCase
     ) {
         self.saveImageUseCase = saveImageUseCase
         self.createEmployeeUseCase = createEmployeeUseCase

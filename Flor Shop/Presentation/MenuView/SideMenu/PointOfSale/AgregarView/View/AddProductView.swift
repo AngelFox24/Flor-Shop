@@ -167,7 +167,7 @@ struct CamposProductoAgregar: View {
     private func findImageOnInternet() {
         agregarViewModel.findProductNameOnInternet()
     }
-    private func handleFileImport(result: Result<[URL], Error>) {
+    private func handleFileImport(result: Result<[URL], any Error>) {
         Task {
             switch result {
             case .success(let success):

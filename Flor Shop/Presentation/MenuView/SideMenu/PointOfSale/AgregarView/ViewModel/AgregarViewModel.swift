@@ -4,7 +4,6 @@ import Kingfisher
 import FlorShopDTOs
 import _PhotosUI_SwiftUI
 
-@MainActor
 @Observable
 final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -19,18 +18,18 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
         }
     }
     
-    private let saveProductUseCase: SaveProductUseCase
-    private let saveImageUseCase: SaveImageUseCase
-    private let exportProductsUseCase: ExportProductsUseCase
-    private let importProductsUseCase: ImportProductsUseCase
-    private let getProductsUseCase: GetProductsUseCase
+    private let saveProductUseCase: any SaveProductUseCase
+    private let saveImageUseCase: any SaveImageUseCase
+    private let exportProductsUseCase: any ExportProductsUseCase
+    private let importProductsUseCase: any ImportProductsUseCase
+    private let getProductsUseCase: any GetProductsUseCase
     //MARK: Init
     init(
-        saveProductUseCase: SaveProductUseCase,
-        saveImageUseCase: SaveImageUseCase,
-        exportProductsUseCase: ExportProductsUseCase,
-        importProductsUseCase: ImportProductsUseCase,
-        getProductsUseCase: GetProductsUseCase
+        saveProductUseCase: any SaveProductUseCase,
+        saveImageUseCase: any SaveImageUseCase,
+        exportProductsUseCase: any ExportProductsUseCase,
+        importProductsUseCase: any ImportProductsUseCase,
+        getProductsUseCase: any GetProductsUseCase
     ) {
         self.saveProductUseCase = saveProductUseCase
         self.saveImageUseCase = saveImageUseCase

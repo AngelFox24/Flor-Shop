@@ -2,11 +2,11 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteRoleManager {
+nonisolated protocol RemoteRoleManager: Sendable {
     func save(dto: RoleServerDTO) async throws
 }
 
-final class RemoteRoleManagerImpl: RemoteRoleManager {
+nonisolated final class RemoteRoleManagerImpl: RemoteRoleManager {
     let sessionConfig: SessionConfig
     init(
         sessionConfig: SessionConfig

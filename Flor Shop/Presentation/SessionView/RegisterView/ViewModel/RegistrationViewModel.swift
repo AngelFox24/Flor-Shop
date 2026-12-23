@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class RegistrationViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false

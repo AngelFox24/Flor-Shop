@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct CartDetail: Identifiable {
+nonisolated struct CartDetail: Identifiable, Sendable {
     let id: UUID
     let quantity: Int
     let product: Product
@@ -25,7 +25,7 @@ struct CartDetail: Identifiable {
     }
 }
 
-extension CartDetail {
+nonisolated extension CartDetail {
     func toCartDetailDTO() -> CartDetailServerDTO? {
         guard let productCic = product.productCic else {
             return nil
@@ -38,7 +38,7 @@ extension CartDetail {
     }
 }
 
-extension CartDetail {
+nonisolated extension CartDetail {
     var quantityDisplay: String {
         switch self.product.unitType {
         case .unit:

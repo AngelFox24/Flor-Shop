@@ -62,18 +62,18 @@ private struct InnerContainer<Content: View>: View {
         .sheet(item: $router.presentingSheet) { sheet in
             navigationView(for: sheet, from: router)
         }
-        .fullScreenCover(item: $router.presentingFullScreen) { fullScreen in
-            navigationView(for: fullScreen, from: router)
-        }
+//        .fullScreenCover(item: $router.presentingFullScreen) { fullScreen in
+//            navigationView(for: fullScreen, from: router)
+//        }
     }
 
     @ViewBuilder func navigationView(for destination: SheetDestination, from router: FlorShopRouter) -> some View {
         NavigationContainer(parentRouter: router) { view(for: destination) }
     }
 
-    @ViewBuilder func navigationView(for destination: FullScreenDestination, from router: FlorShopRouter) -> some View {
-        NavigationContainer(parentRouter: router) { view(for: destination) }
-    }
+//    @ViewBuilder func navigationView(for destination: FullScreenDestination, from router: FlorShopRouter) -> some View {
+//        NavigationContainer(parentRouter: router) { view(for: destination) }
+//    }
 }
 
 #Preview {

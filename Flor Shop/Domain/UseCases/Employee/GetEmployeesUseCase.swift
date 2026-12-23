@@ -1,28 +1,28 @@
 import Foundation
 import FlorShopDTOs
 
-protocol GetEmployeesUseCase {
-    func execute(page: Int) async throws -> [Employee]
-    func inviteEmployee(email: String, roleCic: String) async throws
-    func getEmployee(employeeCic: String) async throws -> Employee
+nonisolated protocol GetEmployeesUseCase: Sendable {
+    @concurrent func execute(page: Int) async throws -> [Employee]
+    @concurrent func inviteEmployee(email: String, roleCic: String) async throws
+    @concurrent func getEmployee(employeeCic: String) async throws -> Employee
     func isOwnProfile(employeeCic: String) -> Bool
 }
 
-final class GetEmployeesUseCaseInteractor: GetEmployeesUseCase {
-    private let employeeRepository: EmployeeRepository
+nonisolated final class GetEmployeesUseCaseInteractor: GetEmployeesUseCase {
+    private let employeeRepository: any EmployeeRepository
     
-    init(employeeRepository: EmployeeRepository) {
+    init(employeeRepository: any EmployeeRepository) {
         self.employeeRepository = employeeRepository
     }
     
-    func execute(page: Int) async throws -> [Employee] {
+    @concurrent func execute(page: Int) async throws -> [Employee] {
         return try await self.employeeRepository.getEmployees()
     }
     
-    func inviteEmployee(email: String, roleCic: String) async throws {
+    @concurrent func inviteEmployee(email: String, roleCic: String) async throws {
         try await self.employeeRepository.invite(email: email, roleCic: roleCic)
     }
-    func getEmployee(employeeCic: String) async throws -> Employee {
+    @concurrent func getEmployee(employeeCic: String) async throws -> Employee {
         try await self.employeeRepository.getEmployee(employeeCic: employeeCic)
     }
     func isOwnProfile(employeeCic: String) -> Bool {

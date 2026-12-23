@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Product: Identifiable, Codable {
+nonisolated struct Product: Identifiable, Codable, Sendable {
     var id: UUID
     let productCic: String?
     var active: Bool
@@ -28,7 +28,7 @@ struct Product: Identifiable, Codable {
     }
 }
 
-extension Product {
+nonisolated extension Product {
     var quantityDisplay: String {
         switch self.unitType {
         case .unit:
@@ -46,7 +46,7 @@ extension Product {
     }
 }
 
-extension Product {
+nonisolated extension Product {
     func toProductDTO() -> ProductServerDTO {
         return ProductServerDTO(
             productCic: productCic,

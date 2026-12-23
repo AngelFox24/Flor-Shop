@@ -2,18 +2,18 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-protocol LocalEmployeeManager {
+nonisolated protocol LocalEmployeeManager: Sendable {
     func getEmployees() async throws -> [Employee]
     func getEmployee(employeeCic: String) async throws -> Employee
     func isOwnProfile(employeeCic: String) -> Bool
 }
 
-final class SQLiteEmployeeManager: LocalEmployeeManager {
+nonisolated final class SQLiteEmployeeManager: LocalEmployeeManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db
@@ -161,7 +161,7 @@ final class SQLiteEmployeeManager: LocalEmployeeManager {
     }
 }
 
-struct EmployeeRow {
+nonisolated struct EmployeeRow: Sendable {
     let employeeCic: String
     let name: String
     let lastName: String

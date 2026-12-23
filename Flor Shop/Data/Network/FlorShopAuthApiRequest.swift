@@ -2,7 +2,7 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-enum FlorShopAuthApiRequest {
+nonisolated enum FlorShopAuthApiRequest: Sendable {
     case auth(provider: AuthProvider, providerToken: String)
     case getCompanies(baseToken: String)
     case getSubsidiaries(companyCic: String, baseToken: String)
@@ -15,7 +15,7 @@ enum FlorShopAuthApiRequest {
     case saveRole(dto: RoleServerDTO, scopedToken: String)
 }
 
-extension FlorShopAuthApiRequest: NetworkRequest {
+nonisolated extension FlorShopAuthApiRequest: NetworkRequest {
     var url: URL? {
         let baseUrl = AppConfig.florShopCoreBaseURL
         let path: String

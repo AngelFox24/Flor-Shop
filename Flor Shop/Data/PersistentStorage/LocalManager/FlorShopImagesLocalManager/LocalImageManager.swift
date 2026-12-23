@@ -2,15 +2,15 @@ import Foundation
 import SwiftUI
 import FlorShopDTOs
 
-protocol LocalImageManager {
+nonisolated protocol LocalImageManager: Sendable {
     func getOptimizedImage(uiImage: UIImage) throws -> UIImage
 }
 
-final class LocalImageManagerImpl: LocalImageManager {
+nonisolated final class LocalImageManagerImpl: LocalImageManager {
     let className = "[LocalImageManager]"
-    let fileManager: LocalImageFileManager
+    let fileManager: any LocalImageFileManager
     init(
-        fileManager: LocalImageFileManager
+        fileManager: any LocalImageFileManager
     ) {
         self.fileManager = fileManager
     }

@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 struct InviteEmployeeViewModelFactory {
     static func getInviteEmployeeViewModel(sessionContainer: SessionContainer) -> InviteEmployeeViewModel {
         return InviteEmployeeViewModel(
@@ -8,10 +7,10 @@ struct InviteEmployeeViewModelFactory {
             roleUseCase: getRoleUseCase(sessionContainer: sessionContainer)
         )
     }
-    static private func getEmployeeUseCase(sessionContainer: SessionContainer) -> GetEmployeesUseCase {
+    static private func getEmployeeUseCase(sessionContainer: SessionContainer) -> any GetEmployeesUseCase {
         return GetEmployeesUseCaseInteractor(employeeRepository: sessionContainer.employeeRepository)
     }
-    static private func getRoleUseCase(sessionContainer: SessionContainer) -> RolesUseCase {
+    static private func getRoleUseCase(sessionContainer: SessionContainer) -> any RolesUseCase {
         return RolesInteractor(roleRepository: sessionContainer.roleRepository)
     }
 }

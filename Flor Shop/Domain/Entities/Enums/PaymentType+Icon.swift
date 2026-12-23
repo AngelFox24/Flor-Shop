@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-extension PaymentType {
+nonisolated extension PaymentType {
     var icon: String {
         switch self {
         case .cash:

@@ -1,22 +1,22 @@
 import Foundation
 
-protocol SaveCustomerUseCase {
-    func execute(customer: Customer) async throws
+nonisolated protocol SaveCustomerUseCase: Sendable {
+    @concurrent func execute(customer: Customer) async throws
 }
 
-final class SaveCustomerInteractor: SaveCustomerUseCase {
-    private let customerRepository: CustomerRepository
-    private let imageRepository: ImageRepository
+nonisolated final class SaveCustomerInteractor: SaveCustomerUseCase {
+    private let customerRepository: any CustomerRepository
+    private let imageRepository: any ImageRepository
     
     init(
-        customerRepository: CustomerRepository,
-        imageRepository: ImageRepository
+        customerRepository: any CustomerRepository,
+        imageRepository: any ImageRepository
     ) {
         self.customerRepository = customerRepository
         self.imageRepository = imageRepository
     }
     
-    func execute(customer: Customer) async throws {
+    @concurrent func execute(customer: Customer) async throws {
         try await self.customerRepository.save(customer: customer)
     }
 }

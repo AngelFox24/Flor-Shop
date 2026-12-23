@@ -1,15 +1,15 @@
 import Foundation
 
-protocol LogOutUseCase {
+nonisolated protocol LogOutUseCase: Sendable {
     func execute()
 }
 
-final class LogOutRemoteInteractor: LogOutUseCase {
+nonisolated final class LogOutRemoteInteractor: LogOutUseCase {
     func execute() {
     }
 }
 
-final class LogOutInteractor: LogOutUseCase {
+nonisolated final class LogOutInteractor: LogOutUseCase {
     func execute() {
     }
 }

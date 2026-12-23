@@ -1,18 +1,18 @@
 import Foundation
 
-protocol RegisterUseCase {
-    func execute(registerStuff: RegisterStuffs) async throws -> SessionConfig
+nonisolated protocol RegisterUseCase: Sendable {
+    @concurrent func execute(registerStuff: RegisterStuffs) async throws -> SessionConfig
 }
 
-final class RegisterInteractor: RegisterUseCase {
-    private let sessionRepository: SessionRepository
+nonisolated final class RegisterInteractor: RegisterUseCase {
+    private let sessionRepository: any SessionRepository
     
     init(
-        sessionRepository: SessionRepository
+        sessionRepository: any SessionRepository
     ) {
         self.sessionRepository = sessionRepository
     }
-    func execute(registerStuff: RegisterStuffs) async throws -> SessionConfig {
+    @concurrent func execute(registerStuff: RegisterStuffs) async throws -> SessionConfig {
         return try await self.sessionRepository.register(registerStuff: registerStuff)
     }
 }

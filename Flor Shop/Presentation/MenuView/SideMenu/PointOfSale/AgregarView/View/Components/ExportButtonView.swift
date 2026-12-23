@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct ImportButtonView: View {
     @State private var isFileImporterPresented = false
-    var onCompletion: (Result<[URL], Error>) -> Void
+    var onCompletion: (Result<[URL], any Error>) -> Void
     var body: some View {
         Button(action: {
             isFileImporterPresented = true

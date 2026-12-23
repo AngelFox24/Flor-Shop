@@ -2,7 +2,6 @@ import Foundation
 import Kingfisher
 import _PhotosUI_SwiftUI
 
-@MainActor
 @Observable
 final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -18,14 +17,14 @@ final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
         }
     }
     
-    private let saveCustomerUseCase: SaveCustomerUseCase
-    private let saveImageUseCase: SaveImageUseCase
-    private let getCustomersUseCase: GetCustomersUseCase
+    private let saveCustomerUseCase: any SaveCustomerUseCase
+    private let saveImageUseCase: any SaveImageUseCase
+    private let getCustomersUseCase: any GetCustomersUseCase
     
     init(
-        saveCustomerUseCase: SaveCustomerUseCase,
-        saveImageUseCase: SaveImageUseCase,
-        getCustomersUseCase: GetCustomersUseCase
+        saveCustomerUseCase: any SaveCustomerUseCase,
+        saveImageUseCase: any SaveImageUseCase,
+        getCustomersUseCase: any GetCustomersUseCase
     ) {
         self.saveCustomerUseCase = saveCustomerUseCase
         self.saveImageUseCase = saveImageUseCase

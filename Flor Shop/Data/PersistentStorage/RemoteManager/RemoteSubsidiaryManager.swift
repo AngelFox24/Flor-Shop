@@ -2,13 +2,13 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteSubsidiaryManager {
+nonisolated protocol RemoteSubsidiaryManager: Sendable {
     func save(subsidiary: Subsidiary) async throws
     func getSubsidiaryInvitations() async throws -> [InvitationClientDTO]
     func revokeInvitations(invitationCic: String) async throws
 }
 
-final class RemoteSubsidiaryManagerImpl: RemoteSubsidiaryManager {
+nonisolated final class RemoteSubsidiaryManagerImpl: RemoteSubsidiaryManager {
     let sessionConfig: SessionConfig
     init(
         sessionConfig: SessionConfig

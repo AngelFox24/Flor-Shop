@@ -2,11 +2,11 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-enum FlorShopImagesApiRequest {
+nonisolated enum FlorShopImagesApiRequest: Sendable {
     case saveImage(image: ImageServerDTO)
 }
 
-extension FlorShopImagesApiRequest: NetworkRequest {
+nonisolated extension FlorShopImagesApiRequest: NetworkRequest {
     var url: URL? {
         let baseUrl = AppConfig.florShopImagesBaseURL
         let path: String

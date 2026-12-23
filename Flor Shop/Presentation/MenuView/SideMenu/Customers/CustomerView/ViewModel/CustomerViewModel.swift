@@ -1,7 +1,6 @@
 import Foundation
 import Combine
 
-@MainActor
 @Observable
 final class CustomerViewModel: AlertPresenting {
     var alert: Bool = false
@@ -25,12 +24,12 @@ final class CustomerViewModel: AlertPresenting {
     //Search vars
     private var searchTask: Task<Void, Never>? = nil
     //Dependencies
-    private let getCustomersUseCase: GetCustomersUseCase
-    private let cartUseCase: CartUseCase
+    private let getCustomersUseCase: any GetCustomersUseCase
+    private let cartUseCase: any CartUseCase
     
     init(
-        getCustomersUseCase: GetCustomersUseCase,
-        cartUseCase: CartUseCase
+        getCustomersUseCase: any GetCustomersUseCase,
+        cartUseCase: any CartUseCase
     ) {
         self.getCustomersUseCase = getCustomersUseCase
         self.cartUseCase = cartUseCase

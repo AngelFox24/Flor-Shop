@@ -4,7 +4,7 @@ import FlorShopDTOs
 actor TokenManager {
     private var currentToken: TokenRefreshable?
     private let store: TokenStore
-    private var refreshTask: Task<TokenRefreshable, Error>?
+    private var refreshTask: Task<TokenRefreshable, any Error>?
     
     static let shared = TokenManager()
     
@@ -44,7 +44,7 @@ actor TokenManager {
     
     func refreshIfNeeded(token: TokenRefreshable, identifier: TokenRefresableIdentifier) async throws -> TokenRefreshable {
         if let t = refreshTask { return try await t.value }
-        let task = Task<TokenRefreshable, Error> {
+        let task = Task<TokenRefreshable, any Error> {
             defer { Task { await clearRefreshTask() } }
             guard let newToken = try? await token.refreshToken() else {
                 try await store.clear(identifier: identifier)

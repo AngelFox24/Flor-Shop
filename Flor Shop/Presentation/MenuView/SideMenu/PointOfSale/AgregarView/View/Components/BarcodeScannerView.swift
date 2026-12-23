@@ -1,8 +1,8 @@
 import SwiftUI
-import AVFoundation
+@preconcurrency import AVFoundation
 
 struct BarcodeScannerView: UIViewControllerRepresentable {
-    class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
+    final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         var parent: BarcodeScannerView
         private var lastScanDate: Date?
         private let cooldown: TimeInterval = 1.5 // segundos
@@ -74,6 +74,7 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
         
         previewLayer.frame = CGRect(x: previewX, y: previewY, width: previewWidth, height: previewHeight)
         DispatchQueue.global(qos: .userInitiated).async {
+            //TODO: Capturar en una cola serial
             captureSession.startRunning()
         }
         print("previewWidth: \(previewWidth), previewHeight: \(previewHeight), previewX: \(previewX), previewY: \(previewY)")

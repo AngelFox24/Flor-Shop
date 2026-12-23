@@ -14,9 +14,9 @@ actor PowerSyncService {
     private(set) var disconnectCount = 0
     private let instanceId = UUID()
     
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     let schema = FlorShopCoreSchema
-    let connector: PowerSyncBackendConnectorProtocol
+    let connector: any PowerSyncBackendConnectorProtocol
 
     init(sessionConfig: SessionConfig) {
         print("[PowerSyncService] Initializing \(instanceId)")

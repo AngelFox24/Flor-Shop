@@ -1,16 +1,16 @@
-protocol CheckLatestVersionUseCase {
-    func execute() async throws -> StableVersion
+nonisolated protocol CheckLatestVersionUseCase: Sendable {
+    @concurrent func execute() async throws -> StableVersion
 }
 
-final class CheckLatestVersionInteractor: CheckLatestVersionUseCase {
-    private let appConfigRepository: AppConfigRepository
+nonisolated final class CheckLatestVersionInteractor: CheckLatestVersionUseCase {
+    private let appConfigRepository: any AppConfigRepository
     
     init(
-        appConfigRepository: AppConfigRepository
+        appConfigRepository: any AppConfigRepository
     ) {
         self.appConfigRepository = appConfigRepository
     }
-    func execute() async throws -> StableVersion {
+    @concurrent func execute() async throws -> StableVersion {
         return try await self.appConfigRepository.getAppConfig()
     }
 }

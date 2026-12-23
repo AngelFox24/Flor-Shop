@@ -47,7 +47,7 @@ struct InviteEmployeeListController: View {
     }
 }
 
-struct Local: Listable {
+nonisolated struct Local: Listable {
     let identifier: String = UUID().uuidString
     let name: String
 }

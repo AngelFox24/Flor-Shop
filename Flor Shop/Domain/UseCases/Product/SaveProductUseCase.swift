@@ -1,19 +1,19 @@
 import Foundation
 
-protocol SaveProductUseCase {
-    func execute(product: Product) async throws
+nonisolated protocol SaveProductUseCase: Sendable {
+    @concurrent func execute(product: Product) async throws
 }
-final class SaveProductInteractor: SaveProductUseCase {
-    private let productRepository: ProductRepository
-    private let imageRepository: ImageRepository
+nonisolated final class SaveProductInteractor: SaveProductUseCase {
+    private let productRepository: any ProductRepository
+    private let imageRepository: any ImageRepository
     init(
-        productRepository: ProductRepository,
-        imageRepository: ImageRepository
+        productRepository: any ProductRepository,
+        imageRepository: any ImageRepository
     ) {
         self.productRepository = productRepository
         self.imageRepository = imageRepository
     }
-    func execute(product: Product) async throws {
+    @concurrent func execute(product: Product) async throws {
         try await self.productRepository.save(product: product)
     }
 }

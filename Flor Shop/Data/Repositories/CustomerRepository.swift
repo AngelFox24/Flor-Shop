@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-protocol CustomerRepository {
+nonisolated protocol CustomerRepository: Sendable {
     func save(customer: Customer) async throws
     func payClientTotalDebt(customer: Customer) async throws -> Bool
     func getCustomers(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int, pageSize: Int) async throws -> [Customer]
@@ -9,13 +9,12 @@ protocol CustomerRepository {
     func getCustomer(customerCic: String) async throws -> Customer?
 }
 
-class CustomerRepositoryImpl: CustomerRepository {
-    let localManager: LocalCustomerManager
-    let remoteManager: RemoteCustomerManager
-    let cloudBD = true
+nonisolated final class CustomerRepositoryImpl: CustomerRepository {
+    let localManager: any LocalCustomerManager
+    let remoteManager: any RemoteCustomerManager
     init(
-        localManager: LocalCustomerManager,
-        remoteManager: RemoteCustomerManager
+        localManager: any LocalCustomerManager,
+        remoteManager: any RemoteCustomerManager
     ) {
         self.localManager = localManager
         self.remoteManager = remoteManager
@@ -24,22 +23,16 @@ class CustomerRepositoryImpl: CustomerRepository {
         guard let customerCic = customer.customerCic else {
             throw LocalStorageError.invalidInput("El cliente no tiene CIC")
         }
-        if cloudBD {
-            let change = try await self.remoteManager.payDebt(customerCic: customerCic, amount: customer.totalDebt.cents)
-            //TODO: Improve error throwing
-            if change != 0 {
-                throw LocalStorageError.invalidInput("Quedo vuelto para el cliente: \(Money(change).solesString)")
-            } else {
-                return true
-            }
+        let change = try await self.remoteManager.payDebt(customerCic: customerCic, amount: customer.totalDebt.cents)
+        //TODO: Improve error throwing
+        if change != 0 {
+            throw LocalStorageError.invalidInput("Quedo vuelto para el cliente: \(Money(change).solesString)")
         } else {
-            return false
+            return true
         }
     }
     func save(customer: Customer) async throws {
-        if cloudBD {
-            try await self.remoteManager.save(customer: customer)
-        }
+        try await self.remoteManager.save(customer: customer)
     }
     func getCustomers(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int, pageSize: Int) async throws -> [Customer] {
         return try await self.localManager.getCustomers(seachText: seachText, order: order, filter: filter, page: page, pageSize: pageSize)

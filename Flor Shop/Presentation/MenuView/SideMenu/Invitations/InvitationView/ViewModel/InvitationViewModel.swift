@@ -2,17 +2,16 @@ import Foundation
 import SwiftUI
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class InvitationViewModel: AlertPresenting {
     var alert: Bool = false
     var alertInfo: AlertInfo?
     var isLoading: Bool = false
     var invitations: [Invitation] = []
-    private let invitationUseCase: InvitationUseCase
+    private let invitationUseCase: any InvitationUseCase
     
     init(
-        invitationUseCase: InvitationUseCase
+        invitationUseCase: any InvitationUseCase
     ) {
         self.invitationUseCase = invitationUseCase
     }

@@ -1,19 +1,18 @@
 import Foundation
 import UIKit
 
-protocol ImageRepository {
+nonisolated protocol ImageRepository: Sendable {
 //    func getImage(url: URL) async throws -> UIImage
     func getOptimizedImage(uiImage: UIImage) throws -> UIImage
     func saveImage(uiImage: UIImage) async throws -> URL
 }
 
-class ImageRepositoryImpl: ImageRepository {
-    let localManager: LocalImageManager
-    let remoteManager: RemoteImageManager
-    let cloudBD = true
+nonisolated final class ImageRepositoryImpl: ImageRepository {
+    let localManager: any LocalImageManager
+    let remoteManager: any RemoteImageManager
     init(
-        localManager: LocalImageManager,
-        remoteManager: RemoteImageManager
+        localManager: any LocalImageManager,
+        remoteManager: any RemoteImageManager
     ) {
         self.localManager = localManager
         self.remoteManager = remoteManager
@@ -25,14 +24,10 @@ class ImageRepositoryImpl: ImageRepository {
     ///Guarda imágenes que provienen de photos, si tiene premium debe guardar en la nube para que otros lo puedan ver a travéz de una URL
     func saveImage(uiImage: UIImage) async throws -> URL {
         let optimizedImage = try self.localManager.getOptimizedImage(uiImage: uiImage)
-        if cloudBD {
-            guard let imageData = optimizedImage.jpegData(compressionQuality: 1.0) else {
-                throw LocalStorageError.invalidInput("No se puede convertir de Data a UIImage")
-            }
-            let cloudUrl = try await self.remoteManager.save(imageData: imageData)
-            return cloudUrl
-        } else {
-            throw LocalStorageError.invalidInput("No se puede guardar en la nube")
+        guard let imageData = optimizedImage.jpegData(compressionQuality: 1.0) else {
+            throw LocalStorageError.invalidInput("No se puede convertir de Data a UIImage")
         }
+        let cloudUrl = try await self.remoteManager.save(imageData: imageData)
+        return cloudUrl
     }
 }

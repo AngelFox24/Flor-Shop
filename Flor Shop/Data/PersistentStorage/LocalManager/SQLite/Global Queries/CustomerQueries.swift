@@ -2,8 +2,8 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-enum CustomerQueries {
-    static func getCustomer(customerCic: String, companyCic: String, tx: Transaction) throws -> Customer {
+nonisolated enum CustomerQueries {
+    static func getCustomer(customerCic: String, companyCic: String, tx: any Transaction) throws -> Customer {
         let sql = """
         SELECT
             c.customer_cic,

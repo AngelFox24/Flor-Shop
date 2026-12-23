@@ -1,23 +1,23 @@
 import Foundation
 import UniformTypeIdentifiers
 
-protocol ExportProductsUseCase {
-    func execute(url: URL) async
+nonisolated protocol ExportProductsUseCase: Sendable {
+    @concurrent func execute(url: URL) async
 }
 
-final class ExportProductsInteractor: ExportProductsUseCase {
-    private let productRepository: ProductRepository
+nonisolated final class ExportProductsInteractor: ExportProductsUseCase {
+    private let productRepository: any ProductRepository
     
-    init(productRepository: ProductRepository) {
+    init(productRepository: any ProductRepository) {
         self.productRepository = productRepository
     }
     
-    func execute(url: URL) async {
+    @concurrent func execute(url: URL) async {
         print("Creando CSV")
         await createCSVFile(at: url)
     }
 
-    private func createCSVFile(at url: URL) async {
+    @concurrent private func createCSVFile(at url: URL) async {
         let header = "Id,URL,Nombre,Precio,Costo,Activo,Cantidad,TipoUnidad\n"
         do {
             // Crear el archivo y escribir el encabezado

@@ -1,22 +1,22 @@
 import Foundation
 
-protocol CartUseCase {
-    func getCart() async throws -> Car
-    func setCustomerInCart(customerCic: String?) async throws
+nonisolated protocol CartUseCase: Sendable {
+    @concurrent func getCart() async throws -> Car
+    @concurrent func setCustomerInCart(customerCic: String?) async throws
 }
 
-final class CartInteractor: CartUseCase {
-    private let cartRepository: CarRepository
+nonisolated final class CartInteractor: CartUseCase {
+    private let cartRepository: any CarRepository
     
-    init(cartRepository: CarRepository) {
+    init(cartRepository: any CarRepository) {
         self.cartRepository = cartRepository
     }
     
-    func getCart() async throws -> Car {
+    @concurrent func getCart() async throws -> Car {
         return try await self.cartRepository.getCart()
     }
     
-    func setCustomerInCart(customerCic: String?) async throws {
+    @concurrent func setCustomerInCart(customerCic: String?) async throws {
         return try await self.cartRepository.setCustomerInCart(customerCic: customerCic)
     }
 }

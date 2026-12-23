@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Role: Identifiable, Equatable, Hashable {
+nonisolated struct Role: Identifiable, Equatable, Hashable, Sendable {
     var id: UUID
     let roleCic: String
     var roleName: String

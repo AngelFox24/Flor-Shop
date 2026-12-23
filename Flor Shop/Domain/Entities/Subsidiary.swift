@@ -1,14 +1,14 @@
 import Foundation
 import FlorShopDTOs
 
-struct Subsidiary: Identifiable {
+nonisolated struct Subsidiary: Identifiable, Sendable {
     var id: UUID
     let subsidiaryCic: String?
     var name: String
     var imageUrl: String?
 }
 
-extension Subsidiary {
+nonisolated extension Subsidiary {
     func toSubsidiaryDTO() -> SubsidiaryServerDTO {
         return SubsidiaryServerDTO(
             subsidiaryCic: subsidiaryCic,

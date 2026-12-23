@@ -1,6 +1,6 @@
 import Foundation
 
-enum BusinessLogicError: LocalizedError {
+nonisolated enum BusinessLogicError: LocalizedError, Sendable {
     case outOfStock(String)  // Cuando no hay stock del producto solicitado
     case duplicateProductName(String)  // Cuando ya existe un producto con el mismo nombre
     case duplicateBarCode(String)  // Cuando ya existe un producto con el mismo nombre

@@ -19,9 +19,3 @@ struct RootView: View {
 #Preview {
     RootView()
 }
-
-extension View {
-    func getRect() -> CGRect {
-        return UIScreen.main.bounds
-    }
-}

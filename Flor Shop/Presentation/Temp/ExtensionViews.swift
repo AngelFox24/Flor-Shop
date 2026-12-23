@@ -10,7 +10,6 @@ extension View {
     }
 }
 
-@MainActor
 final class LazyViewModel<ViewModel: AnyObject> {
     private let factory: @MainActor () -> ViewModel
     private var stored: ViewModel?
@@ -35,7 +34,6 @@ final class LazyViewModel<ViewModel: AnyObject> {
 
 /// Crea un ViewModel de forma síncrona y perezosa una sola vez, sin mostrar
 /// un loader. El contenido recibe el ViewModel y un Binding no opcional.
-@MainActor
 struct ViewModelView<ViewModel: AnyObject, Content: View>: View {
     @State private var holder: LazyViewModel<ViewModel>
     private let content: (ViewModel, Binding<ViewModel>) -> Content

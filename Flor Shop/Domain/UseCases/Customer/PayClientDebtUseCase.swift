@@ -1,19 +1,19 @@
 import Foundation
 
-protocol PayClientDebtUseCase {
-    func total(customer: Customer) async throws -> Bool
+nonisolated protocol PayClientDebtUseCase: Sendable {
+    @concurrent func total(customer: Customer) async throws -> Bool
 }
 
-final class PayClientDebtInteractor: PayClientDebtUseCase {
-    private let customerRepository: CustomerRepository
+nonisolated final class PayClientDebtInteractor: PayClientDebtUseCase {
+    private let customerRepository: any CustomerRepository
     
     init(
-        customerRepository: CustomerRepository
+        customerRepository: any CustomerRepository
     ) {
         self.customerRepository = customerRepository
     }
     
-    func total(customer: Customer) async throws -> Bool {
+    @concurrent func total(customer: Customer) async throws -> Bool {
         try await customerRepository.payClientTotalDebt(customer: customer)
     }
 }

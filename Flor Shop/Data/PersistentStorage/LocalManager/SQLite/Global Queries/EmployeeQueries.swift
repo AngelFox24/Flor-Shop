@@ -2,8 +2,8 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-enum EmployeeQueries {
-    static func getEmployeeIdentities(employeeCic: String, tx: Transaction) throws -> [EmployeeIdentity] {
+nonisolated enum EmployeeQueries {
+    static func getEmployeeIdentities(employeeCic: String, tx: any Transaction) throws -> [EmployeeIdentity] {
         let query = """
             SELECT
                 ei.provider,

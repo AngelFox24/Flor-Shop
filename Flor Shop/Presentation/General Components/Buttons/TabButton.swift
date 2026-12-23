@@ -4,6 +4,7 @@ struct TabButton: View {
     let tab: TabDestination
     @Binding var selectedTab: TabDestination
     let showMenu: () -> Void
+    let width: CGFloat
     var body: some View {
         Button {
             selectedTab = tab
@@ -20,7 +21,7 @@ struct TabButton: View {
             .foregroundColor(selectedTab == tab ? Color.accentColor : Color(.white))
             .padding(.vertical, 12)
             .padding(.horizontal, 10)
-            .frame(maxWidth: getRect().width - 200, alignment: .leading)
+            .frame(maxWidth: width - 200, alignment: .leading)
             .background(
                 ZStack {
                     if selectedTab == tab {
@@ -35,6 +36,7 @@ struct TabButton: View {
 }
 
 struct LogoutButtonView: View {
+    let width: CGFloat
     var body: some View {
             HStack(spacing: 10) {
                 Image(systemName: "iphone.and.arrow.right.outward")
@@ -45,12 +47,12 @@ struct LogoutButtonView: View {
             .foregroundColor(Color(.white))
             .padding(.vertical, 12)
             .padding(.horizontal, 10)
-            .frame(maxWidth: getRect().width - 200, alignment: .leading)
+            .frame(maxWidth: width - 200, alignment: .leading)
     }
 }
 
 #Preview {
     @Previewable @State var stab: TabDestination = .pointOfSale
-    var tab: TabDestination = .employees
-    TabButton(tab: tab, selectedTab: $stab, showMenu: {})
+    let tab: TabDestination = .employees
+    TabButton(tab: tab, selectedTab: $stab, showMenu: {}, width: 393)
 }

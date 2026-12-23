@@ -1,7 +1,6 @@
 import Foundation
 import SwiftUI
 
-@MainActor
 @Observable
 final class ProductViewModel: AlertPresenting {
     var alert: Bool = false
@@ -14,12 +13,12 @@ final class ProductViewModel: AlertPresenting {
     //Task management
     var taskID: String { "\(self.searchText)-\(self.primaryOrder)-\(self.filterAttribute)" }
     
-    private let getProductsUseCase: GetProductsUseCase
-    private let addProductoToCartUseCase: AddProductoToCartUseCase
+    private let getProductsUseCase: any GetProductsUseCase
+    private let addProductoToCartUseCase: any AddProductoToCartUseCase
     
     init(
-        getProductsUseCase: GetProductsUseCase,
-        addProductoToCartUseCase: AddProductoToCartUseCase
+        getProductsUseCase: any GetProductsUseCase,
+        addProductoToCartUseCase: any AddProductoToCartUseCase
     ) {
         self.getProductsUseCase = getProductsUseCase
         self.addProductoToCartUseCase = addProductoToCartUseCase
@@ -74,7 +73,7 @@ final class ProductViewModel: AlertPresenting {
                 self.showAlert(alertInfo: AlertInfo(
                     tittle: "Error",
                     message: "Ha ocurrido un error al agregar producto al carrito.",
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
                         self?.dismissAlert()
                     })
                 ))

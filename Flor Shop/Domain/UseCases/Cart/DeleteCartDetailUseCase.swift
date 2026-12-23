@@ -1,17 +1,17 @@
 import Foundation
 
-protocol DeleteCartDetailUseCase {
-    func execute(cartDetailId: UUID) async throws
+nonisolated protocol DeleteCartDetailUseCase: Sendable {
+    @concurrent func execute(cartDetailId: UUID) async throws
 }
 
-final class DeleteCartDetailInteractor: DeleteCartDetailUseCase {
-    private let cartRepository: CarRepository
+nonisolated final class DeleteCartDetailInteractor: DeleteCartDetailUseCase {
+    private let cartRepository: any CarRepository
     
-    init(cartRepository: CarRepository) {
+    init(cartRepository: any CarRepository) {
         self.cartRepository = cartRepository
     }
     
-    func execute(cartDetailId: UUID) async throws {
+    @concurrent func execute(cartDetailId: UUID) async throws {
         try await self.cartRepository.deleteCartDetail(cartDetailId: cartDetailId)
     }
 }

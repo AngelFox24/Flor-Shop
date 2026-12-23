@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class CompanySelectionViewModel: AlertPresenting {
     var alert: Bool = false

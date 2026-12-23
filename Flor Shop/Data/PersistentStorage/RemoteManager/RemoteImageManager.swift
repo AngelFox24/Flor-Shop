@@ -2,11 +2,11 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteImageManager {
+nonisolated protocol RemoteImageManager: Sendable {
     func save(imageData: Data) async throws -> URL
 }
 
-final class RemoteImageManagerImpl: RemoteImageManager {
+nonisolated final class RemoteImageManagerImpl: RemoteImageManager {
     func save(imageData: Data) async throws -> URL {
         let request = FlorShopImagesApiRequest.saveImage(image: ImageServerDTO(imageData: imageData))
         let image: ImageClientDTO = try await NetworkManager.shared.perform(request, decodeTo: ImageClientDTO.self)

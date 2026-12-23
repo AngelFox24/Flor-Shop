@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 struct CartViewModelFactory {
     static func getCartViewModel(sessionContainer: SessionContainer) -> CartViewModel {
         return CartViewModel(
@@ -12,22 +11,22 @@ struct CartViewModelFactory {
             getCustomersUseCase: getCustomersUseCase(sessionContainer: sessionContainer)
         )
     }
-    static private func getCartUseCase(sessionContainer: SessionContainer) -> CartUseCase {
+    static private func getCartUseCase(sessionContainer: SessionContainer) -> any CartUseCase {
         return CartInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getDeleteCartDetailUseCase(sessionContainer: SessionContainer) -> DeleteCartDetailUseCase {
+    static private func getDeleteCartDetailUseCase(sessionContainer: SessionContainer) -> any DeleteCartDetailUseCase {
         return DeleteCartDetailInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getAddProductoToCartUseCase(sessionContainer: SessionContainer) -> AddProductoToCartUseCase {
+    static private func getAddProductoToCartUseCase(sessionContainer: SessionContainer) -> any AddProductoToCartUseCase {
         return AddProductoToCartInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getEmptyCartUseCase(sessionContainer: SessionContainer) -> EmptyCartUseCase {
+    static private func getEmptyCartUseCase(sessionContainer: SessionContainer) -> any EmptyCartUseCase {
         return EmptyCartInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getChangeProductAmountInCartUseCase(sessionContainer: SessionContainer) -> ChangeProductAmountInCartUseCase {
+    static private func getChangeProductAmountInCartUseCase(sessionContainer: SessionContainer) -> any ChangeProductAmountInCartUseCase {
         return ChangeProductAmountInCartInteractor(cartRepository: sessionContainer.cartRepository)
     }
-    static private func getCustomersUseCase(sessionContainer: SessionContainer) -> GetCustomersUseCase {
+    static private func getCustomersUseCase(sessionContainer: SessionContainer) -> any GetCustomersUseCase {
         return GetCustomersInteractor(customerRepository: sessionContainer.customerRepository)
     }
 }

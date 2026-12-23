@@ -2,27 +2,27 @@ import Foundation
 import FlorShopDTOs
 import UniformTypeIdentifiers
 
-protocol ImportProductsUseCase {
-    func execute(url: URL) async
+nonisolated protocol ImportProductsUseCase: Sendable {
+    @concurrent func execute(url: URL) async
 }
 
-final class ImportProductsInteractor: ImportProductsUseCase {
-    private let imageRepository: ImageRepository
-    private let productRepository: ProductRepository
+nonisolated final class ImportProductsInteractor: ImportProductsUseCase {
+    private let imageRepository: any ImageRepository
+    private let productRepository: any ProductRepository
     
     init(
-        imageRepository: ImageRepository,
-        productRepository: ProductRepository
+        imageRepository: any ImageRepository,
+        productRepository: any ProductRepository
     ) {
         self.imageRepository = imageRepository
         self.productRepository = productRepository
     }
     
-    func execute(url: URL) async {
+    @concurrent func execute(url: URL) async {
         print("Importando CSV")
         await loadTestData(url: url)
     }
-    private func loadTestData(url: URL) async {
+    @concurrent private func loadTestData(url: URL) async {
         do {
             let urlLocalFile = try copyFileToLocalFolder(url: url)
             defer {

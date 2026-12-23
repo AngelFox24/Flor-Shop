@@ -1,12 +1,11 @@
 import Foundation
 
-@MainActor
 @Observable
 final class EmployeeViewModel {
     var employeeList: [Employee] = []
     var searchText: String = ""
-    private let getEmployeesUseCase: GetEmployeesUseCase
-    init(getEmployeesUseCase: GetEmployeesUseCase) {
+    private let getEmployeesUseCase: any GetEmployeesUseCase
+    init(getEmployeesUseCase: any GetEmployeesUseCase) {
         self.getEmployeesUseCase = getEmployeesUseCase
     }
     // MARK: CRUD Core Data

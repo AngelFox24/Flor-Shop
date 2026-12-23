@@ -2,12 +2,12 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-protocol RemoteCompanyManager {
+nonisolated protocol RemoteCompanyManager: Sendable {
     func save(company: Company) async throws
     func initialData() async throws
 }
 
-final class RemoteCompanyManagerImpl: RemoteCompanyManager {
+nonisolated final class RemoteCompanyManagerImpl: RemoteCompanyManager {
     let sessionConfig: SessionConfig
     init(
         sessionConfig: SessionConfig

@@ -2,13 +2,13 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-enum CartQueries {
+nonisolated enum CartQueries {
     private struct CartRow {
         let id: UUID
         let cartId: String
         let customerCic: String?
     }
-    static func getCart(employeeCic: String, subsidiaryCic: String, tx: Transaction) throws -> Car {
+    static func getCart(employeeCic: String, subsidiaryCic: String, tx: any Transaction) throws -> Car {
         print("[CartQueries] getCart: employeeCic: \(employeeCic), subsidiaryCic: \(subsidiaryCic)")
         let sql = """
                 SELECT c.id, c.customer_cic
@@ -42,7 +42,7 @@ enum CartQueries {
             customerCic: cartRow.customerCic
         )
     }
-    static func getCart2(employeeCic: String, subsidiaryCic: String, tx: Transaction) throws -> Car {
+    static func getCart2(employeeCic: String, subsidiaryCic: String, tx: any Transaction) throws -> Car {
         print("[CartQueries] getCart2: employeeCic: \(employeeCic), subsidiaryCic: \(subsidiaryCic)")
         let checkCartSQL = """
             SELECT c.id, c.customer_cic
@@ -67,7 +67,7 @@ enum CartQueries {
             }
         )
     }
-    static func getCartQuantity(cartId: String, tx: Transaction) throws -> Int {
+    static func getCartQuantity(cartId: String, tx: any Transaction) throws -> Int {
         let sql = """
           SELECT COUNT(*) AS total_items
           FROM cart_detail

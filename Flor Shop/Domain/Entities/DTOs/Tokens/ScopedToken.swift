@@ -1,6 +1,6 @@
 import Foundation
 
-struct ScopedTokenPayload: Decodable {
+nonisolated struct ScopedTokenPayload: Decodable, Sendable {
     let sub: String
     let companyCic: String
     let subsidiaryCic: String

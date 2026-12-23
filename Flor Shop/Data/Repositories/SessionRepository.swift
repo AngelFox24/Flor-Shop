@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-protocol SessionRepository {
+nonisolated protocol SessionRepository: Sendable {
     func loadSession() -> SessionConfig?
     func logIn(provider: AuthProvider, token: String) async throws -> [CompanyResponseDTO]
     func getSubsidiaries(companyCic: String) async throws -> [SubsidiaryResponseDTO]
@@ -10,12 +10,12 @@ protocol SessionRepository {
     func clear()
 }
 
-final class SessionRepositoryImpl: SessionRepository {
-    let remoteManager: RemoteSessionManager
-    let localManager: LocalSessionManager
+nonisolated final class SessionRepositoryImpl: SessionRepository {
+    let remoteManager: any RemoteSessionManager
+    let localManager: any LocalSessionManager
     init(
-        remoteManager: RemoteSessionManager,
-        localManager: LocalSessionManager
+        remoteManager: any RemoteSessionManager,
+        localManager: any LocalSessionManager
     ) {
         self.remoteManager = remoteManager
         self.localManager = localManager
@@ -48,7 +48,7 @@ final class SessionRepositoryImpl: SessionRepository {
     }
 }
 
-extension SessionRepositoryImpl {
+nonisolated extension SessionRepositoryImpl {
     static func mock() -> SessionRepositoryImpl {
         return SessionRepositoryImpl(
             remoteManager: RemoteSessionManagerMock(),

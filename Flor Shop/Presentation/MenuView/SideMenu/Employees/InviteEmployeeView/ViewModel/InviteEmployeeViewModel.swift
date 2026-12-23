@@ -2,7 +2,6 @@ import Foundation
 import SwiftUI
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class InviteEmployeeViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -12,12 +11,12 @@ final class InviteEmployeeViewModel: AlertPresenting, SaveTransactionHandling {
     var email: String = ""
     var availableRoles: [Role] = []
     var currentRole: Role?
-    private let getEmployeesUseCase: GetEmployeesUseCase
-    private let roleUseCase: RolesUseCase
+    private let getEmployeesUseCase: any GetEmployeesUseCase
+    private let roleUseCase: any RolesUseCase
     
     init(
-        getEmployeesUseCase: GetEmployeesUseCase,
-        roleUseCase: RolesUseCase
+        getEmployeesUseCase: any GetEmployeesUseCase,
+        roleUseCase: any RolesUseCase
     ) {
         self.getEmployeesUseCase = getEmployeesUseCase
         self.roleUseCase = roleUseCase

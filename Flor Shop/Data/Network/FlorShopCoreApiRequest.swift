@@ -2,7 +2,7 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-enum FlorShopCoreApiRequest {
+nonisolated enum FlorShopCoreApiRequest: Sendable {
     case saveCompany(company: CompanyServerDTO, token: String)
     case saveCustomer(customer: CustomerServerDTO, token: String)
     case payCustomerDebt(params: PayCustomerDebtServerDTO, token: String)
@@ -14,7 +14,7 @@ enum FlorShopCoreApiRequest {
     case saveSubsidiary(subsidiary: SubsidiaryServerDTO, token: String)
 }
 
-extension FlorShopCoreApiRequest: NetworkRequest {
+nonisolated extension FlorShopCoreApiRequest: NetworkRequest {
     var url: URL? {
         let baseUrl = AppConfig.florShopCoreBaseURL
         let path: String

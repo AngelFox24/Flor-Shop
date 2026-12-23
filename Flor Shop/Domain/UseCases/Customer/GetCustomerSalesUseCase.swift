@@ -1,17 +1,17 @@
 import Foundation
 
-protocol GetCustomerSalesUseCase {
-    func execute(customerCic: String, page: Int) async -> [SaleDetail]
+nonisolated protocol GetCustomerSalesUseCase: Sendable {
+    @concurrent func execute(customerCic: String, page: Int) async -> [SaleDetail]
 }
 
-final class GetCustomerSalesInteractor: GetCustomerSalesUseCase {
-    private let customerRepository: CustomerRepository
+nonisolated final class GetCustomerSalesInteractor: GetCustomerSalesUseCase {
+    private let customerRepository: any CustomerRepository
     
-    init(customerRepository: CustomerRepository) {
+    init(customerRepository: any CustomerRepository) {
         self.customerRepository = customerRepository
     }
     
-    func execute(customerCic: String, page: Int) async -> [SaleDetail] {
+    @concurrent func execute(customerCic: String, page: Int) async -> [SaleDetail] {
         do {
             return try await self.customerRepository.getSalesDetailHistory(customerCic: customerCic, page: page, pageSize: 20)
         } catch {

@@ -1,6 +1,6 @@
 import Foundation
 
-struct BaseTokenPayload: Decodable {
+nonisolated struct BaseTokenPayload: Decodable, Sendable {
     let sub: String
     let type: String
     let iss: String

@@ -494,7 +494,6 @@
                       "kind": "group",
                       "path": "View",
                       "children": [
-                        { "kind": "group", "path": "Components" },
                         { "path": "SubsidiarySelectionView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                       ],
                     },
@@ -875,7 +874,6 @@
                               "kind": "group",
                               "path": "View",
                               "children": [
-                                { "kind": "group", "path": "Components" },
                                 { "path": "EditEmployeeProfileView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                               ],
                             },
@@ -1187,12 +1185,6 @@
                 { "kind": "group", "path": "FocusFieldsEnum" },
                 {
                   "kind": "group",
-                  "path": "Permisions",
-                  "children": [
-                    { "path": "Notification.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                  ],
-                }, {
-                  "kind": "group",
                   "path": "ImageView",
                   "children": [
                     {
@@ -1344,7 +1336,7 @@
         "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1",
       },
     },
@@ -1413,8 +1405,13 @@
     "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Cert]": "CERT",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
+    "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
+    "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
     "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+    "SWIFT_STRICT_CONCURRENCY": "complete",
+    "SWIFT_TREAT_WARNINGS_AS_ERRORS": "YES",
+    "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY": "YES",
     "VALIDATE_PRODUCT": "NO",
   },
   "last-upgrade": "27.2",

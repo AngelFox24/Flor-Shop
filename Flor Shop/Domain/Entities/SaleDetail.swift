@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct SaleDetail: Identifiable {
+nonisolated struct SaleDetail: Identifiable, Sendable {
     var id: UUID
     var imageUrl: String?
     var barCode: String?

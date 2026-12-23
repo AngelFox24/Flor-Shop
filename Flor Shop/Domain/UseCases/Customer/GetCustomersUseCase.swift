@@ -1,18 +1,18 @@
 import Foundation
 
-protocol GetCustomersUseCase {
-    func execute(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int) async -> [Customer]
-    func getCustomer(customerCic: String) async -> Customer?
+nonisolated protocol GetCustomersUseCase: Sendable {
+    @concurrent func execute(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int) async -> [Customer]
+    @concurrent func getCustomer(customerCic: String) async -> Customer?
 }
 
-final class GetCustomersInteractor: GetCustomersUseCase {
-    private let customerRepository: CustomerRepository
+nonisolated final class GetCustomersInteractor: GetCustomersUseCase {
+    private let customerRepository: any CustomerRepository
     
-    init(customerRepository: CustomerRepository) {
+    init(customerRepository: any CustomerRepository) {
         self.customerRepository = customerRepository
     }
     
-    func execute(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int) async -> [Customer] {
+    @concurrent func execute(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int) async -> [Customer] {
         do {
             return try await self.customerRepository.getCustomers(seachText: seachText, order: order, filter: filter, page: page, pageSize: 20)
         } catch {
@@ -21,7 +21,7 @@ final class GetCustomersInteractor: GetCustomersUseCase {
         }
     }
     
-    func getCustomer(customerCic: String) async -> Customer? {
+    @concurrent func getCustomer(customerCic: String) async -> Customer? {
         do {
             return try await self.customerRepository.getCustomer(customerCic: customerCic)
         } catch {

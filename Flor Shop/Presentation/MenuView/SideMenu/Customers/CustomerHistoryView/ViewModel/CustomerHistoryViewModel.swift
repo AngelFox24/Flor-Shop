@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 @Observable
 final class CustomerHistoryViewModel {
     var customer: Customer?
@@ -9,14 +8,14 @@ final class CustomerHistoryViewModel {
     private var currentPage: Int = 1
     private var lastCarge: Int = 0
     
-    private let getCustomerSalesUseCase: GetCustomerSalesUseCase
-    private let getCustomersUseCase: GetCustomersUseCase
-    private let payClientDebtUseCase: PayClientDebtUseCase
+    private let getCustomerSalesUseCase: any GetCustomerSalesUseCase
+    private let getCustomersUseCase: any GetCustomersUseCase
+    private let payClientDebtUseCase: any PayClientDebtUseCase
     
     init(
-        getCustomerSalesUseCase: GetCustomerSalesUseCase,
-        getCustomersUseCase: GetCustomersUseCase,
-        payClientDebtUseCase: PayClientDebtUseCase
+        getCustomerSalesUseCase: any GetCustomerSalesUseCase,
+        getCustomersUseCase: any GetCustomersUseCase,
+        payClientDebtUseCase: any PayClientDebtUseCase
     ) {
         self.getCustomerSalesUseCase = getCustomerSalesUseCase
         self.getCustomersUseCase = getCustomersUseCase

@@ -2,13 +2,13 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-enum CartDetailQueries {
+nonisolated enum CartDetailQueries {
     private struct CartDetailRow {
         let id: UUID
         let productCic: String
         let quantity: Int
     }
-    static func getCartDetails(cartId: String, subsidiaryCic: String, tx: Transaction) throws -> [CartDetail] {
+    static func getCartDetails(cartId: String, subsidiaryCic: String, tx: any Transaction) throws -> [CartDetail] {
         let sql = """
             SELECT
                 cd.id,
@@ -48,7 +48,7 @@ enum CartDetailQueries {
             )
         }
     }
-    static func getCartDetails2(cartId: String, subsidiaryCic: String, tx: Transaction) throws -> [CartDetail] {
+    static func getCartDetails2(cartId: String, subsidiaryCic: String, tx: any Transaction) throws -> [CartDetail] {
         let checkCartSQL = """
             SELECT
                 cd.id,
@@ -76,7 +76,7 @@ enum CartDetailQueries {
             }
         )
     }
-    static func getCartDetail(cartDetailId: String, subsidiaryCic: String, tx: Transaction) throws -> CartDetail? {
+    static func getCartDetail(cartDetailId: String, subsidiaryCic: String, tx: any Transaction) throws -> CartDetail? {
         let checkCartSQL = """
             SELECT cd.id, cd.quantity, cd.product_cic
             FROM cart_detail cd
@@ -103,7 +103,7 @@ enum CartDetailQueries {
             }
         )
     }
-    static func getCartDetail(cartId: String, productCic: String, subsidiaryCic: String, tx: Transaction) throws -> CartDetail? {
+    static func getCartDetail(cartId: String, productCic: String, subsidiaryCic: String, tx: any Transaction) throws -> CartDetail? {
         print("[CartDetailQueries] getCartDetail: productCic\(productCic), subsidiaryCic: \(subsidiaryCic)")
         let checkCartSQL = """
             SELECT cd.id, cd.quantity, cd.product_cic
@@ -132,7 +132,7 @@ enum CartDetailQueries {
             }
         )
     }
-    static func updateCartDetailAmount(cartDetailId: String, amount: Int, tx: Transaction) throws {
+    static func updateCartDetailAmount(cartDetailId: String, amount: Int, tx: any Transaction) throws {
         let sql = """
             UPDATE cart_detail
             SET quantity = ?
@@ -147,7 +147,7 @@ enum CartDetailQueries {
             throw LocalStorageError.entityNotFound("[CartDetailQueries] Cart detail with ID '\(cartDetailId)' not found")
         }
     }
-    static func insertCartDetail(cartId: String, productCic: String, tx: Transaction) throws {
+    static func insertCartDetail(cartId: String, productCic: String, tx: any Transaction) throws {
         print("[CartDetailQueries] insertCartDetail: productCic\(productCic)")
         let sql = """
                 INSERT INTO cart_detail (
@@ -171,7 +171,7 @@ enum CartDetailQueries {
         )
         
     }
-    static func deleteCartDetail(cartDetailId: String, tx: Transaction) throws {
+    static func deleteCartDetail(cartDetailId: String, tx: any Transaction) throws {
         let sql = """
                 DELETE FROM cart_detail
                 WHERE id = ?

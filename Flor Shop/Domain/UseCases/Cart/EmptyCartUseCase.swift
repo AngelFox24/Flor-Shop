@@ -1,18 +1,18 @@
 import Foundation
 
-protocol EmptyCartUseCase {
-    func execute() async throws
+nonisolated protocol EmptyCartUseCase: Sendable {
+    @concurrent func execute() async throws
 //    func createCartIfNotExists() async throws
 }
 
-final class EmptyCartInteractor: EmptyCartUseCase {
-    private let cartRepository: CarRepository
+nonisolated final class EmptyCartInteractor: EmptyCartUseCase {
+    private let cartRepository: any CarRepository
     
-    init(cartRepository: CarRepository) {
+    init(cartRepository: any CarRepository) {
         self.cartRepository = cartRepository
     }
     
-    func execute() async throws {
+    @concurrent func execute() async throws {
         try await self.cartRepository.emptyCart()
     }
     

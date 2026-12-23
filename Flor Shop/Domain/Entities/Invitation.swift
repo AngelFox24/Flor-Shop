@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Invitation: Identifiable, Equatable, Hashable {
+nonisolated struct Invitation: Identifiable, Equatable, Hashable, Sendable {
     let id: UUID
     let invitationCic: String
     let email: String
@@ -11,7 +11,7 @@ struct Invitation: Identifiable, Equatable, Hashable {
     let expiredAt: Date
 }
 
-extension InvitationClientDTO {
+nonisolated extension InvitationClientDTO {
     func toModel() -> Invitation {
         Invitation(
             id: UUID(),
@@ -25,7 +25,7 @@ extension InvitationClientDTO {
     }
 }
 
-extension Array where Element == InvitationClientDTO {
+nonisolated extension Array where Element == InvitationClientDTO {
     func toListModel() -> [Invitation] {
         return self.compactMap {$0.toModel()}
     }

@@ -7,12 +7,11 @@ import FlorShopDTOs
 //}
 
 @Observable
-@MainActor
 final class SessionManager {
-    private let sessionRepository: SessionRepository
+    private let sessionRepository: any SessionRepository
     var sessionContainer: SessionContainer?
     
-    init(sessionRepository: SessionRepository) {
+    init(sessionRepository: any SessionRepository) {
         print("[SessionManager] Init")
         self.sessionRepository = sessionRepository
     }

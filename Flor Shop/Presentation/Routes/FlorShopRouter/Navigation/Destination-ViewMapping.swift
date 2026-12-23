@@ -1,6 +1,5 @@
 import SwiftUI
 
-@MainActor
 @ViewBuilder
 func view(for destination: PushDestination) -> some View {
     switch destination {
@@ -78,9 +77,9 @@ func view(for destination: SheetDestination) -> some View {
 //    .presentationBackground(.regularMaterial)
 }
 
-@ViewBuilder
-func view(for destination: FullScreenDestination) -> some View {
-    Text("Not implemented")
+//@ViewBuilder
+//func view(for destination: FullScreenDestination) -> some View {
+//    Text("Not implemented")
 //    Group {
 //        switch destination {
 //        case let .movieGallery(id):
@@ -96,4 +95,4 @@ func view(for destination: FullScreenDestination) -> some View {
 //    }
 //    .addDismissButton()
 //    .presentationBackground(.black)
-}
+//}

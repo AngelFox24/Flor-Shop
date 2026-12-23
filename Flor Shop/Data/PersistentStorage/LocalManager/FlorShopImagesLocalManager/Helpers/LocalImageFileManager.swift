@@ -4,7 +4,7 @@ import UIKit
 import FlorShopDTOs
 import CommonCrypto
 
-protocol LocalImageFileManager {
+nonisolated protocol LocalImageFileManager: Sendable {
     func getImage(hash: String) throws -> UIImage?
     func getEfficientImage(uiImage: UIImage) throws -> UIImage
     func generarHash(uiImage: UIImage) throws -> String
@@ -12,7 +12,7 @@ protocol LocalImageFileManager {
     func deleteImageFile(hash: String)
 }
 
-struct LocalImageFileManagerImpl: LocalImageFileManager {
+nonisolated struct LocalImageFileManagerImpl: LocalImageFileManager {
     //MARK: Main Function
     func getImage(hash: String) throws -> UIImage? {
         guard let libraryDirectory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else {

@@ -1,6 +1,6 @@
 import Foundation
 
-struct Money: Codable, Equatable {
+nonisolated struct Money: Codable, Equatable, Sendable {
     var cents: Int
     
     // Inicializador para deserialización directa desde un valor entero
@@ -24,13 +24,13 @@ struct Money: Codable, Equatable {
     }
     
     // Método para convertir a JSON
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(cents)
     }
     
     // Método para convertir desde JSON
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()
         cents = try container.decode(Int.self)
     }

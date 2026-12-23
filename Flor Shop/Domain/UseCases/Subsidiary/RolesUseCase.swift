@@ -1,32 +1,32 @@
 import Foundation
 import FlorShopDTOs
 
-protocol RolesUseCase {
-    func getAllActiveRolesWithoutPermissions() async throws -> [Role]
-    func getRole(roleCic: String) async throws -> Role
-    func getAllPermission() async throws -> [Permissions]
-    func save(dto: RoleServerDTO) async throws
+nonisolated protocol RolesUseCase: Sendable {
+    @concurrent func getAllActiveRolesWithoutPermissions() async throws -> [Role]
+    @concurrent func getRole(roleCic: String) async throws -> Role
+    @concurrent func getAllPermission() async throws -> [Permissions]
+    @concurrent func save(dto: RoleServerDTO) async throws
 }
-final class RolesInteractor: RolesUseCase {
-    private let roleRepository: RoleRepository
+nonisolated final class RolesInteractor: RolesUseCase {
+    private let roleRepository: any RoleRepository
     
-    init(roleRepository: RoleRepository) {
+    init(roleRepository: any RoleRepository) {
         self.roleRepository = roleRepository
     }
      
-    func getAllActiveRolesWithoutPermissions() async throws -> [Role] {
+    @concurrent func getAllActiveRolesWithoutPermissions() async throws -> [Role] {
         try await self.roleRepository.getAllActiveRolesWithoutPermissions()
     }
      
-    func getRole(roleCic: String) async throws -> Role {
+    @concurrent func getRole(roleCic: String) async throws -> Role {
         try await self.roleRepository.getRole(roleCic: roleCic)
     }
      
-    func getAllPermission() async throws -> [Permissions] {
+    @concurrent func getAllPermission() async throws -> [Permissions] {
         try await self.roleRepository.getAllPermission()
     }
      
-    func save(dto: RoleServerDTO) async throws {
+    @concurrent func save(dto: RoleServerDTO) async throws {
         try await self.roleRepository.save(dto: dto)
     }
 }

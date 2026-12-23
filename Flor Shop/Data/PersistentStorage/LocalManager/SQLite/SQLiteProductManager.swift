@@ -2,20 +2,19 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-protocol LocalProductManager {
+nonisolated protocol LocalProductManager: Sendable {
     func getProducts(seachText: String, primaryOrder: PrimaryOrder, filterAttribute: ProductsFilterAttributes, page: Int, pageSize: Int) async throws -> [Product]
-    func updateProducts(products: [Product]) -> [Product]
     func getProduct(productCic: String) async throws -> Product
     func watchProducts(seachText: String, primaryOrder: PrimaryOrder, filterAttribute: ProductsFilterAttributes)
-    throws -> AsyncThrowingStream<[Product], Error>
+    throws -> AsyncThrowingStream<[Product], any Error>
 }
 
-final class SQLiteProductManager: LocalProductManager {
+nonisolated final class SQLiteProductManager: LocalProductManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db
@@ -35,7 +34,7 @@ final class SQLiteProductManager: LocalProductManager {
             .map(String.init) ?? ""
 
         var whereClauses: [String] = []
-        var parameters: [Any] = []
+        var parameters: [any Sendable] = []
 
         if !trimmedText.isEmpty {
             whereClauses.append("p.product_name LIKE ?")
@@ -98,12 +97,9 @@ final class SQLiteProductManager: LocalProductManager {
         }
     }
 
-    func updateProducts(products: [Product]) -> [Product] {
-        [] // TODO: Creo que se debe reemplazar con watch
-    }
-
     func getProduct(productCic: String) async throws -> Product {
-        try await db.readTransaction { tx in
+        debugLogIsolation()
+        return try await db.readTransaction { tx in
             try ProductQueries.getProduct(
                 productCic: productCic,
                 subsidiaryCic: self.sessionConfig.subsidiaryCic,
@@ -116,7 +112,7 @@ final class SQLiteProductManager: LocalProductManager {
         seachText: String,
         primaryOrder: PrimaryOrder,
         filterAttribute: ProductsFilterAttributes
-    ) throws -> AsyncThrowingStream<[Product], Error> {
+    ) throws -> AsyncThrowingStream<[Product], any Error> {
         let trimmedText = seachText
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .split(separator: " ")
@@ -124,7 +120,7 @@ final class SQLiteProductManager: LocalProductManager {
             .map(String.init) ?? ""
 
         var whereClauses: [String] = []
-        var parameters: [Any] = []
+        var parameters: [any Sendable] = []
 
         if !trimmedText.isEmpty {
             whereClauses.append("p.product_name LIKE ?")
@@ -182,7 +178,7 @@ final class SQLiteProductManager: LocalProductManager {
     }
 }
 
-extension ProductsFilterAttributes {
+nonisolated extension ProductsFilterAttributes {
     var whereClause: String {
         switch self {
         case .allProducts:
@@ -195,7 +191,7 @@ extension ProductsFilterAttributes {
     }
 }
 
-extension PrimaryOrder {
+nonisolated extension PrimaryOrder {
     var orderBySQL: String {
         switch self {
         case .nameAsc:

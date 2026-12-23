@@ -1,6 +1,6 @@
 import Foundation
 
-enum LocalStorageError: LocalizedError {
+nonisolated enum LocalStorageError: LocalizedError, Sendable {
     case syncFailed(String)
     case entityNotFound(String)  // Cuando la entidad solicitada no se encuentra en el modelo de datos
     case saveFailed(String)  // Cuando no se puede guardar el contexto de Core Data

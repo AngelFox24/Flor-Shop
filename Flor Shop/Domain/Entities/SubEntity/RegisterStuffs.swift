@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct RegisterStuffs {
+nonisolated struct RegisterStuffs: Sendable {
     let company: Company
     let subsidiary: Subsidiary
     let roleCic: String

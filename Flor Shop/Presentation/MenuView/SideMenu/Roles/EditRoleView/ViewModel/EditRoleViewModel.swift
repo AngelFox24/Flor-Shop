@@ -7,7 +7,6 @@ enum SaveTransaction: Equatable {
     case save
 }
 
-@MainActor
 @Observable
 final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
     //AlertPresenting
@@ -26,9 +25,9 @@ final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
     var selectedPermissionKeys: Set<PermissionKey> = []
     var selectedPermissions: [PermissionKey] { Array(selectedPermissionKeys) }
     
-    private let rolesUseCase: RolesUseCase
+    private let rolesUseCase: any RolesUseCase
     init(
-        rolesUseCase: RolesUseCase
+        rolesUseCase: any RolesUseCase
     ) {
         self.rolesUseCase = rolesUseCase
     }

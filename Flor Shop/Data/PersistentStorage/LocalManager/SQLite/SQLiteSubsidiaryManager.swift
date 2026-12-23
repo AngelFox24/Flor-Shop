@@ -2,16 +2,16 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-protocol LocalSubsidiaryManager {
+nonisolated protocol LocalSubsidiaryManager: Sendable {
     func initialDataExist() async throws -> Bool
 }
 
-final class SQLiteSubsidiaryManager: LocalSubsidiaryManager {
+nonisolated final class SQLiteSubsidiaryManager: LocalSubsidiaryManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db

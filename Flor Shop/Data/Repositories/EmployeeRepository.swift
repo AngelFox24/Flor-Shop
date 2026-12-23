@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-protocol EmployeeRepository {
+nonisolated protocol EmployeeRepository: Sendable {
     func save(employee: Employee) async throws
     func invite(email: String, roleCic: String) async throws
     func getEmployees() async throws -> [Employee]
@@ -9,26 +9,21 @@ protocol EmployeeRepository {
     func isOwnProfile(employeeCic: String) -> Bool
 }
 
-class EmployeeRepositoryImpl: EmployeeRepository {
-    let localManager: LocalEmployeeManager
-    let remoteManager: RemoteEmployeeManager
-    let cloudBD = true
+nonisolated final class EmployeeRepositoryImpl: EmployeeRepository {
+    let localManager: any LocalEmployeeManager
+    let remoteManager: any RemoteEmployeeManager
     init(
-        localManager: LocalEmployeeManager,
-        remoteManager: RemoteEmployeeManager
+        localManager: any LocalEmployeeManager,
+        remoteManager: any RemoteEmployeeManager
     ) {
         self.localManager = localManager
         self.remoteManager = remoteManager
     }
     func save(employee: Employee) async throws {
-        if cloudBD {
-            try await self.remoteManager.save(employee: employee)
-        }
+        try await self.remoteManager.save(employee: employee)
     }
     func invite(email: String, roleCic: String) async throws {
-        if cloudBD {
-            try await self.remoteManager.invite(email: email, roleCic: roleCic)
-        }
+        try await self.remoteManager.invite(email: email, roleCic: roleCic)
     }
     func getEmployees() async throws -> [Employee] {
         return try await self.localManager.getEmployees()

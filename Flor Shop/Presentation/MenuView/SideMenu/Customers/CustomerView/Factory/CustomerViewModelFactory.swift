@@ -1,6 +1,5 @@
 import Foundation
 
-@MainActor
 struct CustomerViewModelFactory {
     static func getCustomerViewModelFactory(sessionContainer: SessionContainer) -> CustomerViewModel {
         return CustomerViewModel(
@@ -8,12 +7,12 @@ struct CustomerViewModelFactory {
             cartUseCase: getCartUseCase(sessionContainer: sessionContainer)
         )
     }
-    static private func getCustomersUseCase(sessionContainer: SessionContainer) -> GetCustomersUseCase {
+    static private func getCustomersUseCase(sessionContainer: SessionContainer) -> any GetCustomersUseCase {
         return GetCustomersInteractor(
             customerRepository: sessionContainer.customerRepository
         )
     }
-    static private func getCartUseCase(sessionContainer: SessionContainer) -> CartUseCase {
+    static private func getCartUseCase(sessionContainer: SessionContainer) -> any CartUseCase {
         return CartInteractor(
             cartRepository: sessionContainer.cartRepository
         )

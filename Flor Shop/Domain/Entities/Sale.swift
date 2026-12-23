@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Sale: Identifiable {
+nonisolated struct Sale: Identifiable, Sendable {
     let id: UUID
     let paymentType: PaymentType
     let saleDate: Date
@@ -9,7 +9,7 @@ struct Sale: Identifiable {
     let totalSale: Money
 }
 
-struct SaleRequest: Codable {
+nonisolated struct SaleRequest: Codable, Sendable {
     let subsidiaryId: UUID
     let updatedSince: String
 }

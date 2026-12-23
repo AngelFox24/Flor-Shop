@@ -1,7 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-@MainActor
 @Observable
 final class SubsidiarySelectionViewModel: AlertPresenting {
     var alert: Bool = false
@@ -22,7 +21,7 @@ final class SubsidiarySelectionViewModel: AlertPresenting {
         }
     }
     func selectSubsidiary(subsidiaryCic: String, sessionManager: SessionManager) {
-        Task {
+        Task { [self] in
             do {
                 try await sessionManager.selectSubsidiary(subsidiaryCic: subsidiaryCic)
             } catch {

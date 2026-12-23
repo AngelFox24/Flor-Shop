@@ -4,16 +4,15 @@ import _PhotosUI_SwiftUI
 import FlorShopDTOs
 import Kingfisher
 
-@MainActor
 @Observable
 final class RoleViewModel: AlertPresenting {
     var alert: Bool = false
     var alertInfo: AlertInfo?
     var isLoading: Bool = false
     var availableRoles: [Role] = []
-    private let rolesUseCase: RolesUseCase
+    private let rolesUseCase: any RolesUseCase
     init(
-        rolesUseCase: RolesUseCase
+        rolesUseCase: any RolesUseCase
     ) {
         self.rolesUseCase = rolesUseCase
     }

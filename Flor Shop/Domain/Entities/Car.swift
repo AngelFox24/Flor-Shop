@@ -1,7 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
-struct Car: Identifiable {
+nonisolated struct Car: Identifiable, Sendable {
     let id: UUID
     let cartDetails: [CartDetail]
     let customerCic: String?
@@ -29,7 +29,7 @@ struct Car: Identifiable {
     }
 }
 
-extension Car {
+nonisolated extension Car {
     func toCartDTO() -> CartServerDTO {
         return CartServerDTO(
             cartDetails: cartDetails.mapToListCartDetailsDTOs(),
@@ -39,7 +39,7 @@ extension Car {
     }
 }
 
-extension Array where Element == CartDetail {
+nonisolated extension Array where Element == CartDetail {
     func mapToListCartDetailsDTOs() -> [CartDetailServerDTO] {
         return self.compactMap {$0.toCartDetailDTO()}
     }

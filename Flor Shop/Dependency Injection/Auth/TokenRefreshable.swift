@@ -2,7 +2,7 @@ import Foundation
 import FlorShopDTOs
 import FlorShopNetworking
 
-struct TokenRefreshable: Sendable, Codable {
+nonisolated struct TokenRefreshable: Sendable, Codable {
     let id: String
     let identifier: TokenRefresableIdentifier
     let accessToken: String

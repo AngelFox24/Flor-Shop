@@ -1,6 +1,6 @@
 import Foundation
 
-enum ProductsFilterAttributes: CustomStringConvertible, Equatable {
+nonisolated enum ProductsFilterAttributes: CustomStringConvertible, Equatable, Sendable {
     case allProducts
     case outOfStock
     case productWithdrawn
@@ -21,7 +21,7 @@ enum ProductsFilterAttributes: CustomStringConvertible, Equatable {
         return lhs.description == rhs.description
     }
 }
-enum PrimaryOrder: CustomStringConvertible, Equatable {
+nonisolated enum PrimaryOrder: CustomStringConvertible, Equatable, Sendable {
     case nameAsc
     case nameDesc
     case priceAsc

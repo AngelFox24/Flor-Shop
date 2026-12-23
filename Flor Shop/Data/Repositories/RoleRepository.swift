@@ -1,20 +1,19 @@
 import Foundation
 import FlorShopDTOs
 
-protocol RoleRepository {
+nonisolated protocol RoleRepository: Sendable {
     func getAllActiveRolesWithoutPermissions() async throws -> [Role]
     func getRole(roleCic: String) async throws -> Role
     func getAllPermission() async throws -> [Permissions]
     func save(dto: RoleServerDTO) async throws
 }
 
-public class RoleRepositoryImpl: RoleRepository {
-    let localManager: LocalRoleManager
-    let remoteManager: RemoteRoleManager
-    let cloudBD = true
+nonisolated public final class RoleRepositoryImpl: RoleRepository {
+    let localManager: any LocalRoleManager
+    let remoteManager: any RemoteRoleManager
     init(
-        localManager: LocalRoleManager,
-        remoteManager: RemoteRoleManager
+        localManager: any LocalRoleManager,
+        remoteManager: any RemoteRoleManager
     ) {
         self.localManager = localManager
         self.remoteManager = remoteManager

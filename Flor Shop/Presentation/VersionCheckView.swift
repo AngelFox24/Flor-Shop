@@ -31,19 +31,17 @@ struct VersionCheckView: View {
     }
 }
 
-@MainActor
 struct VersionCheckViewModelFactory {
     static func getViewModel() -> VersionCheckViewModel {
         return VersionCheckViewModel(
             checkLatestVersionUseCase: getCheckLatestVersionUseCase()
         )
     }
-    static private func getCheckLatestVersionUseCase() -> CheckLatestVersionUseCase {
+    static private func getCheckLatestVersionUseCase() -> any CheckLatestVersionUseCase {
         return CheckLatestVersionInteractor(appConfigRepository: AppContainer.shared.appConfigRepository)
     }
 }
 
-@MainActor
 protocol SaveTransactionHandling: AnyObject {
     var isLoading: Bool { get set }
     var saveTransactionState: SaveTransaction { get set }
@@ -64,7 +62,6 @@ extension SaveTransactionHandling {
     }
 }
 
-@MainActor
 protocol AlertPresenting: AnyObject {
     var alert: Bool { get set }
     var alertInfo: AlertInfo? { get set }
@@ -84,7 +81,6 @@ extension AlertPresenting {
     }
 }
 
-@MainActor
 @Observable
 final class VersionCheckViewModel: AlertPresenting {
     var versionCheck: VersionCheckState = .iddle
@@ -93,9 +89,9 @@ final class VersionCheckViewModel: AlertPresenting {
     private var intervalRequest: TimeInterval = 15 * 60 // 15 minutos en segundos
     private var latestVersion: StableVersion?
     //Use Cases
-    private var checkLatestVersionUseCase: CheckLatestVersionUseCase
+    private var checkLatestVersionUseCase: any CheckLatestVersionUseCase
     init(
-        checkLatestVersionUseCase: CheckLatestVersionUseCase
+        checkLatestVersionUseCase: any CheckLatestVersionUseCase
     ) {
         self.checkLatestVersionUseCase = checkLatestVersionUseCase
     }

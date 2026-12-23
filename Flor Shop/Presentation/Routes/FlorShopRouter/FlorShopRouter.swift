@@ -123,8 +123,8 @@ extension FlorShopRouter {
     }
     //TODO: Add fullScreen destionations
     func present(fullScreen destination: FullScreenDestination) {
-        logger.debug("\(self.debugDescription): \(#function) \(destination)")
-        presentingFullScreen = destination
+//        logger.debug("\(self.debugDescription): \(#function) \(destination)")
+//        presentingFullScreen = destination
     }
 
     func deepLinkOpen(to destination: Destination) {

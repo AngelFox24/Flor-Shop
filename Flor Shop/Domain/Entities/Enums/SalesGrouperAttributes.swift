@@ -1,6 +1,6 @@
 import Foundation
 
-enum SalesGrouperAttributes: CustomStringConvertible, Equatable {
+nonisolated enum SalesGrouperAttributes: CustomStringConvertible, Equatable, Sendable {
     case historic
     case byProduct
     //case byEmployee
@@ -25,7 +25,7 @@ enum SalesGrouperAttributes: CustomStringConvertible, Equatable {
     }
 }
 
-enum SalesDateInterval: CustomStringConvertible, Equatable {
+nonisolated enum SalesDateInterval: CustomStringConvertible, Equatable, Sendable {
     case diary
     case monthly
     case yearly
@@ -47,7 +47,7 @@ enum SalesDateInterval: CustomStringConvertible, Equatable {
     }
 }
 
-enum SalesOrder: CustomStringConvertible, Equatable {
+nonisolated enum SalesOrder: CustomStringConvertible, Equatable, Sendable {
     case dateAsc
     case dateDesc
     case quantityAsc

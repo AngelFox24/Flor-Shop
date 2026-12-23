@@ -1,14 +1,14 @@
 import Foundation
 import FlorShopDTOs
 
-struct Company: Identifiable {
+nonisolated struct Company: Identifiable, Sendable {
     var id: UUID
     var companyCic: String?
     var companyName: String
     var ruc: String
 }
 
-extension Company {
+nonisolated extension Company {
     func toCompanyDTO() -> CompanyServerDTO {
         return CompanyServerDTO(
             companyName: companyName,

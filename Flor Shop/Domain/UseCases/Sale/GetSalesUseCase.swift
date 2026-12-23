@@ -1,26 +1,26 @@
 import Foundation
 
-protocol GetSalesUseCase {
-    func getSalesAmount(date: Date, interval: SalesDateInterval) async throws -> Money
-    func getCostAmount(date: Date, interval: SalesDateInterval) async throws -> Money
-    func getRevenueAmount(date: Date, interval: SalesDateInterval) async throws -> Money
+nonisolated protocol GetSalesUseCase: Sendable {
+    @concurrent func getSalesAmount(date: Date, interval: SalesDateInterval) async throws -> Money
+    @concurrent func getCostAmount(date: Date, interval: SalesDateInterval) async throws -> Money
+    @concurrent func getRevenueAmount(date: Date, interval: SalesDateInterval) async throws -> Money
 }
 
-final class GetSalesInteractor: GetSalesUseCase {
+nonisolated final class GetSalesInteractor: GetSalesUseCase {
     
-    private let saleRepository: SaleRepository
+    private let saleRepository: any SaleRepository
     
-    init(saleRepository: SaleRepository) {
+    init(saleRepository: any SaleRepository) {
         self.saleRepository = saleRepository
     }
     
-    func getSalesAmount(date: Date, interval: SalesDateInterval) async throws -> Money {
+    @concurrent func getSalesAmount(date: Date, interval: SalesDateInterval) async throws -> Money {
         return try await self.saleRepository.getSalesAmount(date: date, interval: interval)
     }
-    func getCostAmount(date: Date, interval: SalesDateInterval) async throws -> Money {
+    @concurrent func getCostAmount(date: Date, interval: SalesDateInterval) async throws -> Money {
         return try await self.saleRepository.getCostAmount(date: date, interval: interval)
     }
-    func getRevenueAmount(date: Date, interval: SalesDateInterval) async throws -> Money {
+    @concurrent func getRevenueAmount(date: Date, interval: SalesDateInterval) async throws -> Money {
         return try await self.saleRepository.getRevenueAmount(date: date, interval: interval)
     }
 }

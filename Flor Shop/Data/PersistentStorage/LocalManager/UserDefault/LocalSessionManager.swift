@@ -1,19 +1,19 @@
 import Foundation
 
-protocol LocalSessionManager {
+nonisolated protocol LocalSessionManager: Sendable {
     func loadSession() -> SessionConfig?
     func saveSession(_ session: SessionConfig)
     func clear()
 }
 
-final class LocalSessionManagerMock: LocalSessionManager {
+nonisolated final class LocalSessionManagerMock: LocalSessionManager {
     func loadSession() -> SessionConfig? { nil }
     func saveSession(_ session: SessionConfig) { }
     func clear() { }
 }
 
-final class LocalSessionManagerImpl: LocalSessionManager {
-    private let defaults = UserDefaults.standard
+nonisolated final class LocalSessionManagerImpl: LocalSessionManager {
+    private var defaults: UserDefaults { .standard }
     
     func loadSession() -> SessionConfig? {
         guard let data = defaults.data(forKey: "session") else { return nil }

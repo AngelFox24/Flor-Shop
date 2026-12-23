@@ -3,16 +3,16 @@ import Foundation
 final class AppContainer {
     static let shared = AppContainer()
     //Local Managers
-    private let remoteSessionManager: RemoteSessionManager
-    private let localSessionManager: LocalSessionManager
-    private let localImageFileManager: LocalImageFileManager
-    private let localImageManager: LocalImageManager
-    private let remoteImageManager: RemoteImageManager
-    private let remoteAppConfigManager: RemoteAppConfigManager
+    private let remoteSessionManager: any RemoteSessionManager
+    private let localSessionManager: any LocalSessionManager
+    private let localImageFileManager: any LocalImageFileManager
+    private let localImageManager: any LocalImageManager
+    private let remoteImageManager: any RemoteImageManager
+    private let remoteAppConfigManager: any RemoteAppConfigManager
     //Repositories
-    let sessionRepository: SessionRepository
-    let imageRepository: ImageRepository
-    let appConfigRepository: AppConfigRepository
+    let sessionRepository: any SessionRepository
+    let imageRepository: any ImageRepository
+    let appConfigRepository: any AppConfigRepository
     init() {
         //Repo
         self.remoteSessionManager = RemoteSessionManagerImpl()

@@ -2,18 +2,18 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-protocol LocalCustomerManager {
+nonisolated protocol LocalCustomerManager: Sendable {
     func getCustomers(seachText: String, order: CustomerOrder, filter: CustomerFilterAttributes, page: Int, pageSize: Int) async throws -> [Customer]
     func getSalesDetailHistory(customerCic: String, page: Int, pageSize: Int) async throws -> [SaleDetail]
     func getCustomer(customerCic: String) async throws -> Customer?
 }
 
-final class SQLiteCustomerManager: LocalCustomerManager {
+nonisolated final class SQLiteCustomerManager: LocalCustomerManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db
@@ -22,7 +22,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
         let offset = (page - 1) * pageSize
         
         var whereClauses: [String] = []
-        var parameters: [Any] = []
+        var parameters: [any Sendable] = []
         
         // 🔎 Búsqueda por texto
         if !seachText.isEmpty {
@@ -233,7 +233,7 @@ final class SQLiteCustomerManager: LocalCustomerManager {
     }
 }
 
-extension CustomerFilterAttributes {
+nonisolated extension CustomerFilterAttributes {
 
     var sqlWhereClause: String? {
         switch self {
@@ -252,7 +252,7 @@ extension CustomerFilterAttributes {
     }
 }
 
-extension CustomerOrder {
+nonisolated extension CustomerOrder {
     var sqlOrderClause: String {
         switch self {
         case .nameAsc:

@@ -2,18 +2,18 @@ import Foundation
 import PowerSync
 import FlorShopDTOs
 
-protocol LocalRoleManager {
+nonisolated protocol LocalRoleManager: Sendable {
     func getAllActiveRolesWithoutPermissions() async throws -> [Role]
     func getRole(roleCic: String) async throws -> Role
     func getAllPermission() async throws -> [Permissions]
 }
 
-final class SQLiteRoleManager: LocalRoleManager {
+nonisolated final class SQLiteRoleManager: LocalRoleManager {
     let sessionConfig: SessionConfig
-    let db: PowerSyncDatabaseProtocol
+    let db: any PowerSyncDatabaseProtocol
     init(
         sessionConfig: SessionConfig,
-        db: PowerSyncDatabaseProtocol
+        db: any PowerSyncDatabaseProtocol
     ) {
         self.sessionConfig = sessionConfig
         self.db = db
@@ -98,7 +98,7 @@ final class SQLiteRoleManager: LocalRoleManager {
             }
         )
     }
-    private func getPermission(roleCic: String, tx: Transaction) throws -> [Permissions] {
+    private func getPermission(roleCic: String, tx: any Transaction) throws -> [Permissions] {
         let sql = """
             SELECT p.name,
                    p.key

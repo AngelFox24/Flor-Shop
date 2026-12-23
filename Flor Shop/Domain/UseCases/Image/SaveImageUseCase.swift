@@ -1,18 +1,18 @@
 import Foundation
 import SwiftUI
 
-protocol SaveImageUseCase {
-    func execute(uiImage: UIImage) async throws -> URL
+nonisolated protocol SaveImageUseCase: Sendable {
+    @concurrent func execute(uiImage: UIImage) async throws -> URL
     func getOptimizedImage(uiImage: UIImage) throws -> UIImage
 }
 
-final class SaveImageInteractor: SaveImageUseCase {
-    private let imageRepository: ImageRepository
+nonisolated final class SaveImageInteractor: SaveImageUseCase {
+    private let imageRepository: any ImageRepository
     
-    init(imageRepository: ImageRepository) {
+    init(imageRepository: any ImageRepository) {
         self.imageRepository = imageRepository
     }
-    func execute(uiImage: UIImage) async throws -> URL {
+    @concurrent func execute(uiImage: UIImage) async throws -> URL {
         return try await self.imageRepository.saveImage(uiImage: uiImage)
     }
     func getOptimizedImage(uiImage: UIImage) throws -> UIImage {
