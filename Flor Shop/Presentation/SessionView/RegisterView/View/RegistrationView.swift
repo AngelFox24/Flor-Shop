@@ -5,7 +5,7 @@ struct RegistrationView: View {
     let provider: AuthProvider
     let token: String
     @Binding var path: [SessionRoutes]
-    @Environment(SessionManager.self) var sessionManager
+    @Environment(SessionViewModel.self) var sessionViewModel
     var body: some View {
         ViewModelView { viewModel, binding in
             RegistrationFieldsView(viewModel: binding)
@@ -18,7 +18,7 @@ struct RegistrationView: View {
                     MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
                 }
                 .saveTransactionTask(viewModel) {
-                    await viewModel.registerUser(authProvider: provider, token: token, sessionManager: sessionManager)
+                    await viewModel.registerUser(authProvider: provider, token: token, sessionViewModel: sessionViewModel)
                 }
         } factory: {
             RegistrationViewModelFactory.getViewModel()

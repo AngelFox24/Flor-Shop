@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MainView: View {
-    @Environment(SessionManager.self) var session
+    @Environment(SessionViewModel.self) var session
     init() {
         print("[MainView] Init.")
     }
@@ -20,7 +20,6 @@ struct MainView: View {
 struct MainContendView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(OverlayViewModel.self) var overlayViewModel
-    @Environment(SessionManager.self) var sessionManager
     @Environment(SessionContainer.self) var sessionContainer
     init() {
         print("[MainContendView] Init.")

@@ -6,9 +6,9 @@ final class SubsidiarySelectionViewModel: AlertPresenting {
     var alert: Bool = false
     var alertInfo: AlertInfo?
     var subsidiaries: [SubsidiaryResponseDTO] = []
-    func loadInfo(companyCic: String, sessionManager: SessionManager) async {
+    func loadInfo(companyCic: String, sessionViewModel: SessionViewModel) async {
         do {
-            self.subsidiaries = try await sessionManager.getSubsidiaries(companyCic: companyCic)
+            self.subsidiaries = try await sessionViewModel.getSubsidiaries(companyCic: companyCic)
         } catch {
             print("Error: \(error.localizedDescription)")
             showAlert(alertInfo: AlertInfo(
@@ -20,10 +20,10 @@ final class SubsidiarySelectionViewModel: AlertPresenting {
             ))
         }
     }
-    func selectSubsidiary(subsidiaryCic: String, sessionManager: SessionManager) {
+    func selectSubsidiary(subsidiaryCic: String, sessionViewModel: SessionViewModel) {
         Task { [self] in
             do {
-                try await sessionManager.selectSubsidiary(subsidiaryCic: subsidiaryCic)
+                try await sessionViewModel.selectSubsidiary(subsidiaryCic: subsidiaryCic)
             } catch {
                 print("Error: \(error.localizedDescription)")
                 self.showAlert(alertInfo: AlertInfo(

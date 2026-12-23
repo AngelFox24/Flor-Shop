@@ -1,15 +1,19 @@
 import Foundation
 
 nonisolated protocol LogOutUseCase: Sendable {
-    func execute()
-}
-
-nonisolated final class LogOutRemoteInteractor: LogOutUseCase {
-    func execute() {
-    }
+    @concurrent func execute() async
 }
 
 nonisolated final class LogOutInteractor: LogOutUseCase {
-    func execute() {
+    private let sessionRepository: any SessionRepository
+
+    init(
+        sessionRepository: any SessionRepository
+    ) {
+        self.sessionRepository = sessionRepository
+    }
+
+    @concurrent func execute() async {
+        self.sessionRepository.clear()
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SideMenuView: View {
-    @Environment(SessionManager.self) var sessionManager
+    @Environment(SessionViewModel.self) var sessionViewModel
     @Environment(SessionContainer.self) var sessionContainer
     @Binding var menuTab: TabDestination
     let showMenu: () -> Void
@@ -64,7 +64,7 @@ struct SideMenuView: View {
     }
     private func logout() {
         Task {
-            self.sessionManager.logout()
+            await self.sessionViewModel.logout()
             try? await self.sessionContainer.powerSyncService.disconnect()
         }
         

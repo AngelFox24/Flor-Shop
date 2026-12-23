@@ -6,9 +6,9 @@ final class CompanySelectionViewModel: AlertPresenting {
     var alert: Bool = false
     var alertInfo: AlertInfo?
     var companies: [CompanyResponseDTO] = []
-    func loadInfo(provider: AuthProvider, token: String, sessionManager: SessionManager) async {
+    func loadInfo(provider: AuthProvider, token: String, sessionViewModel: SessionViewModel) async {
         do {
-            self.companies = try await sessionManager.login(provider: provider, token: token)
+            self.companies = try await sessionViewModel.login(provider: provider, token: token)
         } catch {
             print("Error: \(error.localizedDescription)")
             showAlert(alertInfo: AlertInfo(

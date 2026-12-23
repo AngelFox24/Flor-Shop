@@ -5,7 +5,7 @@ struct CompanySelectionView: View {
     let provider: AuthProvider
     let token: String
     @Binding var path: [SessionRoutes]
-    @Environment(SessionManager.self) var sessionManager
+    @Environment(SessionViewModel.self) var sessionViewModel
     var body: some View {
         ViewModelView { viewModel, binding in
             CompanySelectionListView(path: $path, action: registerCompany, companies: viewModel.companies)
@@ -13,7 +13,7 @@ struct CompanySelectionView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .task {
-                    await viewModel.loadInfo(provider: provider, token: token, sessionManager: sessionManager)
+                    await viewModel.loadInfo(provider: provider, token: token, sessionViewModel: sessionViewModel)
                 }
         } factory: {
             CompanySelectionViewModelFactory.getViewModel()
@@ -26,9 +26,9 @@ struct CompanySelectionView: View {
 
 #Preview {
     @Previewable @State var overlayViewModel = OverlayViewModel()
-    @Previewable @State var sessionManager = SessionManager(sessionRepository: SessionRepositoryImpl.mock())
+    @Previewable @State var sessionViewModel = SessionViewModelFactory.getSessionViewModel(sessionRepository: SessionRepositoryImpl.mock())
     CompanySelectionView(provider: .google, token: "", path: .constant([]))
-        .environment(sessionManager)
+        .environment(sessionViewModel)
         .environment(overlayViewModel)
 }
 

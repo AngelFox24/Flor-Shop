@@ -41,10 +41,10 @@ final class RegistrationViewModel: AlertPresenting, SaveTransactionHandling {
             token: token
         )
     }
-    func registerUser(authProvider: AuthProvider, token: String, sessionManager: SessionManager) async {
+    func registerUser(authProvider: AuthProvider, token: String, sessionViewModel: SessionViewModel) async {
         do {
             let registerStuff = try await self.registerUser(authProvider: authProvider, token: token)
-            try await sessionManager.register(registerStuff: registerStuff)
+            try await sessionViewModel.register(registerStuff: registerStuff)
         } catch {
             guard !Task.isCancelled else { return }
             print("[RegistrationView] Ha ocurrido un error: \(error)")

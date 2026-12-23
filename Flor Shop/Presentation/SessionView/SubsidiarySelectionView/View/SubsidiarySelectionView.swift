@@ -6,7 +6,7 @@ import FlorShopDTOs
 struct SubsidiarySelectionView: View {
     let companyCic: String
     @Binding var path: [SessionRoutes]
-    @Environment(SessionManager.self) var sessionManager
+    @Environment(SessionViewModel.self) var sessionViewModel
     var body: some View {
         let _ = Self._printChanges()
         ViewModelView { viewModel, binding in
@@ -17,15 +17,15 @@ struct SubsidiarySelectionView: View {
                 .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .task {
                     // TODO: Revisar invalidaciones/re-renderizados innecesarios.
-                    // Cuando `selectSubsidiary` asigna `sessionContainer` dentro de SessionManager,
+                    // Cuando `selectSubsidiary` asigna `sessionContainer` dentro de SessionViewModel,
                     // MainView cambia de WelcomeView -> MainContentView.
                     // Sin embargo, antes de salir completamente de jerarquía,
                     // SubsidiarySelectionView vuelve a invalidarse/re-renderizarse y `.task`
                     // se ejecuta nuevamente, generando requests duplicados/cancelados
                     // (`URLError.cancelled` -999).
-                    // Investigar por qué el cambio observable de `@Environment(SessionManager.self)`
+                    // Investigar por qué el cambio observable de `@Environment(SessionViewModel.self)`
                     // provoca una nueva reconciliación/montaje de esta vista en lugar de desmontarla directamente.
-                    await viewModel.loadInfo(companyCic: companyCic, sessionManager: sessionManager)
+                    await viewModel.loadInfo(companyCic: companyCic, sessionViewModel: sessionViewModel)
                 }
         } factory: {
             SubsidiarySelectionViewModelFactory.getViewModel()
@@ -38,10 +38,9 @@ struct SubsidiarySelectionView: View {
 }
 
 struct SubsidiarySelectionListView: View {
-    @Environment(SessionManager.self) var sessionManager
+    @Environment(SessionViewModel.self) var sessionViewModel
     var viewModel: SubsidiarySelectionViewModel
     var body: some View {
-        let _ = Self._printChanges()
         HStack(spacing: 0) {
             if viewModel.subsidiaries.isEmpty {
                 HStack {
@@ -67,7 +66,7 @@ struct SubsidiarySelectionListView: View {
                             Button {
                                 viewModel.selectSubsidiary(
                                     subsidiaryCic: subsidiaryDTO.subsidiary_cic,
-                                    sessionManager: sessionManager
+                                    sessionViewModel: sessionViewModel
                                 )
                             } label: {
                                 CardViewTipe1(

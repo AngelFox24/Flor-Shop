@@ -9,7 +9,7 @@ enum SessionRoutes: Hashable {
 }
 
 struct WelcomeView: View {
-    @Environment(SessionManager.self) var sessionManager
+    @Environment(SessionViewModel.self) var sessionViewModel
     @State private var path: [SessionRoutes] = []
     init() {
         print("[WelcomeView] Init")
@@ -71,13 +71,13 @@ struct WelcomeView: View {
             }
         }
         .task {
-            await self.sessionManager.restoreSession()
+            await self.sessionViewModel.restoreSession()
         }
     }
 }
 
 #Preview {
-    @Previewable @State var sessionManager = SessionManager(sessionRepository: SessionRepositoryImpl.mock())
+    @Previewable @State var sessionViewModel = SessionViewModelFactory.getSessionViewModel(sessionRepository: SessionRepositoryImpl.mock())
     WelcomeView()
-        .environment(sessionManager)
+        .environment(sessionViewModel)
 }

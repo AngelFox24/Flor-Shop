@@ -1,7 +1,7 @@
 import Foundation
 
 @Observable
-final class SessionContainer {
+nonisolated final class SessionContainer: Sendable {
     //Session Config
     let session: SessionConfig
     //Services
@@ -72,6 +72,14 @@ final class SessionContainer {
 }
 
 extension SessionContainer {
+    /// Crea el contenedor fuera del actor principal, en el pool cooperativo.
+    /// Los managers y repositorios son `Sendable`, por lo que el resultado
+    /// puede enviarse de vuelta al `MainActor` sin problemas.
+    @concurrent
+    static func create(sessionConfig: SessionConfig) async -> SessionContainer {
+        SessionContainer(sessionConfig: sessionConfig)
+    }
+
     static var preview: SessionContainer {
         SessionContainer(
             sessionConfig: SessionConfig(

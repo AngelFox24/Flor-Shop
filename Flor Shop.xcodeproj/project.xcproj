@@ -306,6 +306,9 @@
                     { "path": "LogInUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "RegisterUserUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     { "path": "LogOutUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "GetSubsidiariesUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "SelectSubsidiaryUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                    { "path": "LoadSessionUseCase.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                   ],
                 }, {
                   "kind": "group",
@@ -436,8 +439,8 @@
                       "kind": "group",
                       "path": "Factory",
                       "children": [
-                        { "path": "SessionManagerFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                        { "path": "SessionManager.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SessionViewModelFactory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                        { "path": "SessionViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                       ],
                     },
                     { "path": "WelcomeView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },

@@ -2,7 +2,7 @@ import Foundation
 import Security
 import FlorShopDTOs
 
-final class TokenStore {
+nonisolated final class TokenStore: Sendable {
     func query(identifier: TokenRefresableIdentifier) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: Bundle.main.bundleIdentifier ?? "app",
