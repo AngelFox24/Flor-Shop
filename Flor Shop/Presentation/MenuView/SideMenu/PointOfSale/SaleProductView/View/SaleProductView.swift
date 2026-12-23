@@ -4,7 +4,6 @@ import Equatable
 @Equatable
 struct SaleProductView: View {
     @Environment(SessionContainer.self) private var sessionContainer
-    @Environment(OverlayViewModel.self) private var overlayViewModel
     @EquatableIgnoredUnsafeClosure
     let showMenu: () -> Void
     var body: some View {
@@ -14,32 +13,17 @@ struct SaleProductView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(text: binding.searchText, placement: .toolbar)
                 .searchToolbarBehavior(.minimize)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     LogoToolBar(action: showMenu)
                     ProductTopToolbar(productViewModel: binding)
                     MainBottomToolbar(destination: .addProduct)
                 }
                 .task(id: viewModel.taskID) {
-                    await watchProducts(viewModel: viewModel)
+                    await viewModel.watchProductsHandlingErrors()
                 }
         } factory: {
             ProductViewModelFactory.getProductViewModel(sessionContainer: sessionContainer)
-        }
-    }
-
-    private func watchProducts(viewModel: ProductViewModel) async {
-        do {
-            print("[SaleProductView] watchProducts")
-            try await viewModel.watchProducts()
-        } catch {
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Ha ocurrido un error al cargar los productos.",
-                primary: ConfirmAction(
-                    title: "Aceptar",
-                    action: {}
-                )
-            )
         }
     }
 }
@@ -83,7 +67,10 @@ struct SaleListProductView: View {
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             Button {
                                 guard let productCic = producto.productCic else { return }
-                                agregarProductoACarrito(productCic: productCic)
+                                viewModel.agregarProductoACarrito(
+                                    productCic: productCic,
+                                    overlayViewModel: overlayViewModel
+                                )
                             } label: {
                                 Image(systemName: "cart")
                             }
@@ -104,28 +91,6 @@ struct SaleListProductView: View {
                 }
                 .scrollIndicators(ScrollIndicatorVisibility.hidden)
                 .listStyle(PlainListStyle())
-            }
-        }
-    }
-    func agregarProductoACarrito(productCic: String) {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[SaleListProductView]")
-        Task {
-            do {
-                try await viewModel.addProductoToCarrito(productCic: productCic)
-                await viewModel.updateCartQuantity()
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
-            } catch {
-                print("[SaleListProductView] Ha ocurrido un error: \(error)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Ha ocurrido un error al agregar producto al carrito.",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
-                        }
-                    )
-                )
             }
         }
     }

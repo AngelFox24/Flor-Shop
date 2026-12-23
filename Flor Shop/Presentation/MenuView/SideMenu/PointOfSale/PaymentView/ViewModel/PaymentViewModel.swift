@@ -74,9 +74,7 @@ final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
         } else {
             customerInCar = nil
         }
-        await MainActor.run {
-            self.customerInCar = customerInCar
-        }
+        self.customerInCar = customerInCar
     }
     func emptyCart() async throws {
         try await self.emptyCartUseCase.execute()

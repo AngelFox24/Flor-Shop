@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct AddCustomerView: View {
-    @Environment(OverlayViewModel.self) private var overlayViewModel
     @Environment(FlorShopRouter.self) private var router
     let ses: SessionContainer
     var customerCic: String? = nil
@@ -13,47 +12,18 @@ struct AddCustomerView: View {
                 .navigationTitle("Agregar cliente")
                 .navigationBarTitleDisplayMode(.inline)
                 .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
                 }
                 .saveTransactionTask(viewModel) {
-                    await addCustomer(viewModel: viewModel)
+                    await viewModel.addCustomer(back: router.back)
                 }
                 .task {
-                    await loadCustomer(viewModel: viewModel)
+                    await viewModel.loadCustomer(customerCic: customerCic)
                 }
         } factory: {
             AddCustomerViewModelFactory.getAddCustomerViewModel(sessionContainer: ses)
-        }
-    }
-    func loadCustomer(viewModel: AddCustomerViewModel) async {
-        guard let customerCic else { return }
-        let loadingId = self.overlayViewModel.showLoading(origin: "[AddCustomerView]")
-        Task {
-            do {
-                try await viewModel.loadCustomer(customerCic: customerCic)
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[AddCustomerView]")
-            } catch {
-                print("Error al cargar cliente: \(error.localizedDescription)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Ha ocurrido un error al cargar el cliente. Inténtalo más tarde.",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[AddCustomerView]")
-                        }
-                    )
-                )
-            }
-        }
-    }
-    func addCustomer(viewModel: AddCustomerViewModel) async {
-        do {
-            try await viewModel.addCustomer()
-            router.back()
-        } catch {
-            print("Error al agregar cliente: \(error)")
         }
     }
 }

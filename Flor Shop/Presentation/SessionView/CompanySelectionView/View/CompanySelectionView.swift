@@ -7,15 +7,14 @@ struct CompanySelectionView: View {
     let token: String
     @Binding var path: [SessionRoutes]
     @Environment(SessionManager.self) var sessionManager
-    @State private var companies: [CompanyResponseDTO] = []
     var body: some View {
         ViewModelView { viewModel, binding in
-            CompanySelectionListView(path: $path, action: registerCompany, companies: companies)
+            CompanySelectionListView(path: $path, action: registerCompany, companies: viewModel.companies)
                 .navigationTitle("Seleccione la compañía")
                 .navigationBarTitleDisplayMode(.inline)
                 .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .task {
-                    await self.loadInfo(viewModel: viewModel)
+                    await viewModel.loadInfo(provider: provider, token: token, sessionManager: sessionManager)
                 }
         } factory: {
             CompanySelectionViewModelFactory.getViewModel()
@@ -23,21 +22,6 @@ struct CompanySelectionView: View {
     }
     private func registerCompany() {
         self.path.append(.registrationCompany(provider: self.provider, token: self.token))
-    }
-    private func loadInfo(viewModel: CompanySelectionViewModel) async {
-        do {
-            let companies = try await self.sessionManager.login(provider: self.provider, token: self.token)
-            self.companies = companies
-        } catch {
-            print("Error: \(error.localizedDescription)")
-            viewModel.showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: error.localizedDescription,
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: {
-                    viewModel.dismissAlert()
-                })
-            ))
-        }
     }
 }
 

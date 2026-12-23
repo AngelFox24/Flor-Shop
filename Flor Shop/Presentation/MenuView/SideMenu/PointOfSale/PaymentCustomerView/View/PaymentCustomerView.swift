@@ -2,7 +2,6 @@ import SwiftUI
 
 struct PaymentCustomerView: View {
     @Environment(FlorShopRouter.self) private var router
-    @Environment(OverlayViewModel.self) private var overlayViewModel
     let customerCic: String
     let ses: SessionContainer
     var body: some View {
@@ -11,11 +10,12 @@ struct PaymentCustomerView: View {
                 .padding(.horizontal, 10)
                 .background(Color.background)
                 .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
                 }
                 .saveTransactionTask(viewModel) {
-                    await payCustomerTotalDebd(viewModel: viewModel)
+                    await viewModel.payCustomerTotalDebd(back: router.back)
                 }
                 .task {
                     await viewModel.updateUI(customerCic: customerCic)
@@ -24,34 +24,12 @@ struct PaymentCustomerView: View {
             PaymentCustomerViewModelFactory.getPaymentViewModel(sessionContainer: ses)
         }
     }
-    func payCustomerTotalDebd(viewModel: PaymentCustomerViewModel) async {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[PaymentCustomerView]")
-        do {
-            try await viewModel.payCustomerTotalDebd()
-            router.back()
-            self.overlayViewModel.endLoading(id: loadingId, origin: "[PaymentCustomerView]")
-        } catch {
-            print("Error al registrar la venta: \(error.localizedDescription)")
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Ha ocurrido un error al pagar la deuda. Inténtalo más tarde.",
-                primary: ConfirmAction(
-                    title: "Aceptar",
-                    action: {
-                        self.overlayViewModel.endLoading(id: loadingId, origin: "[PaymentCustomerView]")
-                    }
-                )
-            )
-        }
-    }
 }
 
 #Preview {
-    @Previewable @State var overlayViewModel = OverlayViewModel()
     @Previewable @State var mainRouter = FlorShopRouter.previewRouter()
     PaymentCustomerView(customerCic: UUID().uuidString, ses: SessionContainer.preview)
         .environment(mainRouter)
-        .environment(overlayViewModel)
 }
 
 struct PaymentsCustomerFields: View {

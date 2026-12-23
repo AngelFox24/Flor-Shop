@@ -3,7 +3,9 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class ProductViewModel {
+final class ProductViewModel: AlertPresenting {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
     var productsCoreData: [Product] = []
     var searchText: String = ""
     var primaryOrder: PrimaryOrder = .nameAsc
@@ -40,6 +42,42 @@ final class ProductViewModel {
             try Task.checkCancellation()
             withAnimation {
                 self.productsCoreData = products
+            }
+        }
+    }
+    func watchProductsHandlingErrors() async {
+        do {
+            print("[SaleProductView] watchProducts")
+            try await watchProducts()
+        } catch {
+            guard !Task.isCancelled else { return }
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: "Ha ocurrido un error al cargar los productos.",
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
+        }
+    }
+    func agregarProductoACarrito(productCic: String, overlayViewModel: OverlayViewModel) {
+        let loadingId = overlayViewModel.showLoading(origin: "[SaleListProductView]")
+        Task {
+            do {
+                try await self.addProductoToCarrito(productCic: productCic)
+                await self.updateCartQuantity()
+                overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
+            } catch {
+                overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
+                guard !Task.isCancelled else { return }
+                print("[SaleListProductView] Ha ocurrido un error: \(error)")
+                self.showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: "Ha ocurrido un error al agregar producto al carrito.",
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                        self?.dismissAlert()
+                    })
+                ))
             }
         }
     }

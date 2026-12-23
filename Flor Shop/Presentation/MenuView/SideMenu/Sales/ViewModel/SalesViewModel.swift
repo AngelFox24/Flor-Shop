@@ -1,6 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
+@MainActor
 @Observable
 final class SalesViewModel {
     var salesDetailsList: [SaleDetail] = []
@@ -41,23 +42,24 @@ final class SalesViewModel {
     func fetchSalesDetailsList(page: Int = 1) async {
         if page == 1 {
             let newCarge = await self.getSalesDetailsUseCase.execute(page: page, sale: nil, date: salesCurrentDateFilter, interval: salesDateInterval, order: order, grouper: grouper)
-            await MainActor.run {
-                lastCarge = newCarge.count
-                self.salesDetailsList = newCarge
-            }
+            lastCarge = newCarge.count
+            self.salesDetailsList = newCarge
         } else {
             if lastCarge > 0 {
                 let newCarge = await self.getSalesDetailsUseCase.execute(page: page, sale: nil, date: salesCurrentDateFilter, interval: salesDateInterval, order: order, grouper: grouper)
-                await MainActor.run {
-                    lastCarge = newCarge.count
-                    self.salesDetailsList.append(contentsOf: newCarge)
-                }
+                lastCarge = newCarge.count
+                self.salesDetailsList.append(contentsOf: newCarge)
             }
         }
     }
     func fetchSalesDetailsListNextPage() async {
         currentPage = currentPage + 1
         await fetchSalesDetailsList(page: currentPage)
+    }
+    func loadNextPage() {
+        Task {
+            await fetchSalesDetailsListNextPage()
+        }
     }
     func shouldSalesDetailsListLoadData(saleDetail: SaleDetail) -> Bool {
         if self.salesDetailsList.isEmpty {
@@ -92,7 +94,6 @@ final class SalesViewModel {
             salesCurrentDateFilter = calendario.date(byAdding: .year, value: -1, to: salesCurrentDateFilter)!
         }
     }
-    @MainActor
     func updateAmountsBar() async throws {
         salesAmount = try await self.getSalesUseCase.getSalesAmount(date: salesCurrentDateFilter, interval: salesDateInterval)
         costAmount = try await self.getSalesUseCase.getCostAmount(date: salesCurrentDateFilter, interval: salesDateInterval)

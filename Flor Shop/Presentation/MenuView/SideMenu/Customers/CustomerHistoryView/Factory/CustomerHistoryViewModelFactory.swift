@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 struct CustomerHistoryViewModelFactory {
     static func getCustomerHistoryViewModel(sessionContainer: SessionContainer) -> CustomerHistoryViewModel {
         return CustomerHistoryViewModel(

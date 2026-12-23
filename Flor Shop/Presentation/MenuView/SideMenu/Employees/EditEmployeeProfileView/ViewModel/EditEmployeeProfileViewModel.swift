@@ -4,6 +4,7 @@ import _PhotosUI_SwiftUI
 import FlorShopDTOs
 import Kingfisher
 
+@MainActor
 @Observable
 final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandling {
     var alert: Bool = false
@@ -34,7 +35,6 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
         self.getEmployeesUseCase = getEmployeesUseCase
         self.rolesUseCase = rolesUseCase
     }
-    @MainActor
     private func setEmployeeField(employee: Employee, isOwnProfile: Bool) async throws {
         if !isOwnProfile {
             self.fields.isNameDisable = true
@@ -95,7 +95,6 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
             print("[EditEmployeeProfileViewModel] Se coloca la imagen a la vista")
         }
     }
-    @MainActor
     func loadEmployeeProfile(employeeCic: String, dismiss: DismissAction) async {
         do {
             let employee = try await self.getEmployeesUseCase.getEmployee(employeeCic: employeeCic)
@@ -115,11 +114,8 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
     func saveSelectedImage() async throws {
         guard let selectedLocalImage else { return }
         let imageUrl = try await self.saveImageUseCase.execute(uiImage: selectedLocalImage)
-        await MainActor.run {
-            self.fields.imageUrl = imageUrl.absoluteString
-        }
+        self.fields.imageUrl = imageUrl.absoluteString
     }
-    @MainActor
     func saveEmployeeProfile(dismiss: DismissAction) async {
         do {
             if self.fields.imageUrl == "" && self.selectedLocalImage != nil {
@@ -181,11 +177,9 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
                     return
                 }
                 let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: uiImage)
-                await MainActor.run {
-                    print("Se le asigno la imagen")
-                    self.fields.imageUrl = ""
-                    self.selectedLocalImage = optimizedImage
-                }
+                print("Se le asigno la imagen")
+                self.fields.imageUrl = ""
+                self.selectedLocalImage = optimizedImage
             } catch {
                 print("Error: \(error)")
             }

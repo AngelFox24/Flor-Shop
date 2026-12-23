@@ -2,8 +2,11 @@ import Foundation
 import Kingfisher
 import _PhotosUI_SwiftUI
 
+@MainActor
 @Observable
-final class AddCustomerViewModel: SaveTransactionHandling {
+final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
     var isLoading: Bool = false
     var saveTransactionState: SaveTransaction = .none
     var fieldsAddCustomer: FieldsAddCustomer = FieldsAddCustomer()
@@ -38,11 +41,9 @@ final class AddCustomerViewModel: SaveTransactionHandling {
                     return
                 }
                 let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: uiImage)
-                await MainActor.run {
-                    print("Se le asigno la imagen")
-                    self.fieldsAddCustomer.imageUrl = ""
-                    self.selectedImage = optimizedImage
-                }
+                print("Se le asigno la imagen")
+                self.fieldsAddCustomer.imageUrl = ""
+                self.selectedImage = optimizedImage
             } catch {
                 print("Error: \(error)")
             }
@@ -56,7 +57,25 @@ final class AddCustomerViewModel: SaveTransactionHandling {
         //fieldsAddCustomer.dateLimitEdited = true
         fieldsAddCustomer.creditLimitEdited = true
     }
-    func loadCustomer(customerCic: String) async throws {
+    func loadCustomer(customerCic: String?) async {
+        guard let customerCic else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await fetchCustomer(customerCic: customerCic)
+        } catch {
+            guard !Task.isCancelled else { return }
+            print("Error al cargar cliente: \(error.localizedDescription)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: "Ha ocurrido un error al cargar el cliente. Inténtalo más tarde.",
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
+        }
+    }
+    private func fetchCustomer(customerCic: String) async throws {
         guard let customer = await self.getCustomersUseCase.getCustomer(customerCic: customerCic) else { return }
         try await self.editCustomer(customer: customer)
     }
@@ -69,32 +88,43 @@ final class AddCustomerViewModel: SaveTransactionHandling {
                     options: [.cacheMemoryOnly]
                 )
                 let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: result.image)
-                await MainActor.run {
-                    self.selectedImage = optimizedImage
-                }
+                self.selectedImage = optimizedImage
             } catch {
                 print("No se pudo cargar imagen, se ignora: \(error)")
             }
         }
-        await MainActor.run {
-            fieldsAddCustomer.imageUrl = customer.imageUrl
-            fieldsAddCustomer.customerCic = customer.customerCic
-            fieldsAddCustomer.name = customer.name
-            fieldsAddCustomer.lastname = customer.lastName ?? ""
-            fieldsAddCustomer.phoneNumber = customer.phoneNumber ?? ""
-            fieldsAddCustomer.totalDebt = customer.totalDebt.cents
-            fieldsAddCustomer.dateLimit = customer.dateLimit ?? Date()
-            fieldsAddCustomer.firstDatePurchaseWithCredit = customer.firstDatePurchaseWithCredit
-            fieldsAddCustomer.dateLimitFlag = customer.isDateLimitActive
-            fieldsAddCustomer.creditLimitFlag = customer.isCreditLimitActive
-            fieldsAddCustomer.creditDays = String(customer.creditDays)
-            fieldsAddCustomer.creditScore = customer.creditScore
-            fieldsAddCustomer.creditLimit = customer.creditLimit.cents
-        }     }
-    func addCustomer() async throws {
-        await MainActor.run {
-            fieldsTrue()
+        fieldsAddCustomer.imageUrl = customer.imageUrl
+        fieldsAddCustomer.customerCic = customer.customerCic
+        fieldsAddCustomer.name = customer.name
+        fieldsAddCustomer.lastname = customer.lastName ?? ""
+        fieldsAddCustomer.phoneNumber = customer.phoneNumber ?? ""
+        fieldsAddCustomer.totalDebt = customer.totalDebt.cents
+        fieldsAddCustomer.dateLimit = customer.dateLimit ?? Date()
+        fieldsAddCustomer.firstDatePurchaseWithCredit = customer.firstDatePurchaseWithCredit
+        fieldsAddCustomer.dateLimitFlag = customer.isDateLimitActive
+        fieldsAddCustomer.creditLimitFlag = customer.isCreditLimitActive
+        fieldsAddCustomer.creditDays = String(customer.creditDays)
+        fieldsAddCustomer.creditScore = customer.creditScore
+        fieldsAddCustomer.creditLimit = customer.creditLimit.cents
+    }
+    func addCustomer(back: @escaping () -> Void) async {
+        do {
+            try await saveCustomer()
+            back()
+        } catch {
+            guard !Task.isCancelled else { return }
+            print("Error al agregar cliente: \(error)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: "Ha ocurrido un error al guardar el cliente. Inténtalo más tarde.",
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
         }
+    }
+    private func saveCustomer() async throws {
+        fieldsTrue()
         guard let customer = try await createCustomer() else {
             print("No se pudo crear Cliente")
             throw LocalStorageError.saveFailed("No se pudo crear Cliente")
@@ -141,19 +171,15 @@ final class AddCustomerViewModel: SaveTransactionHandling {
         return isEmpty
     }
     func releaseResources() async {
-        await MainActor.run {
-            self.selectedImage = nil
-            self.selectionImage = nil
-            self.isPresented = false
-            fieldsAddCustomer = FieldsAddCustomer()
-        }
+        self.selectedImage = nil
+        self.selectionImage = nil
+        self.isPresented = false
+        fieldsAddCustomer = FieldsAddCustomer()
     }
     private func saveSelectedImage() async throws {
         guard let selectedImage else { return }
         let imageUrl = try await self.saveImageUseCase.execute(uiImage: selectedImage)
-        await MainActor.run {
-            self.fieldsAddCustomer.imageUrl = imageUrl.absoluteString
-        }
+        self.fieldsAddCustomer.imageUrl = imageUrl.absoluteString
     }
 }
 

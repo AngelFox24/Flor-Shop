@@ -74,7 +74,7 @@ struct SalesListController: View {
                         .listRowBackground(Color.background)
                         .onAppear {
                             if salesViewModel.shouldSalesDetailsListLoadData(saleDetail: saleDetail) {
-                                loadSales()
+                                salesViewModel.loadNextPage()
                             }
                         }
                     }
@@ -92,11 +92,6 @@ struct SalesListController: View {
         }
         .padding(.horizontal, 10)
         .background(Color.background)
-    }
-    private func loadSales() {
-        Task {
-            await salesViewModel.fetchSalesDetailsListNextPage()
-        }
     }
 }
 

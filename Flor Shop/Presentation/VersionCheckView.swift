@@ -84,6 +84,7 @@ extension AlertPresenting {
     }
 }
 
+@MainActor
 @Observable
 final class VersionCheckViewModel: AlertPresenting {
     var versionCheck: VersionCheckState = .iddle
@@ -115,9 +116,7 @@ final class VersionCheckViewModel: AlertPresenting {
         let currentDate = Date()
         if latestVersion == nil {
             print("[VersionCheckViewModel] Fetching latest version...")
-            await MainActor.run {
-                self.versionCheck = .loading
-            }
+            self.versionCheck = .loading
             self.latestVersion = try await self.checkLatestVersionUseCase.execute()
         }
         guard let latestVersion else {
@@ -125,9 +124,7 @@ final class VersionCheckViewModel: AlertPresenting {
         }
         // Si ya pasaron más de 15 minutos, vuelve a consultar
         if currentDate.timeIntervalSince(latestVersion.lastChecked) > intervalRequest {
-            await MainActor.run {
-                self.versionCheck = .loading
-            }
+            self.versionCheck = .loading
             self.latestVersion = try await self.checkLatestVersionUseCase.execute()
         }
     }
@@ -141,13 +138,9 @@ final class VersionCheckViewModel: AlertPresenting {
         let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         print("Current Version: \(currentVersion), Minimum Version: \(latestVersion.minimumVersion), Latest Version: \(latestVersion.latestVersion)")
         if compareVersions(currentVersion, latestVersion.minimumVersion) != .orderedAscending {
-            await MainActor.run {
-                self.versionCheck = .iddle
-            }
+            self.versionCheck = .iddle
         } else {
-            await MainActor.run {
-                self.versionCheck = .lockVersion
-            }
+            self.versionCheck = .lockVersion
         }
     }
     private func checkRemoteVersion() async throws {

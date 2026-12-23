@@ -4,7 +4,6 @@ import FlorShopDTOs
 struct InviteEmployeeView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(FlorShopRouter.self) private var router
-    @Environment(OverlayViewModel.self) private var overlayViewModel
     let ses: SessionContainer
     var body: some View {
         ViewModelView { viewModel, binding in
@@ -12,11 +11,12 @@ struct InviteEmployeeView: View {
                 .navigationTitle("Invitar empleado")
                 .navigationBarTitleDisplayMode(.inline)
                 .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
                 }
                 .saveTransactionTask(viewModel) {
-                    await inviteEmployee(viewModel: viewModel)
+                    await viewModel.inviteEmployee(back: router.back)
                 }
                 .task {
                     await viewModel.loadInitialData(dismiss: dismiss)
@@ -25,35 +25,12 @@ struct InviteEmployeeView: View {
             InviteEmployeeViewModelFactory.getInviteEmployeeViewModel(sessionContainer: ses)
         }
     }
-    
-    private func inviteEmployee(viewModel: InviteEmployeeViewModel) async {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[AddEmployeeView]")
-        do {
-            try await viewModel.inviteEmployee()
-            router.back()
-            self.overlayViewModel.endLoading(id: loadingId, origin: "[AddEmployeeView]")
-        } catch {
-            print("Error al registrar invitacion de empleado: \(error.localizedDescription)")
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Error al registrar invitacion de empleado: \(error.localizedDescription)",
-                primary: ConfirmAction(
-                    title: "Aceptar",
-                    action: {
-                        self.overlayViewModel.endLoading(id: loadingId, origin: "[AddEmployeeView]")
-                    }
-                )
-            )
-        }
-    }
 }
 
 #Preview {
-    @Previewable @State var overlayViewModel = OverlayViewModel()
     @Previewable @State var mainRouter = FlorShopRouter.previewRouter()
     InviteEmployeeView(ses: SessionContainer.preview)
         .environment(mainRouter)
-        .environment(overlayViewModel)
 }
 
 struct InviteEmployeeListController: View {

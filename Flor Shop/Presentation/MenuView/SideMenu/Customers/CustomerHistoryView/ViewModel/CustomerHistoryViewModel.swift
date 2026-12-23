@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 @Observable
 final class CustomerHistoryViewModel {
     var customer: Customer?
@@ -40,14 +41,17 @@ final class CustomerHistoryViewModel {
     }
     func loadCustomer(customerCic: String) async {
         if let customer = await self.getCustomersUseCase.getCustomer(customerCic: customerCic) {
-            await MainActor.run {
-                self.customer = customer
-            }
+            self.customer = customer
         }
     }
     func fetchNextPage() async {
         currentPage = currentPage + 1
         await fetchCustomerSalesDetail(page: currentPage)
+    }
+    func loadNextPage() {
+        Task {
+            await self.fetchNextPage()
+        }
     }
     func shouldLoadData(salesDetail: SaleDetail) -> Bool {
         if self.salesDetail.isEmpty {

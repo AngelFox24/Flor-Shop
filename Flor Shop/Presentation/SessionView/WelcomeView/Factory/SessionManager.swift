@@ -54,10 +54,8 @@ final class SessionManager {
         }
     }
     private func loginOk(session: SessionConfig) async {
-        await MainActor.run {
-            print("[SessionManager] loginOk")
-            guard self.sessionContainer == nil else { return }
-            self.sessionContainer = SessionContainer(sessionConfig: session)
-        }
+        print("[SessionManager] loginOk")
+        guard self.sessionContainer == nil else { return }
+        self.sessionContainer = SessionContainer(sessionConfig: session)
     }
 }

@@ -66,7 +66,7 @@ struct CustomerHistoryListView: View {
                             .listRowBackground(Color.background)
                             .onAppear {
                                 if customerHistoryViewModel.shouldLoadData(salesDetail: saleDetail) {
-                                    loadSalesHistory()
+                                    customerHistoryViewModel.loadNextPage()
                                 }
                             }
                         }
@@ -78,10 +78,5 @@ struct CustomerHistoryListView: View {
         }
         .padding(.horizontal, 10)
         .background(Color.background)
-    }
-    private func loadSalesHistory() {
-        Task {
-            await customerHistoryViewModel.fetchNextPage()
-        }
     }
 }

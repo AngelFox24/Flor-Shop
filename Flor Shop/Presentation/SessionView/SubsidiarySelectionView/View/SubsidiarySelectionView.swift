@@ -7,11 +7,10 @@ struct SubsidiarySelectionView: View {
     let companyCic: String
     @Binding var path: [SessionRoutes]
     @Environment(SessionManager.self) var sessionManager
-    @State var subsidiaries: [SubsidiaryResponseDTO] = []
     var body: some View {
         let _ = Self._printChanges()
         ViewModelView { viewModel, binding in
-            SubsidiarySelectionListView(viewModel: viewModel, subsidiaries: subsidiaries)
+            SubsidiarySelectionListView(viewModel: viewModel)
                 .background(Color.background)
                 .navigationTitle("Seleccione la sucursal")
                 .navigationBarTitleDisplayMode(.inline)
@@ -26,25 +25,10 @@ struct SubsidiarySelectionView: View {
                     // (`URLError.cancelled` -999).
                     // Investigar por qué el cambio observable de `@Environment(SessionManager.self)`
                     // provoca una nueva reconciliación/montaje de esta vista en lugar de desmontarla directamente.
-                    await loadInfo(viewModel: viewModel)
+                    await viewModel.loadInfo(companyCic: companyCic, sessionManager: sessionManager)
                 }
         } factory: {
             SubsidiarySelectionViewModelFactory.getViewModel()
-        }
-    }
-    private func loadInfo(viewModel: SubsidiarySelectionViewModel) async {
-        do {
-            let subsidiaries = try await self.sessionManager.getSubsidiaries(companyCic: self.companyCic)
-            self.subsidiaries = subsidiaries
-        } catch {
-            print("Error: \(error.localizedDescription)")
-            viewModel.showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: error.localizedDescription,
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: {
-                    viewModel.dismissAlert()
-                })
-            ))
         }
     }
 }
@@ -56,11 +40,10 @@ struct SubsidiarySelectionView: View {
 struct SubsidiarySelectionListView: View {
     @Environment(SessionManager.self) var sessionManager
     var viewModel: SubsidiarySelectionViewModel
-    let subsidiaries: [SubsidiaryResponseDTO]
     var body: some View {
         let _ = Self._printChanges()
         HStack(spacing: 0) {
-            if subsidiaries.isEmpty {
+            if viewModel.subsidiaries.isEmpty {
                 HStack {
                     Spacer()
                     VStack {
@@ -80,9 +63,12 @@ struct SubsidiarySelectionListView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 10) {
-                        ForEach(subsidiaries) { subsidiaryDTO in
+                        ForEach(viewModel.subsidiaries) { subsidiaryDTO in
                             Button {
-                                selectSubsidiary(subsidiaryCic: subsidiaryDTO.subsidiary_cic)
+                                viewModel.selectSubsidiary(
+                                    subsidiaryCic: subsidiaryDTO.subsidiary_cic,
+                                    sessionManager: sessionManager
+                                )
                             } label: {
                                 CardViewTipe1(
                                     imageUrl: nil,
@@ -100,23 +86,6 @@ struct SubsidiarySelectionListView: View {
                         }
                     }
                 }
-            }
-        }
-    }
-    
-    private func selectSubsidiary(subsidiaryCic: String) {
-        Task {
-            do {
-                try await self.sessionManager.selectSubsidiary(subsidiaryCic: subsidiaryCic)
-            } catch {
-                print("Error: \(error.localizedDescription)")
-                viewModel.showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: error.localizedDescription,
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: {
-                        viewModel.dismissAlert()
-                    })
-                ))
             }
         }
     }

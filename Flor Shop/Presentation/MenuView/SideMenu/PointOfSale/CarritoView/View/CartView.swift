@@ -11,10 +11,13 @@ struct CartView: View {
                 .navigationTitle("Carrito")
                 .navigationSubtitle(Text("\(viewModel.customerInCar?.name, default: "Cliente desconocido")"))
                 .navigationBarTitleDisplayMode(.inline)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     CartTopToolbar(
                         cartViewModel: binding,
-                        scannerAction: { barcode in addProductInCart(barcode: barcode, viewModel: viewModel) }
+                        scannerAction: { barcode in
+                            viewModel.addProductInCart(barcode: barcode, overlayViewModel: overlayViewModel)
+                        }
                     )
                 }
                 .task {
@@ -24,34 +27,14 @@ struct CartView: View {
             CartViewModelFactory.getCartViewModel(sessionContainer: ses)
         }
     }
-    func addProductInCart(barcode: String, viewModel: CartViewModel) {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[SaleListProductView]")
-        Task {
-            do {
-                try await viewModel.addProductInCart(barcode: barcode)
-                await viewModel.fetchCart()
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
-            } catch {
-                print("[SaleListProductView] Ha ocurrido un error: \(error)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Ha ocurrido un error al agregar producto al carrito.",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
-                        }
-                    )
-                )
-            }
-        }
-    }
 }
 
 #Preview {
     @Previewable @State var mainRouter = FlorShopRouter.previewRouter()
+    @Previewable @State var overlayViewModel = OverlayViewModel()
     CartView(ses: SessionContainer.preview)
         .environment(mainRouter)
+        .environment(overlayViewModel)
 }
 
 struct ListCartController: View {
@@ -64,12 +47,13 @@ struct ListCartController: View {
                 List {
                     ForEach(cart.cartDetails) { cartDetail in
                         Button {
-                            self.showEditAmountView(
+                            cartViewModel.showEditAmountView(
                                 cartDetailId: cartDetail.id,
                                 productName: cartDetail.product.name,
                                 imageUrl: cartDetail.product.imageUrl,
                                 unitType: cartDetail.product.unitType,
-                                initialAmount: cartDetail.quantity
+                                initialAmount: cartDetail.quantity,
+                                overlayViewModel: overlayViewModel
                             )
                         } label: {
                             CartCardView(
@@ -80,15 +64,19 @@ struct ListCartController: View {
                                 mainIndicator: cartDetail.product.unitPrice.solesString,
                                 secondaryIndicatorSuffix: " \(cartDetail.product.unitType.shortDescription)",
                                 secondaryIndicator: cartDetail.quantityDisplay,
-                                decreceProductAmount: decreceProductAmount,
-                                increaceProductAmount: increaceProductAmount
+                                decreceProductAmount: { cartDetailId in
+                                    cartViewModel.decreceProductAmount(cartDetailId: cartDetailId)
+                                },
+                                increaceProductAmount: { cartDetailId in
+                                    cartViewModel.increaceProductAmount(cartDetailId: cartDetailId)
+                                }
                             )
                         }
                         .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
                         .listRowBackground(Color.background)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive, action: {
-                                deleteCartDetail(cartDetailId: cartDetail.id)
+                                cartViewModel.deleteCartDetailAndRefresh(cartDetailId: cartDetail.id)
                             }, label: {
                                 Image(systemName: "trash")
                             })
@@ -128,62 +116,5 @@ struct ListCartController: View {
         }
         .padding(.horizontal, 10)
         .background(Color.background)
-    }
-    func showEditAmountView(cartDetailId: UUID, productName: String, imageUrl: String?, unitType: UnitType, initialAmount: Int) {
-        self.overlayViewModel.showEditAmountView(imageUrl: imageUrl, confirm: EditAction(title: productName) { amount in
-            self.editProductAmount(cartDetailId: cartDetailId, newAmount: amount)
-        }, type: unitType, initialAmount: initialAmount)
-    }
-    func deleteCartDetail(cartDetailId: UUID) {
-        Task {
-            do {
-                try await cartViewModel.deleteCartDetail(cartDetailId: cartDetailId)
-                await cartViewModel.fetchCart()
-            } catch {
-                print("[ListCartController] Error al eliminar el producto: \(error.localizedDescription)")
-            }
-        }
-    }
-    func decreceProductAmount(cartDetailId: UUID) {
-        Task {
-            do {
-                try await cartViewModel.stepProductAmount(cartDetailId: cartDetailId, type: .decrease)
-                await cartViewModel.fetchCart()
-            } catch {
-                print("[ListCartController] Error al reducir la cantidad: \(error.localizedDescription)")
-            }
-        }
-    }
-    func increaceProductAmount(cartDetailId: UUID) {
-        Task {
-            do {
-                try await cartViewModel.stepProductAmount(cartDetailId: cartDetailId, type: .increase)
-                await cartViewModel.fetchCart()
-            } catch {
-                print("[ListCartController] Error al aumentar la cantidad: \(error.localizedDescription)")
-            }
-        }
-    }
-    func editProductAmount(cartDetailId: UUID, newAmount: Int) {
-        let loadingId = self.overlayViewModel.showLoading(origin: "[ListCartController]")
-        Task {
-            do {
-                try await cartViewModel.changeProductAmount(cartDetailId: cartDetailId, amount: newAmount)
-                await cartViewModel.fetchCart()
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[ListCartController]")
-            } catch {
-               print("Error al modificar la cantidad: \(error.localizedDescription)")
-                self.overlayViewModel.showAlert(
-                    title: "Error",
-                    message: "Ha ocurrido un error al modificar la cantidad. Por favor, intente nuevamente.",
-                    primary: ConfirmAction(
-                        title: "Aceptar",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[ListCartController]")
-                        }
-                    )
-                )
-            }
-        }
     }
 }

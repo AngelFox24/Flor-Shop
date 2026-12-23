@@ -1,8 +1,11 @@
 import Foundation
 import FlorShopDTOs
 
+@MainActor
 @Observable
-final class RegistrationViewModel: SaveTransactionHandling {
+final class RegistrationViewModel: AlertPresenting, SaveTransactionHandling {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
     var isLoading: Bool = false
     var saveTransactionState: SaveTransaction = .none
     var registrationFields: RegistrationFields = RegistrationFields()
@@ -38,6 +41,22 @@ final class RegistrationViewModel: SaveTransactionHandling {
             authProvider: authProvider,
             token: token
         )
+    }
+    func registerUser(authProvider: AuthProvider, token: String, sessionManager: SessionManager) async {
+        do {
+            let registerStuff = try await self.registerUser(authProvider: authProvider, token: token)
+            try await sessionManager.register(registerStuff: registerStuff)
+        } catch {
+            guard !Task.isCancelled else { return }
+            print("[RegistrationView] Ha ocurrido un error: \(error)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: "Ha ocurrido un error al registrar la compañía.",
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
+        }
     }
 }
 struct RegistrationFields {

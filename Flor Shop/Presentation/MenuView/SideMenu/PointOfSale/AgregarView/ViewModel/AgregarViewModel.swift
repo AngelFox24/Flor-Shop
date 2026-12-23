@@ -4,8 +4,11 @@ import Kingfisher
 import FlorShopDTOs
 import _PhotosUI_SwiftUI
 
+@MainActor
 @Observable
-final class AgregarViewModel: SaveTransactionHandling {
+final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
     var isLoading: Bool = false
     var saveTransactionState: SaveTransaction = .none
     var agregarFields = AgregarFields()
@@ -43,9 +46,7 @@ final class AgregarViewModel: SaveTransactionHandling {
     func saveSelectedImage() async throws {
         guard let selectedLocalImage else { return }
         let imageUrl = try await self.saveImageUseCase.execute(uiImage: selectedLocalImage)
-        await MainActor.run {
-            self.agregarFields.imageUrl = imageUrl.absoluteString
-        }
+        self.agregarFields.imageUrl = imageUrl.absoluteString
     }
     func findProductNameOnInternet() {
         if self.agregarFields.productName != "" {
@@ -68,34 +69,26 @@ final class AgregarViewModel: SaveTransactionHandling {
                     ]
                 )
                 let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: result.image)
-                await MainActor.run {
-                    print("Se le asigno la imagen")
-                    self.agregarFields.imageUrl = urlPasted
-                    self.agregarFields.idImage = nil
-                    self.selectedLocalImage = optimizedImage
-                }
+                print("Se le asigno la imagen")
+                self.agregarFields.imageUrl = urlPasted
+                self.agregarFields.idImage = nil
+                self.selectedLocalImage = optimizedImage
             } else {
                 print("NO es URL")
             }
             print("Se pego imagen: \(self.agregarFields.imageUrl.description)")
         } else {
-            await MainActor.run {
-                self.agregarFields.productEdited = true
-            }
+            self.agregarFields.productEdited = true
         }
     }
     func addProduct() async throws {
-        await MainActor.run {
-            fieldsTrue()
-        }
+        fieldsTrue()
         guard let product = try await createProduct() else {
             print("No se pudo crear producto")
             throw LocalStorageError.saveFailed("No se pudo crear el producto")
         }
         try await self.saveProductUseCase.execute(product: product)
-        await MainActor.run {
-            releaseResources()
-        }
+        releaseResources()
     }
     func fieldsTrue() {
         self.agregarFields.productEdited = true
@@ -106,25 +99,56 @@ final class AgregarViewModel: SaveTransactionHandling {
         self.agregarFields.profitMarginEdited = true
         self.agregarFields.unitPriceEdited = true
     }
-    func loadProduct(productCic: String) async throws {
+    func loadProduct(productCic: String?) async {
+        guard let productCic else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await fetchProduct(productCic: productCic)
+        } catch {
+            guard !Task.isCancelled else { return }
+            print("[AddProductView] Ha ocurrido un error: \(error)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: "Ha ocurrido un error al cargar un producto.",
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
+        }
+    }
+    private func fetchProduct(productCic: String) async throws {
         let product = try await self.getProductsUseCase.getProduct(productCic: productCic)
         try await editProduct(product: product)
     }
-    func editProduct(product: Product) async throws {
-        await MainActor.run {
-            self.agregarFields.productCic = product.productCic
-            self.agregarFields.productId = product.id
-            self.agregarFields.active = product.active
-            self.agregarFields.productName = product.name
-            self.agregarFields.imageUrl = product.imageUrl ?? ""
-            self.agregarFields.quantityStock = product.qty
-            self.agregarFields.unitType = product.unitType
-            self.agregarFields.unitCost = product.unitCost.cents
-            self.agregarFields.unitPrice = product.unitPrice.cents
-            self.agregarFields.scannedCode = product.barCode ?? ""
-            print("[AgregarViewModel] barcode: \(product.barCode, default: "nil")")
-            self.agregarFields.errorBD = ""
+    func saveProduct() async {
+        do {
+            try await addProduct()
+        } catch {
+            guard !Task.isCancelled else { return }
+            print("[AddProductView] Ha ocurrido un error: \(error)")
+            showAlert(alertInfo: AlertInfo(
+                tittle: "Error",
+                message: "Ha ocurrido un error al guardar.",
+                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                    self?.dismissAlert()
+                })
+            ))
         }
+    }
+    func editProduct(product: Product) async throws {
+        self.agregarFields.productCic = product.productCic
+        self.agregarFields.productId = product.id
+        self.agregarFields.active = product.active
+        self.agregarFields.productName = product.name
+        self.agregarFields.imageUrl = product.imageUrl ?? ""
+        self.agregarFields.quantityStock = product.qty
+        self.agregarFields.unitType = product.unitType
+        self.agregarFields.unitCost = product.unitCost.cents
+        self.agregarFields.unitPrice = product.unitPrice.cents
+        self.agregarFields.scannedCode = product.barCode ?? ""
+        print("[AgregarViewModel] barcode: \(product.barCode, default: "nil")")
+        self.agregarFields.errorBD = ""
         if let imageUrlString = product.imageUrl,
            let imageUrl = URL(string: imageUrlString) {
             print("[AgregarViewModel] Se contruyo la url: \(imageUrl.absoluteString)")
@@ -166,10 +190,8 @@ final class AgregarViewModel: SaveTransactionHandling {
             }
             let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: result.image)
             print("[AgregarViewModel] Se optimizo la imagen")
-            await MainActor.run {
-                self.selectedLocalImage = optimizedImage
-                print("[AgregarViewModel] Se coloca la imagen a la vista")
-            }
+            self.selectedLocalImage = optimizedImage
+            print("[AgregarViewModel] Se coloca la imagen a la vista")
         }
         print("Se verifica producto: \(self.agregarFields.productName)")
     }
@@ -209,11 +231,9 @@ final class AgregarViewModel: SaveTransactionHandling {
                     return
                 }
                 let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: uiImage)
-                await MainActor.run {
-                    print("Se le asigno la imagen")
-                    self.agregarFields.imageUrl = ""
-                    self.selectedLocalImage = optimizedImage
-                }
+                print("Se le asigno la imagen")
+                self.agregarFields.imageUrl = ""
+                self.selectedLocalImage = optimizedImage
             } catch {
                 print("Error: \(error)")
             }

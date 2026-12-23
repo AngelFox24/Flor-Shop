@@ -1,6 +1,7 @@
 import Foundation
 import FlorShopDTOs
 
+@MainActor
 @Observable
 final class CartViewModel: AlertPresenting {
     var alert: Bool = false
@@ -44,7 +45,6 @@ final class CartViewModel: AlertPresenting {
     }
     
     // MARK: CRUD Core Data
-    @MainActor
     func fetchCart() async {
         do {
             self.cartCoreData = try await self.cartUseCase.getCart()
@@ -68,9 +68,7 @@ final class CartViewModel: AlertPresenting {
         } else {
             customerInCar = nil
         }
-        await MainActor.run {
-            self.customerInCar = customerInCar
-        }
+        self.customerInCar = customerInCar
     }
     func stepProductAmount(cartDetailId: UUID, type: TypeOfVariation) async throws {
         try await self.changeProductAmountInCartUseCase.stepProductAmount(cartDetailId: cartDetailId, type: type)
@@ -80,6 +78,101 @@ final class CartViewModel: AlertPresenting {
     }
     func addProductInCart(barcode: String) async throws {
         try await self.addProductoToCartUseCase.execute(barcode: barcode)
+    }
+    func addProductInCart(barcode: String, overlayViewModel: OverlayViewModel) {
+        let loadingId = overlayViewModel.showLoading(origin: "[SaleListProductView]")
+        Task {
+            do {
+                try await self.addProductInCart(barcode: barcode)
+                await self.fetchCart()
+                overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
+            } catch {
+                overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
+                guard !Task.isCancelled else { return }
+                print("[SaleListProductView] Ha ocurrido un error: \(error)")
+                self.showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: "Ha ocurrido un error al agregar producto al carrito.",
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                        self?.dismissAlert()
+                    })
+                ))
+            }
+        }
+    }
+    func deleteCartDetailAndRefresh(cartDetailId: UUID) {
+        Task {
+            do {
+                try await self.deleteCartDetail(cartDetailId: cartDetailId)
+                await self.fetchCart()
+            } catch {
+                print("[ListCartController] Error al eliminar el producto: \(error.localizedDescription)")
+            }
+        }
+    }
+    func decreceProductAmount(cartDetailId: UUID) {
+        Task {
+            do {
+                try await self.stepProductAmount(cartDetailId: cartDetailId, type: .decrease)
+                await self.fetchCart()
+            } catch {
+                print("[ListCartController] Error al reducir la cantidad: \(error.localizedDescription)")
+            }
+        }
+    }
+    func increaceProductAmount(cartDetailId: UUID) {
+        Task {
+            do {
+                try await self.stepProductAmount(cartDetailId: cartDetailId, type: .increase)
+                await self.fetchCart()
+            } catch {
+                print("[ListCartController] Error al aumentar la cantidad: \(error.localizedDescription)")
+            }
+        }
+    }
+    func editProductAmount(cartDetailId: UUID, newAmount: Int, overlayViewModel: OverlayViewModel) {
+        let loadingId = overlayViewModel.showLoading(origin: "[ListCartController]")
+        Task {
+            do {
+                try await self.changeProductAmount(cartDetailId: cartDetailId, amount: newAmount)
+                await self.fetchCart()
+                overlayViewModel.endLoading(id: loadingId, origin: "[ListCartController]")
+            } catch {
+                overlayViewModel.endLoading(id: loadingId, origin: "[ListCartController]")
+                guard !Task.isCancelled else { return }
+                print("Error al modificar la cantidad: \(error.localizedDescription)")
+                self.showAlert(alertInfo: AlertInfo(
+                    tittle: "Error",
+                    message: "Ha ocurrido un error al modificar la cantidad. Por favor, intente nuevamente.",
+                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
+                        self?.dismissAlert()
+                    })
+                ))
+            }
+        }
+    }
+    func showEditAmountView(
+        cartDetailId: UUID,
+        productName: String,
+        imageUrl: String?,
+        unitType: UnitType,
+        initialAmount: Int,
+        overlayViewModel: OverlayViewModel
+    ) {
+        overlayViewModel.showEditAmountView(
+            imageUrl: imageUrl,
+            confirm: EditAction(title: productName) { [weak self] amount in
+                Task { @MainActor in
+                    self?.editProductAmount(
+                        cartDetailId: cartDetailId,
+                        newAmount: amount,
+                        overlayViewModel: overlayViewModel
+                    )
+                }
+            },
+            type: unitType,
+            initialAmount: initialAmount
+        )
     }
     func emptyCart() async throws {
         try await self.emptyCartUseCase.execute()

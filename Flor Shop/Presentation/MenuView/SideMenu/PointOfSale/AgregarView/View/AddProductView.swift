@@ -2,9 +2,6 @@ import SwiftUI
 import PhotosUI
 
 struct AddProductView: View {
-    private let className: StaticString = #filePath
-    @Environment(FlorShopRouter.self) private var router
-    @Environment(OverlayViewModel.self) private var overlayViewModel
     let ses: SessionContainer
     var productCic: String? = nil
     var body: some View {
@@ -13,69 +10,29 @@ struct AddProductView: View {
                 .navigationTitle(productCic == nil ? "Agregar" : "Editar")
                 .navigationBarTitleDisplayMode(.inline)
                 .disabled(viewModel.isLoading)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     MainConfirmationAsyncToolbar(disabled: false, isLoading: viewModel.isLoading, action: viewModel.saveTransaccion)
                 }
                 .saveTransactionTask(viewModel) {
-                    await saveProduct(viewModel: viewModel)
+                    await viewModel.saveProduct()
                 }
                 .background(Color.background)
                 .task {
-                    guard let productCic else { return }
-                    await self.loadProduct(viewModel: viewModel, productCic: productCic)
+                    await viewModel.loadProduct(productCic: productCic)
                 }
         } factory: {
             AgregarViewModelFactory.getAgregarViewModel(sessionContainer: ses)
         }
     }
-    private func loadProduct(viewModel: AgregarViewModel, productCic: String) async {
-        let loadingId = self.overlayViewModel.showLoading(origin: "\(className)")
-        do {
-            try await viewModel.loadProduct(productCic: productCic)
-            self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
-        } catch {
-            print("[AddProductView] Ha ocurrido un error: \(error)")
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Ha ocurrido un error al cargar un producto.",
-                primary: ConfirmAction(
-                    title: "Aceptar",
-                    action: {
-                        self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
-                    }
-                )
-            )
-        }
-    }
-    private func saveProduct(viewModel: AgregarViewModel) async {
-        let loadingId = self.overlayViewModel.showLoading(origin: "\(className)")
-        do {
-            try await viewModel.addProduct()
-            self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
-        } catch {
-            print("[AddProductView] Ha ocurrido un error: \(error)")
-            self.overlayViewModel.showAlert(
-                title: "Error",
-                message: "Ha ocurrido un error al guardar.",
-                primary: ConfirmAction(
-                    title: "Aceptar",
-                    action: {
-                        self.overlayViewModel.endLoading(id: loadingId, origin: "\(className)")
-                    }
-                )
-            )
-        }
-    }
 }
 
 #Preview {
-    @Previewable @State var overlayViewModel = OverlayViewModel()
     @Previewable @State var mainRouter = FlorShopRouter.previewRouter()
     let session = SessionContainer.preview
     AddProductView(ses: SessionContainer.preview)
         .environment(mainRouter)
         .environment(session)
-        .environment(overlayViewModel)
 }
 
 struct ErrorMessageText: View {
