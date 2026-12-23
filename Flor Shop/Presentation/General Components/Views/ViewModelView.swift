@@ -1,37 +1,5 @@
 import SwiftUI
 
-extension View {
-    func showProgress(_ isPresented: Bool) -> some View {
-        self.overlay {
-            if isPresented {
-                LoadingView()
-            }
-        }
-    }
-}
-
-final class LazyViewModel<ViewModel: AnyObject> {
-    private let factory: @MainActor () -> ViewModel
-    private var stored: ViewModel?
-
-    init(factory: @escaping @MainActor () -> ViewModel) {
-        self.factory = factory
-    }
-
-    var value: ViewModel {
-        if let stored {
-            return stored
-        }
-        let created = factory()
-        stored = created
-        return created
-    }
-
-    func replace(with viewModel: ViewModel) {
-        stored = viewModel
-    }
-}
-
 /// Crea un ViewModel de forma síncrona y perezosa una sola vez, sin mostrar
 /// un loader. El contenido recibe el ViewModel y un Binding no opcional.
 struct ViewModelView<ViewModel: AnyObject, Content: View>: View {

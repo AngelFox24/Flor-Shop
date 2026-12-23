@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotosUI
 
-struct SourceSelecctionView: View {
+struct SourceSelectionView: View {
     @Binding var isPresented: Bool
     var photoPicker: Bool = true
     var fromInternet: Bool = true
@@ -79,6 +79,8 @@ struct SourceSelecctionView: View {
     }
 }
 
-#Preview {
-    SourceSelecctionView(isPresented: .constant(true), selectionImage: .constant(nil))
+struct SourceSelectionView_Previews: PreviewProvider {
+    static var previews: some View {
+        SourceSelectionView(isPresented: .constant(true), selectionImage: .constant(nil))
+    }
 }

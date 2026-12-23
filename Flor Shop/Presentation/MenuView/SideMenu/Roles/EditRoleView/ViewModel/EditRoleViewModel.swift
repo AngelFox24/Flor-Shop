@@ -2,11 +2,6 @@ import Foundation
 import SwiftUI
 import FlorShopDTOs
 
-enum SaveTransaction: Equatable {
-    case none
-    case save
-}
-
 @Observable
 final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
     //AlertPresenting

@@ -1,17 +1,6 @@
 import Foundation
 import FlorShopDTOs
 
-struct OverlayModel: Identifiable, Equatable {
-    let id: UUID
-    let kind: OverlayCases
-    let priority: Int
-    let insertionIndex: Int
-    
-    static func == (lhs: OverlayModel, rhs: OverlayModel) -> Bool {
-        return lhs.id == rhs.id
-    }
-}
-
 @Observable
 final class OverlayViewModel {
     var overlays: [OverlayModel] = []
