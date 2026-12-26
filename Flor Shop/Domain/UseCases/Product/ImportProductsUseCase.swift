@@ -67,7 +67,9 @@ nonisolated final class ImportProductsInteractor: ImportProductsUseCase {
             }
             print("Total: \(countSucc + countFail), Success: \(countSucc), Fails: \(countFail), lines: \(lineCount)")
         } catch {
-            print("Error al leer el archivo: \(error)")
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "ImportProductsInteractor.loadTestData")
+            }
         }
     }
     private func deleteLocalFile(url: URL) throws {
@@ -78,17 +80,17 @@ nonisolated final class ImportProductsInteractor: ImportProductsUseCase {
                 try fileManager.removeItem(at: url)
             } catch {
                 print("Error al eliminar el archivo: \(error)")
-                throw LocalStorageError.fileSaveFailed("Error al guardar el archivo: \(error)")
+                throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "Error al eliminar/guardar el archivo: \(String(reflecting: error))")
             }
         }
     }
     private func copyFileToLocalFolder(url: URL) throws -> URL {
         guard url.startAccessingSecurityScopedResource() else {
-            throw LocalStorageError.fileSaveFailed("No se puede acceder al archivo de forma segura")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "No se puede acceder al archivo de forma segura")
         }
         let fileManager = FileManager.default
         guard let libraryDirectory = fileManager.urls(for: .libraryDirectory, in: .userDomainMask).first else {
-            throw LocalStorageError.fileSaveFailed("No se puedo obtener el directorio de Files")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "No se pudo obtener el directorio de Files")
         }
         let fileName = url.lastPathComponent + url.pathExtension
         let fileDirectory = libraryDirectory.appendingPathComponent("Files")
@@ -96,7 +98,7 @@ nonisolated final class ImportProductsInteractor: ImportProductsUseCase {
             try FileManager.default.createDirectory(at: fileDirectory, withIntermediateDirectories: true, attributes: nil)
         } catch {
             print("Error al crear el directorio de Files: \(error)")
-            throw LocalStorageError.fileSaveFailed("Error al crear el directorio de Files: \(error)")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "Error al crear el directorio de Files: \(String(reflecting: error))")
         }
         let fileURL = fileDirectory.appendingPathComponent(fileName)
         if fileManager.fileExists(atPath: fileURL.path(percentEncoded: false)) {
@@ -109,7 +111,7 @@ nonisolated final class ImportProductsInteractor: ImportProductsUseCase {
             return fileURL
         } catch {
             print("Error al guardar el archivo: \(error)")
-            throw LocalStorageError.fileSaveFailed("Error al guardar el archivo: \(error)")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "Error al eliminar/guardar el archivo: \(String(reflecting: error))")
         }
     }
     private func getTreatedUnitType(_ input: String) -> UnitType {

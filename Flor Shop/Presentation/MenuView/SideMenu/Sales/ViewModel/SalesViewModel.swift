@@ -2,7 +2,9 @@ import Foundation
 import FlorShopDTOs
 
 @Observable
-final class SalesViewModel {
+final class SalesViewModel: AlertPresenting {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
     var salesDetailsList: [SaleDetail] = []
     
     var order: SalesOrder = .dateAsc
@@ -117,7 +119,7 @@ final class SalesViewModel {
                 await fetchSalesDetailsList()
                 try await updateAmountsBar()
             } catch {
-                print("[SalesViewModel] Error: \(error.localizedDescription)")
+                await self.handle(error)
             }
         }
     }

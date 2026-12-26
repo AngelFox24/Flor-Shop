@@ -14,9 +14,7 @@ nonisolated final class RemoteProductManagerImpl: RemoteProductManager {
         self.sessionConfig = sessionConfig
     }
     func save(product: Product) async throws {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.invalidInput("[RemoteProductManagerImpl] Scoped token is invalid")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         let request = FlorShopCoreApiRequest.saveProduct(
             product: product.toProductDTO(),
             token: scopedToken.accessToken

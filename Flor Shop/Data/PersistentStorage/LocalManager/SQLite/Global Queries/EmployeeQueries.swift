@@ -21,7 +21,7 @@ nonisolated enum EmployeeQueries {
             ],
             mapper: { cursor in
                 guard let provider = try AuthProvider(rawValue: cursor.getString(name: "provider")) else {
-                    throw LocalStorageError.entityNotFound("Proveedor no coincide con enum")
+                    throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "Proveedor no coincide con enum")
                 }
                 return try EmployeeIdentity(
                     id: UUID(),

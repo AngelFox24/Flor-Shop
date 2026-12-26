@@ -29,7 +29,7 @@ nonisolated struct ScopedTokenPayload: Decodable, Sendable {
             let decoded = try JSONDecoder().decode(Self.self, from: data)
             self = decoded
         } catch {
-            print("Error decoding JWT payload:", error)
+            AppLogger.log(AppError.clientAuth(.sessionMissing, technicalMessage: "JWT payload decode failed: \(String(reflecting: error))"), context: "\(Self.self).init")
             return nil
         }
     }

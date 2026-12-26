@@ -72,7 +72,7 @@ nonisolated final class SQLiteRoleManager: LocalRoleManager {
                 }
             )
             guard let role else {
-                throw LocalStorageError.entityNotFound("No se encontro el rol")
+                throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "No se encontro el rol")
             }
             return role
         }
@@ -88,7 +88,7 @@ nonisolated final class SQLiteRoleManager: LocalRoleManager {
             parameters: [],
             mapper: { cursor in
                 guard let key = try PermissionKey(rawValue: cursor.getString(name: "key")) else {
-                    throw LocalStorageError.entityNotFound("El key de los permisos no coincide")
+                    throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "El key de los permisos no coincide")
                 }
                 return try Permissions(
                     id: UUID(),
@@ -113,7 +113,7 @@ nonisolated final class SQLiteRoleManager: LocalRoleManager {
             parameters: [self.sessionConfig.subsidiaryCic, roleCic],
             mapper: { cursor in
                 guard let key = try PermissionKey(rawValue: cursor.getString(name: "key")) else {
-                    throw LocalStorageError.entityNotFound("El key de los permisos no coincide")
+                    throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "El key de los permisos no coincide")
                 }
                 return try Permissions(
                     id: UUID(),

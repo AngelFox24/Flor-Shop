@@ -62,11 +62,7 @@ final class VersionCheckViewModel: AlertPresenting {
             try await fetchLatestVersion()
             try await validateVersion()
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-            }))
-            showAlert(alertInfo: alertInfo)
+            await handle(error)
         }
     }
     private func fetchLatestVersion() async throws {
@@ -77,7 +73,7 @@ final class VersionCheckViewModel: AlertPresenting {
             self.latestVersion = try await self.checkLatestVersionUseCase.execute()
         }
         guard let latestVersion else {
-            throw NSError(domain: "Error al obtener la versión más reciente", code: 0, userInfo: nil)
+            throw AppError.clientSystem(.internalError, technicalMessage: "Error al obtener la versión más reciente")
         }
         // Si ya pasaron más de 15 minutos, vuelve a consultar
         if currentDate.timeIntervalSince(latestVersion.lastChecked) > intervalRequest {
@@ -87,10 +83,10 @@ final class VersionCheckViewModel: AlertPresenting {
     }
     private func validateVersion() async throws {
         guard let latestVersion else {
-            throw NSError(domain: "Error al obtener la versión más reciente", code: 0, userInfo: nil)
+            throw AppError.clientSystem(.internalError, technicalMessage: "Error al obtener la versión más reciente")
         }
         guard Date().timeIntervalSince(latestVersion.lastChecked) <= intervalRequest else {
-            throw NSError(domain: "No es la request de la versión más reciente", code: 0, userInfo: nil)
+            throw AppError.clientSystem(.internalError, technicalMessage: "No es la request de la versión más reciente")
         }
         let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         print("Current Version: \(currentVersion), Minimum Version: \(latestVersion.minimumVersion), Latest Version: \(latestVersion.latestVersion)")

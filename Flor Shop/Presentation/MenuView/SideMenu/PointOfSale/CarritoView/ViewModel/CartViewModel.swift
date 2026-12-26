@@ -50,14 +50,7 @@ final class CartViewModel: AlertPresenting {
             print("When fecthing cart, totalInCart: \(self.cartCoreData?.total.cents ?? 0)")
             await fechtCustomer()
         } catch {
-            print("Error: \(error.localizedDescription)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: error.localizedDescription,
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     func fechtCustomer() async {
@@ -88,14 +81,7 @@ final class CartViewModel: AlertPresenting {
             } catch {
                 overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
                 guard !Task.isCancelled else { return }
-                print("[SaleListProductView] Ha ocurrido un error: \(error)")
-                self.showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: "Ha ocurrido un error al agregar producto al carrito.",
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }
@@ -105,7 +91,7 @@ final class CartViewModel: AlertPresenting {
                 try await self.deleteCartDetail(cartDetailId: cartDetailId)
                 await self.fetchCart()
             } catch {
-                print("[ListCartController] Error al eliminar el producto: \(error.localizedDescription)")
+                await self.handle(error)
             }
         }
     }
@@ -115,7 +101,7 @@ final class CartViewModel: AlertPresenting {
                 try await self.stepProductAmount(cartDetailId: cartDetailId, type: .decrease)
                 await self.fetchCart()
             } catch {
-                print("[ListCartController] Error al reducir la cantidad: \(error.localizedDescription)")
+                await self.handle(error)
             }
         }
     }
@@ -125,7 +111,7 @@ final class CartViewModel: AlertPresenting {
                 try await self.stepProductAmount(cartDetailId: cartDetailId, type: .increase)
                 await self.fetchCart()
             } catch {
-                print("[ListCartController] Error al aumentar la cantidad: \(error.localizedDescription)")
+                await self.handle(error)
             }
         }
     }
@@ -139,14 +125,7 @@ final class CartViewModel: AlertPresenting {
             } catch {
                 overlayViewModel.endLoading(id: loadingId, origin: "[ListCartController]")
                 guard !Task.isCancelled else { return }
-                print("Error al modificar la cantidad: \(error.localizedDescription)")
-                self.showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: "Ha ocurrido un error al modificar la cantidad. Por favor, intente nuevamente.",
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }
@@ -188,14 +167,7 @@ final class CartViewModel: AlertPresenting {
                 try await self.cartUseCase.setCustomerInCart(customerCic: nil)
                 await fetchCart()
             } catch {
-                print("Error: \(error.localizedDescription)")
-                showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: error.localizedDescription,
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }

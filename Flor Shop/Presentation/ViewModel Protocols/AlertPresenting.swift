@@ -25,27 +25,25 @@ extension AlertPresenting {
         file: StaticString = #fileID,
         line: UInt = #line,
         function: StaticString = #function
-    ) {
-        if error is CancellationError { return }
-
-        let context = "\(file):\(line) \(function)"
-        guard let appError = ErrorMapper.map(error, file: file, line: line, function: function) else { return }
-
-        AppLogger.log(appError, context: context)
-
-        switch appError.descriptor.display {
-        case .silent:
-            return
-        case .alert:
-            showAlert(alertInfo: AlertInfo(
-                tittle: appError.category == .business ? "No se pudo completar" : "Ocurrió un problema",
-                message: appError.userMessage,
-                mainButton: AlertInfo.ButtonConfig(
-                    text: "Aceptar",
-                    action: { [weak self] in
-                        self?.dismissAlert()
-                    }
-                )))
-        }
+    ) async {
+        await AppErrorHandler.shared.handle(
+            error,
+            file: file,
+            line: line,
+            function: function,
+            present: { [weak self] appError in
+                guard let self else { return }
+                self.showAlert(alertInfo: AlertInfo(
+                    tittle: appError.descriptor.title,
+                    message: appError.userMessage,
+                    mainButton: AlertInfo.ButtonConfig(
+                        text: "Aceptar",
+                        action: { [weak self] in
+                            self?.dismissAlert()
+                        }
+                    )
+                ))
+            }
+        )
     }
 }

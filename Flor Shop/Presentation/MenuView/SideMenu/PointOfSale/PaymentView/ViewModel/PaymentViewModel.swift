@@ -58,11 +58,7 @@ final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
             self.cartCoreData = try await self.cartUseCase.getCart()
             await fechtCustomer()
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-            }))
-            showAlert(alertInfo: alertInfo)
+            await handle(error)
         }
     }
     
@@ -88,21 +84,25 @@ final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
     func registerSale() async {
         do {
             guard let cart = cartCoreData else {
-                throw PresentationError.imcompleteFields("El carrito no existe en la BD")
+                throw AppError.clientBusiness(
+                    .invalidRequest,
+                    userMessage: "El carrito no existe en la BD",
+                    technicalMessage: "El carrito no existe en la BD"
+                )
             }
             guard !cart.cartDetails.isEmpty else {
-                throw PresentationError.imcompleteFields("El carrito esta vacío")
+                throw AppError.clientBusiness(
+                    .invalidRequest,
+                    userMessage: "El carrito esta vacío",
+                    technicalMessage: "El carrito esta vacío"
+                )
             }
             try Task.checkCancellation()
             try await self.registerSaleUseCase.execute(cart: cart, paymentType: paymentType, customerCic: customerInCar?.customerCic)
             self.clearView()
             try await self.cartUseCase.setCustomerInCart(customerCic: nil)
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-            }))
-            showAlert(alertInfo: alertInfo)
+            await handle(error)
         }
     }
     
@@ -113,14 +113,7 @@ final class PaymentViewModel: AlertPresenting, SaveTransactionHandling {
                 try await self.cartUseCase.setCustomerInCart(customerCic: nil)
                 await fetchCart()
             } catch {
-                print("Error: \(error.localizedDescription)")
-                showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: error.localizedDescription,
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }

@@ -65,9 +65,7 @@ struct SideMenuView: View {
     private func logout() {
         Task {
             await self.sessionViewModel.logout()
-            try? await self.sessionContainer.powerSyncService.disconnect()
         }
-        
     }
 }
 

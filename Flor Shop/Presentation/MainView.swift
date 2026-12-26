@@ -37,7 +37,11 @@ struct MainContendView: View {
             case .active:
                 print("[MainContendView] App en uso")
                 Task {
-                    try? await sessionContainer.powerSyncService.connect()
+                    do {
+                        try await sessionContainer.powerSyncService.connect()
+                    } catch {
+                        await overlayViewModel.handle(error)
+                    }
                 }
 
             case .inactive:
@@ -72,29 +76,15 @@ struct MainContendView: View {
             try await self.sessionContainer.powerSyncService.waitForFirstSync()
             self.overlayViewModel.endLoading(id: loadingId, origin: "[MainContendView]")
         } catch {
-            print("[MainContendView] Error: \(error)")
-            self.overlayViewModel.showAlert(
-                title: "Error en la inicializacion.",
-                message: "Ha ocurrido un error en la incializacion.",
-                primary: ConfirmAction(title: "Aceptar") {
-                    self.overlayViewModel.endLoading(id: loadingId, origin: "[MainContendView]")
-//                    self.sessionManager.logout()
-                }
-            )
+            self.overlayViewModel.endLoading(id: loadingId, origin: "[MainContendView]")
+            await self.overlayViewModel.handle(error)
         }
     }
     private func connectPowerSync() async {
         do {
             try await self.sessionContainer.powerSyncService.connect()
         } catch {
-            print("[MainContendView] Error al contectar a PowerSync: \(error)")
-            self.overlayViewModel.showAlert(
-                title: "Error al contectar a PowerSync",
-                message: "Ha ocurrido un error en la sincronización.",
-                primary: ConfirmAction(title: "Aceptar") {
-//                    self.sessionManager.logout()
-                }
-            )
+            await self.overlayViewModel.handle(error)
         }
     }
     private func connectPowerSyncTask() {

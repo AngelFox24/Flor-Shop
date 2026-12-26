@@ -9,6 +9,7 @@ struct SalesView: View {
                 .navigationTitle("Ventas")
                 .navigationSubtitle(viewModel.salesCurrentDateFilterString)
                 .navigationBarTitleDisplayMode(.inline)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     LogoToolBar(action: showMenu)
                     SalesTopToolbar(salesViewModel: binding)

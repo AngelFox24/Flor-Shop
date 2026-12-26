@@ -84,7 +84,7 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
         fieldsTrue()
         guard let product = try await createProduct() else {
             print("No se pudo crear producto")
-            throw LocalStorageError.saveFailed("No se pudo crear el producto")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "No se pudo crear el producto")
         }
         try await self.saveProductUseCase.execute(product: product)
         releaseResources()
@@ -106,14 +106,7 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
             try await fetchProduct(productCic: productCic)
         } catch {
             guard !Task.isCancelled else { return }
-            print("[AddProductView] Ha ocurrido un error: \(error)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al cargar un producto.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     private func fetchProduct(productCic: String) async throws {
@@ -124,7 +117,7 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
         do {
             try await addProduct()
         } catch {
-            handle(error)
+            await handle(error)
         }
     }
     func editProduct(product: Product) async throws {
@@ -157,7 +150,9 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
                 )
                 print("[AgregarViewModel] Firstry trajo imagen desde cache")
             } catch {
-                print("[AgregarViewModel] Firstry no trajo imagen, error: \(error)")
+                if let appError = ErrorMapper.map(error, function: #function) {
+                    AppLogger.log(appError, context: "AgregarViewModel.imageCache")
+                }
             }
             do {
                 if result == nil {
@@ -172,7 +167,6 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
                 }
                 print("[AgregarViewModel] Secondtry trajo imagen desde cache")
             } catch {
-                print("[AgregarViewModel] Secondtry no trajo imagen, error: \(error)")
                 throw error
             }
             print("[AgregarViewModel] Se obtuvo la imagen desde Kingfisher")
@@ -226,7 +220,9 @@ final class AgregarViewModel: AlertPresenting, SaveTransactionHandling {
                 self.agregarFields.imageUrl = ""
                 self.selectedLocalImage = optimizedImage
             } catch {
-                print("Error: \(error)")
+                if let appError = ErrorMapper.map(error, function: #function) {
+                    AppLogger.log(appError, context: "AgregarViewModel.setImage")
+                }
             }
         }
     }

@@ -25,41 +25,52 @@ struct GoogleSingInButton: View {
             audioPlayer = try AVAudioPlayer(contentsOf: url)
             audioPlayer?.play()
         } catch {
-            print("No se pudo reproducir el sonido. Error: \(error.localizedDescription)")
+            if let appError = ErrorMapper.map(error) {
+                AppLogger.log(appError, context: "GoogleSingInButton.playSound")
+            }
         }
     }
     private func handleSignInButton() {
         let loadingId = self.overlayViewModel.showLoading(origin: "[GoogleSingInButton]")
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
-          print("There is no active window scene")
-          return
-        }
-        guard let rootViewController = windowScene.windows.first(where: { $0.isKeyWindow })?
-            .rootViewController
-        else {
-          print("There is no key window or root view controller")
-          return
-        }
         Task {
+            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
+                self.overlayViewModel.endLoading(id: loadingId, origin: "[GoogleSingInButton]")
+                await self.overlayViewModel.handle(
+                    AppError.clientSystem(.internalError, technicalMessage: "[GoogleSingInButton] There is no active window scene")
+                )
+                return
+            }
+            guard let rootViewController = windowScene.windows.first(where: { $0.isKeyWindow })?
+                .rootViewController
+            else {
+                self.overlayViewModel.endLoading(id: loadingId, origin: "[GoogleSingInButton]")
+                await self.overlayViewModel.handle(
+                    AppError.clientSystem(.internalError, technicalMessage: "[GoogleSingInButton] There is no key window or root view controller")
+                )
+                return
+            }
             do {
                 let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController)
                 guard let token = result.user.idToken?.tokenString else {
-                    throw NSError(domain: "No token", code: 0, userInfo: nil)
-                }
-                print("[GoogleSingInButton] googletoken: \(token)")
-                self.action(token)
-                self.overlayViewModel.endLoading(id: loadingId, origin: "[GoogleSingInButton]")
-            } catch {
-                self.overlayViewModel.showAlert(
-                    title: "Alert",
-                    message: "No se pudo iniciar sesión con Google. Inténtalo nuevamente.",
-                    primary: ConfirmAction(
-                        title: "Ok",
-                        action: {
-                            self.overlayViewModel.endLoading(id: loadingId, origin: "[GoogleSingInButton]")
-                        }
+                    throw AppError.clientAuth(
+                        .authProviderFailed,
+                        technicalMessage: "[GoogleSingInButton] Google idToken is nil"
                     )
-                )
+                }
+                self.overlayViewModel.endLoading(id: loadingId, origin: "[GoogleSingInButton]")
+                self.action(token)
+            } catch {
+                self.overlayViewModel.endLoading(id: loadingId, origin: "[GoogleSingInButton]")
+                if let appError = error as? AppError {
+                    await self.overlayViewModel.handle(appError)
+                } else {
+                    await self.overlayViewModel.handle(
+                        AppError.clientAuth(
+                            .authProviderFailed,
+                            technicalMessage: "[GoogleSingInButton] GoogleSignIn failed: \(String(reflecting: error))"
+                        )
+                    )
+                }
             }
         }
     }

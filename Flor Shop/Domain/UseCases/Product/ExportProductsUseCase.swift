@@ -63,7 +63,9 @@ nonisolated final class ExportProductsInteractor: ExportProductsUseCase {
                 fileHandle.closeFile()
             }
         } catch {
-            print("Error al crear el archivo CSV: \(error)")
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "ExportProductsInteractor.createCSVFile")
+            }
         }
     }
 

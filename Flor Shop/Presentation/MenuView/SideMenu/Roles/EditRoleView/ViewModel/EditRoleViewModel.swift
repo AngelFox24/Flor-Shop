@@ -42,12 +42,8 @@ final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
                 self.roleNameIsDisable = role.isSystemRole
             }
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-                self?.isLoading = false
-            }))
-            showAlert(alertInfo: alertInfo)
+            isLoading = false
+            await handle(error)
         }
     }
     // Helpers opcionales para la vista
@@ -77,14 +73,7 @@ final class EditRoleViewModel: AlertPresenting, SaveTransactionHandling {
             try await rolesUseCase.save(dto: dto)
             dismiss()
         } catch {
-            print("Error: \(error.localizedDescription)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: error.localizedDescription,
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
 }

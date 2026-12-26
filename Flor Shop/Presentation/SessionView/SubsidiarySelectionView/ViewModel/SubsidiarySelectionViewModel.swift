@@ -10,14 +10,7 @@ final class SubsidiarySelectionViewModel: AlertPresenting {
         do {
             self.subsidiaries = try await sessionViewModel.getSubsidiaries(companyCic: companyCic)
         } catch {
-            print("Error: \(error.localizedDescription)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: error.localizedDescription,
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     func selectSubsidiary(subsidiaryCic: String, sessionViewModel: SessionViewModel) {
@@ -25,14 +18,7 @@ final class SubsidiarySelectionViewModel: AlertPresenting {
             do {
                 try await sessionViewModel.selectSubsidiary(subsidiaryCic: subsidiaryCic)
             } catch {
-                print("Error: \(error.localizedDescription)")
-                self.showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: error.localizedDescription,
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }

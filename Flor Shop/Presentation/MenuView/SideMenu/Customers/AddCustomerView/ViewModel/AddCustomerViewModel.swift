@@ -44,7 +44,9 @@ final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
                 self.fieldsAddCustomer.imageUrl = ""
                 self.selectedImage = optimizedImage
             } catch {
-                print("Error: \(error)")
+                if let appError = ErrorMapper.map(error, function: #function) {
+                    AppLogger.log(appError, context: "AddCustomerViewModel.setImage")
+                }
             }
         }
     }
@@ -64,14 +66,7 @@ final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
             try await fetchCustomer(customerCic: customerCic)
         } catch {
             guard !Task.isCancelled else { return }
-            print("Error al cargar cliente: \(error.localizedDescription)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al cargar el cliente. Inténtalo más tarde.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     private func fetchCustomer(customerCic: String) async throws {
@@ -89,7 +84,9 @@ final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
                 let optimizedImage = try self.saveImageUseCase.getOptimizedImage(uiImage: result.image)
                 self.selectedImage = optimizedImage
             } catch {
-                print("No se pudo cargar imagen, se ignora: \(error)")
+                if let appError = ErrorMapper.map(error, function: #function) {
+                    AppLogger.log(appError, context: "AddCustomerViewModel.editCustomer.image")
+                }
             }
         }
         fieldsAddCustomer.imageUrl = customer.imageUrl
@@ -112,21 +109,14 @@ final class AddCustomerViewModel: AlertPresenting, SaveTransactionHandling {
             back()
         } catch {
             guard !Task.isCancelled else { return }
-            print("Error al agregar cliente: \(error)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al guardar el cliente. Inténtalo más tarde.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     private func saveCustomer() async throws {
         fieldsTrue()
         guard let customer = try await createCustomer() else {
             print("No se pudo crear Cliente")
-            throw LocalStorageError.saveFailed("No se pudo crear Cliente")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "No se pudo crear Cliente")
         }
         try await self.saveCustomerUseCase.execute(customer: customer)
         await releaseResources()

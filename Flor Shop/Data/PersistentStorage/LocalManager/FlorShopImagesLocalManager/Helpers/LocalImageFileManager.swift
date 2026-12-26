@@ -68,14 +68,14 @@ nonisolated struct LocalImageFileManagerImpl: LocalImageFileManager {
         //Validar antes de guardar que la imagen no sea muy grande
         //Tamaño maximo permitido es 1920x1080
         guard let libraryDirectory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else {
-            throw LocalStorageError.fileSaveFailed("No se puedo obtener el directorio de imagenes")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "No se pudo obtener el directorio de imágenes")
         }
         let imagesDirectory = libraryDirectory.appendingPathComponent("Images")
         do {
             try FileManager.default.createDirectory(at: imagesDirectory, withIntermediateDirectories: true, attributes: nil)
         } catch {
             print("Error al crear el directorio de imágenes: \(error)")
-            throw LocalStorageError.fileSaveFailed("Error al crear el directorio de imágenes: \(error)")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "Error al crear el directorio de imágenes: \(String(reflecting: error))")
         }
         let fileURL = imagesDirectory.appendingPathComponent(hash + ".jpeg")
         do {
@@ -84,18 +84,18 @@ nonisolated struct LocalImageFileManagerImpl: LocalImageFileManager {
             return fileURL
         } catch {
             print("Error al guardar la imagen: \(error)")
-            throw LocalStorageError.fileSaveFailed("Error al guardar la imagen: \(error)")
+            throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "Error al guardar la imagen: \(String(reflecting: error))")
         }
     }
     func getUIImage(data: Data) throws -> UIImage {
         guard let uiImage = UIImage(data: data) else {
-            throw LocalStorageError.invalidInput("No se puede convertir de Data a UIImage")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede convertir Data a UIImage")
         }
         return uiImage
     }
     func getImageData(uiImage: UIImage) throws -> Data {
         guard let imageData = uiImage.jpegData(compressionQuality: 1.0) else {
-            throw LocalStorageError.invalidInput("No se puede convertir de Data a UIImage")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede convertir Data a UIImage")
         }
         return imageData
     }
@@ -116,7 +116,7 @@ nonisolated struct LocalImageFileManagerImpl: LocalImageFileManager {
               let sourceType = CGImageSourceGetType(source),
               let mutableData = CFDataCreateMutableCopy(nil, 0, imageData as CFData),
               let destination = CGImageDestinationCreateWithData(mutableData, sourceType, 1, nil) else {
-            throw LocalStorageError.fileSaveFailed("No se puede obtener CGImageDestination en editOrientation")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede obtener CGImageDestination en editOrientation")
         }
         
         let options = [kCGImagePropertyOrientation: NSNumber(value: newOrientation)]
@@ -131,14 +131,14 @@ nonisolated struct LocalImageFileManagerImpl: LocalImageFileManager {
               let metaData = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
               let tiffData = metaData[kCGImagePropertyTIFFDictionary as String] as? [String: Any],
               let orientation = tiffData[kCGImagePropertyTIFFOrientation as String] as? Int else {
-            throw LocalStorageError.fileSaveFailed("No se puede extraer la orientacion")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede extraer la orientacion")
         }
         return orientation
     }
     private func resizeImage(data: inout Data, maxWidth: CGFloat, maxHeight: CGFloat) throws {
         guard let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(imageSource, 0, nil) else {
-            throw LocalStorageError.fileSaveFailed("No se puede convertir Data a Image")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede convertir Data a CGImage")
         }
         
         let width = CGFloat(image.width)
@@ -162,23 +162,23 @@ nonisolated struct LocalImageFileManagerImpl: LocalImageFileManager {
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
         guard let context = CGContext(data: nil, width: Int(newSize.width), height: Int(newSize.height), bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace, bitmapInfo: bitmapInfo.rawValue) else {
-            throw LocalStorageError.fileSaveFailed("No se puede crear CGContext")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede crear CGContext")
         }
         
         context.interpolationQuality = .high
         context.draw(image, in: CGRect(origin: .zero, size: newSize))
         
         guard let newImage = context.makeImage() else {
-            throw LocalStorageError.fileSaveFailed("No se puede crear CGImage")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede crear CGImage")
         }
         
         let resizedImageData = CFDataCreateMutable(nil, 0)
         guard let resizedData = resizedImageData else {
-            throw LocalStorageError.fileSaveFailed("No se puede crear CFMutableData")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede crear CFMutableData")
         }
         let dest = CGImageDestinationCreateWithData(resizedData, UTType.jpeg.identifier as CFString, 1, nil)
         guard let destination = dest else {
-            throw LocalStorageError.fileSaveFailed("No se puede crear CGImageDestination")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede crear CGImageDestination")
         }
         // Configurar opciones para eliminar los metadatos
         let options: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: 0.7, kCGImageDestinationMetadata: true]

@@ -14,9 +14,7 @@ nonisolated final class RemoteRoleManagerImpl: RemoteRoleManager {
         self.sessionConfig = sessionConfig
     }
     func save(dto: RoleServerDTO) async throws {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.invalidInput("[RemoteRoleManagerImpl] Scoped token is invalid")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         let request = FlorShopAuthApiRequest.saveRole(
             dto: dto,
             scopedToken: scopedToken.accessToken

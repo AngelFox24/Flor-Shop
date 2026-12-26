@@ -163,7 +163,6 @@
                   "kind": "group",
                   "path": "LocalManager",
                   "children": [
-                    { "path": "LocalStorageError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                     {
                       "kind": "group",
                       "path": "FlorShopImagesLocalManager",
@@ -241,12 +240,6 @@
           "path": "Domain",
           "children": [
             {
-              "kind": "group",
-              "path": "BusinessLogicError",
-              "children": [
-                { "path": "BusinessLogicError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-              ],
-            }, {
               "kind": "group",
               "path": "Entities",
               "children": [
@@ -392,43 +385,18 @@
               "kind": "group",
               "path": "Errors",
               "children": [
-                {
-                  "kind": "group",
-                  "path": "Core",
-                  "children": [
-                    { "path": "ErrorCategory.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "ErrorDisplayMode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "ErrorDescriptor.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "AppErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "AppError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "ErrorMapper.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                    { "path": "AppLogger.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                  ],
-                }, {
-                  "kind": "group",
-                  "path": "BE",
-                  "children": [
-                    { "path": "BusinessErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                  ],
-                }, {
-                  "kind": "group",
-                  "path": "NE",
-                  "children": [
-                    { "path": "NetworkErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                  ],
-                }, {
-                  "kind": "group",
-                  "path": "AE",
-                  "children": [
-                    { "path": "AuthErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                  ],
-                }, {
-                  "kind": "group",
-                  "path": "SE",
-                  "children": [
-                    { "path": "SystemErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                  ],
-                },
+                { "path": "AppError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "AppErrorAction.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "AppErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "AppLogger.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "AuthErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "BusinessErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "ErrorDescriptor.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "ErrorDisplayMode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "ErrorMapper.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "NetworkErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "ServerErrorCatalog.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "SystemErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
               ],
             },
           ],
@@ -461,9 +429,9 @@
           "children": [
             {
               "kind": "group",
-              "path": "PresentationError",
+              "path": "ErrorHandling",
               "children": [
-                { "path": "PresentationError.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "AppErrorHandler.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
               ],
             }, {
               "kind": "group",
@@ -1219,7 +1187,6 @@
                       "children": [
                         { "path": "AlertView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "EditAmountView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
-                        { "path": "ErrorView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "LoadingView.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                         { "path": "OverlayContainer.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                       ],
@@ -1463,7 +1430,6 @@
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Cert]": "CERT",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
     "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
-    "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
     "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
     "SWIFT_STRICT_CONCURRENCY": "complete",
@@ -1471,6 +1437,6 @@
     "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY": "YES",
     "VALIDATE_PRODUCT": "NO",
   },
-  "last-upgrade": "27.2",
+  "last-upgrade": "27.3",
   "last-swift-update": "14.3",
 }

@@ -501,7 +501,7 @@ Implementación total en la app iOS (cliente/frontend, origen `C` para errores p
 ### 6.1 Punto de partida y alcance
 
 - El sobre y los códigos del servidor viven en `florshop-dtos`: `ErrorOrigin`, `ErrorCategory`, `APIErrorResponse`, `ServerError`, `ServerAuthErrorCode` (`AE` 1–25 + `unknown = 999`) y `ServerBusinessErrorCode` (`BE` 1–61 + `unknown = 999`).
-- iOS elimina su `ErrorCategory` local duplicada (`Domain/Errors/Core/ErrorCategory.swift`) y usa `ErrorOrigin` y `ErrorCategory` de `FlorShopDTOs`. Todos los archivos que los referencian importan `FlorShopDTOs`.
+- iOS elimina su `ErrorCategory` local duplicada y usa `ErrorOrigin` y `ErrorCategory` de `FlorShopDTOs`. Todos los archivos que los referencian importan `FlorShopDTOs`.
 - Los enums `AppErrorCode`/`AuthErrorCode`/`BusinessErrorCode`/`NetworkErrorCode`/`SystemErrorCode` actuales son prototipos no cerrados y se reemplazan por el catálogo final de cliente de la sección 6.4. Su numeración comienza en 1 por categoría y no pretende ser contrato del servidor.
 - La identidad de un error en iOS es `origin` + `category` + `code`; el texto del `message` técnico del backend nunca se usa como identidad ni se muestra al usuario.
 - Cancelaciones (`CancellationError`, `URLError.cancelled`) se ignoran: `ErrorMapper.map` devuelve `nil`, no se loguean como error de usuario ni muestran alerta.
@@ -516,7 +516,6 @@ import FlorShopDTOs
 
 nonisolated enum AppErrorAction: Sendable, Equatable {
     case none
-    case refreshScopedToken
     case logout
 }
 
@@ -566,7 +565,7 @@ nonisolated struct ErrorDescriptor: Sendable, Equatable {
 
 Constructores de `AppError` (equivalente a `WebError.client/serverAuth/serverBusiness/unknownServer`):
 
-- `.client(_ code: ClientErrorCode, userMessage: String? = nil, technicalMessage: String? = nil, requestId: String? = nil, statusCode: Int? = nil, underlyingCode: Int? = nil)` → `origin: .client`, categoría/código/descriptor/acción del `ClientErrorCode`.
+- `.client(_ code: AppErrorCode, userMessage: String? = nil, technicalMessage: String? = nil, requestId: String? = nil, statusCode: Int? = nil, underlyingCode: Int? = nil)` → `origin: .client`, categoría/código/descriptor/acción del `AppErrorCode`.
 - `.serverAuth(_ code: ServerAuthErrorCode, statusCode: Int?, technicalMessage: String?, requestId: String?, raw: APIErrorResponse)` → `origin: .server`, categoría `.auth`, `code: code.rawValue`, descriptor local de `ServerErrorCatalog`, `action` según la tabla de acciones, `rawServerError: raw`.
 - `.serverBusiness(_ code: ServerBusinessErrorCode, ...)` → `origin: .server`, categoría `.business`, `code: code.rawValue`, descriptor local, `action: .none`, `rawServerError: raw`.
 - `.unknownServer(_ raw: APIErrorResponse, statusCode: Int?, fallbackRequestId: String?)` → `origin: .client`, categoría `.system`, `code: 999` (`C-SE-999`), descriptor genérico de cliente, `rawServerError: raw`, `requestId: raw.requestId ?? fallbackRequestId`, `technicalMessage` con `type/code/message/status` reales.
@@ -574,13 +573,13 @@ Constructores de `AppError` (equivalente a `WebError.client/serverAuth/serverBus
 Reglas del descriptor local:
 
 - `ServerAuthErrorCode` y `ServerBusinessErrorCode` tienen descriptor local en iOS (`ServerErrorCatalog.swift`), con los mismos textos que `WebErrorCatalog` de `FlorShopWeb` (títulos derivados de categoría/status con la misma tabla que web). `unknown = 999` no tiene descriptor de servidor: nunca se construye `S-AE-999`/`S-BE-999`.
-- Los códigos de cliente tienen su propio descriptor local en `ClientErrorCode.swift`.
+- Los códigos de cliente tienen su propio descriptor local en los archivos de categoría de `Domain/Errors/` (`AuthErrorCode.swift`, `BusinessErrorCode.swift`, `NetworkErrorCode.swift`, `SystemErrorCode.swift`, con `AppErrorCode` como protocolo común).
 - Al usuario se le muestra `descriptor.title` como título de alerta y `AppError.userMessage` como mensaje (incluye el código entre corchetes, p. ej. `[S-AE-005] Tu autorización para esta tienda expiró.`).
-- `technicalMessage`, `requestId`, `statusCode`, `underlyingCode` y `rawServerError` se guardan solo para logs/soporte; nunca se muestran en la UI ni se incluyen en `ErrorView`/`AlertInfo`.
+- `technicalMessage`, `requestId`, `statusCode`, `underlyingCode` y `rawServerError` se guardan solo para logs/soporte; nunca se muestran en la UI ni se incluyen en `AlertInfo`.
 
 ### 6.3 Casteo central en `ErrorMapper`
 
-`Domain/Errors/Core/ErrorMapper.swift` se reescribe como único punto de traducción de cualquier `Error` a `AppError?` (devuelve `nil` solo para cancelaciones). Orden de resolución:
+`Domain/Errors/ErrorMapper.swift` se reescribe como único punto de traducción de cualquier `Error` a `AppError?` (devuelve `nil` solo para cancelaciones). No existen ya `LocalStorageError`, `BusinessLogicError` ni `PresentationError`: todos los errores locales se lanzan como `AppError.clientAuth(...)`, `clientBusiness(...)`, `clientNetwork(...)` o `clientSystem(...)`. Orden de resolución:
 
 1. `CancellationError` o `URLError` con `.cancelled` → `nil`.
 2. `AppError` → se devuelve tal cual.
@@ -598,14 +597,7 @@ Reglas del descriptor local:
    - `.invalidResponse` → `C-NE-004`.
    - `.decodingFailed(underlying)` → `C-SE-001`, `technicalMessage` con `String(reflecting: underlying)` (este es el camino real del decoding fallido; se elimina la rama muerta `error is DecodingError` del mapper actual).
    - `.encodingFailed(underlying)` → `C-SE-002`, `technicalMessage` con `String(reflecting: underlying)`.
-6. Errores locales de dominio:
-   - `LocalStorageError`:
-     - `.fetchFailed`, `.syncFailed`, `.entityNotFound` → `C-SE-006` (`localStorageReadFailed`), `technicalMessage` con el string asociado.
-     - `.saveFailed`, `.fileSaveFailed` → `C-SE-007` (`localStorageWriteFailed`), `technicalMessage` con el string asociado.
-     - `.invalidInput` → `C-BE-001` (`invalidRequest`) por defecto, pero solo después de limpiar los usos que no son validación (ver 6.7).
-   - `BusinessLogicError.outOfStock` → se reemplaza el throw por `AppError.client(.outOfStock, ...)` (`C-BE-002`).
-   - `PresentationError.imcompleteFields` → se reemplaza el throw por `AppError.client(.invalidRequest, userMessage: mensaje, ...)` (`C-BE-001`), conservando el texto específico como `userMessage` local y el original en `technicalMessage`.
-   - Errores de token locales (token base/scoped/refresh ausente o inválido en Keychain, payload JWT no decodificable) → `C-AE-001` (`sessionMissing`) con acción `.logout`.
+6. Errores locales: SQLite/archivos, imágenes, validaciones y tokens ya se lanzan como `AppError.clientAuth(...)`/`clientBusiness(...)`/`clientNetwork(...)`/`clientSystem(...)` (`C-BE-001`/`002`/`003`, `C-SE-004`/`005`/`006`/`007`/`008`, `C-AE-001`/`002`), por lo que el paso 2 los devuelve tal cual. Los errores de token locales (token base/scoped/refresh ausente o inválido en Keychain, payload JWT no decodificable) son `C-AE-001` (`sessionMissing`) con acción `.logout`.
 7. Cualquier otro `Error` no clasificado (`NSError`, `PowerSyncError`, GRDB, Kingfisher, `DecodingError` local fuera de `NetworkManager`, etc.) → `C-SE-003` (`internalError`), `technicalMessage: String(reflecting: error)`, `action: .none`. Si el catch es intencionalmente silencioso (p. ej. fallback de imagen desde caché), se registra con `AppLogger` como `.silent` o se mantiene el `catch` de log únicamente, sin mostrar alerta.
 
 Ejemplos de casteo esperados:
@@ -613,15 +605,15 @@ Ejemplos de casteo esperados:
 | Entrada capturada | Decodificación | `AppError` resultante | Acción |
 |---|---|---|---|
 | `HTTPError(403, {"type":"AE","code":24,"message":"...","requestId":"r1"})` | `.asServerError() == .auth(.permissionDenied)` | `S-AE-024`, `origin .server`, `category .auth`, `requestId "r1"` | `.none` |
-| `HTTPError(401, {"type":"AE","code":5,"message":"...","requestId":"r2"})` | `.auth(.scopedTokenExpired)` | `S-AE-005`, `origin .server`, `requestId "r2"` | `.refreshScopedToken` |
+| `HTTPError(401, {"type":"AE","code":5,"message":"...","requestId":"r2"})` | `.auth(.scopedTokenExpired)` | `S-AE-005`, `origin .server`, `requestId "r2"` | `.logout` |
 | `HTTPError(409, {"type":"BE","code":41,"message":"...","requestId":"r3"})` | `.business(.outOfStock)` | `S-BE-041`, `origin .server`, `requestId "r3"` | `.none` |
 | `HTTPError(400, {"type":"BE","code":999})` | `.unknown(raw)` | `C-SE-999`, `origin .client`, `rawServerError` conservado | `.none` |
 | `HTTPError(500, {"message":"Internal server error","requestId":"r4"})` | `APIErrorResponse` falla; `FallbackErrorPayload` opcional para logs | `C-SE-999`, `statusCode 500`, `requestId` de log `"r4"` | `.none` |
 | `NetworkError.decodingFailed(err)` | directo | `C-SE-001`, `origin .client`, `category .system` | `.none` |
 | `URLError(.timedOut)` | directo | `C-NE-002`, `underlyingCode -1001` | `.none` |
-| `LocalStorageError.fileSaveFailed("...")` | directo | `C-SE-007`, `origin .client` | `.none` |
-| `PresentationError.imcompleteFields("El carrito esta vacío")` | reemplazado por `AppError.client` | `C-BE-001` con `userMessage` "El carrito esta vacío" | `.none` |
-| `BusinessLogicError.outOfStock("...")` | reemplazado por `AppError.client` | `C-BE-002` | `.none` |
+| `AppError.clientSystem(.localStorageWriteFailed, ...)` | directo | `C-SE-007`, `origin .client` | `.none` |
+| `AppError.clientBusiness(.invalidRequest, userMessage: "El carrito esta vacío", ...)` | directo | `C-BE-001` con `userMessage` "El carrito esta vacío" | `.none` |
+| `AppError.clientBusiness(.outOfStock, ...)` | directo | `C-BE-002` | `.none` |
 
 ### 6.4 Catálogo final de códigos de cliente iOS
 
@@ -631,7 +623,7 @@ Reemplaza los prototipos `AuthErrorCode`, `BusinessErrorCode`, `NetworkErrorCode
 |---|---|---|---|
 | `C-AE-001` | `sessionMissing` | Token base/scoped/refresh ausente, corrupto o no decodificable en Keychain; payload JWT local inválido; sesión local no recuperable | `.logout` |
 | `C-AE-002` | `authProviderFailed` | Fallo/cancelación no manejada del SDK de Google o `idToken` ausente en cliente | `.none` |
-| `C-BE-001` | `invalidRequest` | Validación local, campos incompletos, `PresentationError`, `LocalStorageError.invalidInput` no reclasificado | `.none` |
+| `C-BE-001` | `invalidRequest` | Validación local, campos incompletos, cantidad inválida, petición mal formada | `.none` |
 | `C-BE-002` | `outOfStock` | Stock insuficiente validado localmente (carrito SQLite) | `.none` |
 | `C-BE-003` | `customerChangePending` | Pago de deuda de cliente con vuelto pendiente (`CustomerRepository`) | `.none` |
 | `C-NE-001` | `connectionFailed` | `URLError` de conexión/servidor no alcanzable | `.none` |
@@ -643,8 +635,8 @@ Reemplaza los prototipos `AuthErrorCode`, `BusinessErrorCode`, `NetworkErrorCode
 | `C-SE-003` | `internalError` | Error local inesperado/no clasificado (`NSError`, PowerSync, Kingfisher, etc.) | `.none` |
 | `C-SE-004` | `keychainReadFailed` | `SecItemCopyMatching` falla con `OSStatus` distinto de `errSecItemNotFound` | `.none` |
 | `C-SE-005` | `keychainSaveFailed` | `SecItemAdd`/`SecItemUpdate`/`SecItemDelete` fallan al guardar o limpiar tokens | `.none` |
-| `C-SE-006` | `localStorageReadFailed` | `LocalStorageError.fetchFailed` / `.syncFailed` / `.entityNotFound` | `.none` |
-| `C-SE-007` | `localStorageWriteFailed` | `LocalStorageError.saveFailed` / `.fileSaveFailed` | `.none` |
+| `C-SE-006` | `localStorageReadFailed` | Lectura/consulta SQLite fallida o entidad local no encontrada | `.none` |
+| `C-SE-007` | `localStorageWriteFailed` | Escritura/guardado SQLite o fallo de archivo local | `.none` |
 | `C-SE-008` | `imageProcessingFailed` | Conversión/optimización local de imagen fallida | `.none` |
 | `C-SE-999` | `unknown` | Envelope desconocido/`999`, fallback HTTP sin envelope, routing/proxy | `.none` |
 
@@ -682,10 +674,10 @@ Acciones de autenticación de servidor:
 
 | Código | Cases | Acción |
 |---|---|---|
-| `S-AE-005` | `scopedTokenExpired` | `.refreshScopedToken` |
 | `S-AE-001`, `002`, `003` | `baseTokenMissing`, `baseTokenExpired`, `baseTokenInvalid` | `.logout` |
+| `S-AE-004`, `005`, `006` | `scopedTokenMissing`, `scopedTokenExpired`, `scopedTokenInvalid` | `.logout` |
 | `S-AE-010`, `011`, `012` | `refreshTokenInvalid`, `refreshTokenExpired`, `refreshTokenRevoked` | `.logout` |
-| Resto de `S-AE` (incluidos `004`, `006`, `013`–`025`) | códigos de auth sin acción de sesión automática | `.none` |
+| Resto de `S-AE` (incluidos `013`–`025`) | códigos de auth sin acción de sesión automática | `.none` |
 | Todos los `S-BE` (1–61) | errores de negocio | `.none` |
 
 Títulos por status/categoría (misma regla que web):
@@ -707,16 +699,13 @@ Títulos por status/categoría (misma regla que web):
 
 Las acciones se ejecutan en un único punto (`AppErrorHandler`/coordinador de sesión) antes de presentar la alerta; los ViewModels no limpian tokens ni navegan por su cuenta.
 
-- **`.refreshScopedToken`** (`S-AE-005`):
-  - Obtener el `subsidiaryCic` de la sesión activa (`SessionContainer.session.subsidiaryCic`) y llamar a un nuevo `TokenManager.forceRefreshScopedToken(subsidiaryCic:)` que refresca aunque el `exp` local aún no haya vencido, reutilizando el single-flight `refreshTask` (sin mezclar tareas de base token y scoped token) y guarda el nuevo token.
-  - Si el refresh tiene éxito: se mantiene la sesión y no se re-ejecuta automáticamente la operación original; se muestra el descriptor local `S-AE-005` para que el usuario repita la acción. Si el refresh devuelve `S-AE-005` otra vez, no se vuelve a intentar (sin bucle).
-  - Si el refresh falla: se mapea el error del refresh sin permitir otro refresh recursivo. Si su acción es `.logout` (p. ej. `S-AE-010`/`011`/`012` o `C-AE-001`) se hace logout forzado; si es `C-NE` se muestra el error de red sin borrar sesión; cualquier otro error se muestra con su descriptor local.
-- **`.logout`** (`S-AE-001`/`002`/`003`, `S-AE-010`/`011`/`012`, `C-AE-001` con sesión activa):
-  - Limpiar tokens: nuevo `TokenManager.clearAll()` que limpia `currentToken`, cancela/resetea `refreshTask` y llama a `TokenStore.clearAll()` (borra todos los ítems del servicio del bundle: base, scoped y provider; ignora `errSecItemNotFound`, otros `OSStatus` se loguean/mapean a `C-SE-004`).
-  - Limpiar sesión local: `LocalSessionManager.clear()` (UserDefaults `"session"`).
-  - Desconectar PowerSync si `SessionContainer` está activo y poner `SessionViewModel.sessionContainer = nil` para que `MainView` vuelva a `WelcomeView`/login. Centralizar este cleanup para que el logout manual de `SideMenuView`/`SessionViewModel.logout()` use el mismo camino y tampoco deje tokens huérfanos.
+- **`.logout`** (todo `S-AE` de sesión: `S-AE-001`/`002`/`003`, `S-AE-004`/`005`/`006`, `S-AE-010`/`011`/`012`, y `C-AE-001` con sesión activa):
+  - No existe `.refreshScopedToken`: un `S-AE-005` (`scopedTokenExpired`) se resuelve con logout forzado, igual que el resto de errores de sesión.
+  - Limpiar tokens: `TokenManager.clearAll()` limpia `currentToken`, cancela/resetea `refreshTask` y llama a `TokenStore.clearAll()` (borra todos los ítems del servicio del bundle: base, scoped y provider; ignora `errSecItemNotFound`, otros `OSStatus` se loguean/mapean a `C-SE-005`).
+  - Limpiar sesión local: `LogOutUseCase`/`SessionRepository` (`LocalSessionManager.clear()`, UserDefaults `"session"`).
+  - Desconectar PowerSync si `SessionContainer` está activo y poner `SessionViewModel.sessionContainer = nil` para que `MainView` vuelva a `WelcomeView`/login. El logout manual de `SideMenuView` y el forzado de `AppErrorHandler` pasan ambos por `SessionViewModel.logout()`/`handleForcedLogout()`/`performLogout()`.
   - En logout forzado no se muestra la alerta del error (la navegación al login es la respuesta); se registra en logs con `fullCode` + `requestId` + técnico. Si la sesión no está activa (login/selección/registro), solo se limpian tokens y se muestra la alerta local.
-  - `TokenManager.getToken`/`TokenRefreshable.refreshToken` y los `Remote*Manager`/`RemoteSessionManager`/`PostgresConnector` reemplazan los `LocalStorageError.invalidInput("...token...")` actuales por `AppError.client(.sessionMissing, ...)`: si falta el token o el refresh token, se trata como `C-AE-001`, no como error de almacenamiento genérico.
+  - `TokenManager.getToken`/`TokenRefreshable.refreshToken` y los `Remote*Manager`/`RemoteSessionManager`/`PostgresConnector` lanzan `AppError.clientAuth(.sessionMissing, ...)` si falta el token o el refresh token, tratado como `C-AE-001`.
 - **`C-NE`**: mensaje local, sin limpiar sesión y sin reintento automático ni botón de reintento.
 - **`S-BE`**: mensaje local específico, sin acción de sesión.
 - **`S-AE` sin acción / `C-SE-003` / `C-SE-999`**: mensaje local; no se muestra `message` técnico ni body crudo.
@@ -727,78 +716,79 @@ Las acciones se ejecutan en un único punto (`AppErrorHandler`/coordinador de se
 
 - `TokenStore.load`: si `SecItemCopyMatching` devuelve `errSecItemNotFound` → `nil`; otro `OSStatus` → `C-SE-004`; si el `Data` no decodifica `TokenRefreshable` → `C-AE-001` (sesión corrupta). Dejar de imprimir tokens en consola (`print` con `accessToken` se elimina).
 - `TokenStore.save`: revisar el `OSStatus` de `SecItemAdd`/`SecItemUpdate` y lanzar `C-SE-005` si falla; `TokenManager.save` deja de usar `try?` y propaga/loguea el fallo.
-- `TokenStore.clearAll()` nuevo; `TokenManager.clearAll()` nuevo. `TokenManager.getToken` si el store devuelve `nil` → `AppError.client(.sessionMissing...)` (`C-AE-001`).
+- `TokenStore.clearAll()` y `TokenManager.clearAll()`. `TokenManager.getToken` si el store devuelve `nil` → `AppError.clientAuth(.sessionMissing...)` (`C-AE-001`).
 - `TokenRefreshable.refreshToken()`: `guard let refreshToken` → `C-AE-001`; los errores HTTP/red del endpoint `/auth/refresh` se propagan tal cual para que el mapper los castea (`S-AE-010`/`011`/`012`, `S-AE-005`, `C-NE`, etc.).
 - `RemoteSessionManager`/`RemoteCompanyManager`/`RemoteSubsidiaryManager`/`RemoteCustomerManager`/`RemoteEmployeeManager`/`RemoteProductManager`/`RemoteRoleManager`/`RemoteSaleManager`/`PostgresConnector`: guards de token ausente o payload JWT no decodificable → `C-AE-001`.
 
 Errores locales que se reemplazan o reclasifican:
 
-| Origen actual | Cambio |
+| Origen | Reemplazo final |
 |---|---|
-| `TokenManager`, `TokenRefreshable`, `Remote*Manager`, `RemoteSessionManager`, `PostgresConnector` con `LocalStorageError.invalidInput` por token | Lanzar `AppError.client(.sessionMissing, ...)` (`C-AE-001`) |
-| `BusinessLogicError.outOfStock` en `SQLiteCartManager` | Lanzar `AppError.client(.outOfStock, ...)` (`C-BE-002`); eliminar `Domain/BusinessLogicError/BusinessLogicError.swift` |
-| `LocalStorageError.invalidInput("[SQLiteCartManager] El producto no tiene stock")` (dos sitios) | Lanzar `AppError.client(.outOfStock, ...)` (`C-BE-002`) |
-| `LocalStorageError.invalidInput("El producto no puede tener una cantidad negativa")` | `C-BE-001` con mensaje local específico |
-| `PresentationError.imcompleteFields` en `PaymentViewModel`/`InviteEmployeeViewModel`/`EditEmployeeProfileViewModel` | Lanzar `AppError.client(.invalidRequest, userMessage: <texto actual>, ...)` (`C-BE-001`); eliminar `Presentation/PresentationError/PresentationError.swift` |
-| `CustomerRepository`: `"El cliente no tiene CIC"` | `AppError.client(.invalidRequest, ...)` (`C-BE-001`) |
-| `CustomerRepository`: `"Quedo vuelto para el cliente: ..."` | `AppError.client(.customerChangePending, userMessage: <texto con monto>, ...)` (`C-BE-003`) |
-| `ImageRepository`/`LocalImageFileManager`: conversión/optimización `Data`↔`UIImage` | `C-SE-008` (`imageProcessingFailed`) |
-| `LocalImageFileManager`/`ImportProductsUseCase`: fallos de archivo/escritura | `LocalStorageError.fileSaveFailed` → `C-SE-007` (`localStorageWriteFailed`) |
-| `AddCustomerViewModel`/`AgregarViewModel`: `LocalStorageError.saveFailed("No se pudo crear...")` | Mantener `LocalStorageError.saveFailed` → `C-SE-007` (o `C-BE-001` si se prefiere validación local; no dejar un mensaje distinto fuera del descriptor) |
-| `NSError` de `SQLiteCustomerManager`/`CartQueries`/`SQLiteCartManager`/`VersionCheckViewModel` y errores no clasificados de PowerSync/Kingfisher | `C-SE-003` (`internalError`) con `technicalMessage` |
-| `GoogleSingInButton`: `"No token"` / fallo del SDK | `C-AE-002` (`authProviderFailed`) |
-| `Presentation/General Components/Overlays/View/ErrorView.swift` | No tiene usos; se elimina para no dejar una segunda vía de presentación de errores. |
+| Tokens en `TokenManager`, `TokenRefreshable`, `Remote*Manager`, `RemoteSessionManager`, `PostgresConnector` | `AppError.clientAuth(.sessionMissing, ...)` (`C-AE-001`) |
+| `SQLiteCartManager`: stock insuficiente (dos sitios) | `AppError.clientBusiness(.outOfStock, ...)` (`C-BE-002`) |
+| `SQLiteCartManager`: cantidad negativa | `AppError.clientBusiness(.invalidRequest, ...)` (`C-BE-001`) |
+| `PaymentViewModel`/`InviteEmployeeViewModel`/`EditEmployeeProfileViewModel`: campos incompletos | `AppError.clientBusiness(.invalidRequest, userMessage: <texto actual>, ...)` (`C-BE-001`) |
+| `CustomerRepository`: `"El cliente no tiene CIC"` | `AppError.clientBusiness(.invalidRequest, ...)` (`C-BE-001`) |
+| `CustomerRepository`: `"Quedo vuelto para el cliente: ..."` | `AppError.clientBusiness(.customerChangePending, userMessage: <texto con monto>, ...)` (`C-BE-003`) |
+| `ImageRepository`/`LocalImageFileManager`: conversión/optimización `Data`↔`UIImage` | `AppError.clientSystem(.imageProcessingFailed, ...)` (`C-SE-008`) |
+| `LocalImageFileManager`/`ImportProductsUseCase`: fallos de archivo/escritura | `AppError.clientSystem(.localStorageWriteFailed, ...)` (`C-SE-007`) |
+| `AddCustomerViewModel`/`AgregarViewModel`: creación fallida | `AppError.clientSystem(.localStorageWriteFailed, ...)` (`C-SE-007`) |
+| SQLite/gestores locales: lectura/entidad no encontrada | `AppError.clientSystem(.localStorageReadFailed, ...)` (`C-SE-006`) |
+| `NSError` de `SQLiteCustomerManager`/`CartQueries`/`SQLiteCartManager`/`VersionCheckViewModel` y errores no clasificados de PowerSync/Kingfisher | `AppError.clientSystem(.localStorageReadFailed/.internalError...)` o `C-SE-003` (`internalError`) con `technicalMessage` |
+| `GoogleSingInButton`: `"No token"` / fallo del SDK | `AppError.clientAuth(.authProviderFailed, ...)` (`C-AE-002`) |
 
-`LocalStorageError` se mantiene como tipo técnico interno de SQLite/archivos y se traduce en `ErrorMapper` según 6.3; no se usa para tokens ni para validaciones de negocio.
+Se eliminan `LocalStorageError.swift`, `BusinessLogicError.swift`, `PresentationError.swift` y `ErrorView.swift`; no quedan errores locales fuera de `AppError`.
 
 ### 6.8 Presentación, logs y erratas a eliminar
 
-- `AlertPresenting.handle(_:)` se convierte en el punto de presentación:
+`AlertPresenting.handle(_:)` delega en `AppErrorHandler.shared.handle(...)` (async), que es el punto central de presentación y acción:
   1. Mapea con `ErrorMapper.map`; si `nil`, retorna.
   2. Loguea con `AppLogger`.
-  3. Ejecuta la acción de sesión mediante `AppErrorHandler`/`SessionCoordinator` (`await`).
-  4. Si corresponde mostrar (acción `.none`, o `.logout` sin sesión activa) y `descriptor.display == .alert`, presenta `AlertInfo` con `tittle: descriptor.title`, `message: appError.userMessage` y botón "Aceptar" que cierra la alerta. Si `.silent`, solo loguea. En logout forzado con sesión activa no presenta alerta.
+  3. Ejecuta la acción de sesión (`await`): en `.logout` llama a `SessionViewModel.handleForcedLogout()`.
+  4. Si corresponde mostrar (acción `.none`, o `.logout` sin sesión activa) y `descriptor.display == .alert`, presenta `AlertInfo` con `tittle: descriptor.title`, `message: appError.userMessage` y botón "Aceptar" que cierra la alerta. Si `.silent`, solo loguea. En logout forzado con sesión activa no presenta alerta. `OverlayViewModel.handle` usa el mismo handler.
   - Los efectos de limpieza de UI (`isLoading = false`, `dismiss()` de la pantalla, apagar loading overlay) se hacen en `defer`/closure de finalización o antes de llamar al handler, no dentro del botón de la alerta.
-- Reemplazar todos los `catch` que hoy muestran `error.localizedDescription` o mensajes hardcodeados por `await handle(error)` (o `handle(error)`): `CompanySelectionViewModel`, `SubsidiarySelectionViewModel`, `RegistrationViewModel`, `VersionCheckViewModel`, `ProductViewModel`, `AgregarViewModel`, `CartViewModel`, `PaymentViewModel`, `PaymentCustomerViewModel`, `CustomerViewModel`, `AddCustomerViewModel`, `InviteEmployeeViewModel`, `EditEmployeeProfileViewModel`, `RoleViewModel`, `EditRoleViewModel`, `InvitationViewModel`, `SalesViewModel` y cualquier otro catch de usuario. En los catches que hoy solo hacen `print` (p. ej. refresco de cantidad en carrito), decidir explícitamente si es flujo silencioso (`handle` con `.silent`/log) o error visible; no dejar `print(error.localizedDescription)` como manejo.
-- Los alertas de overlay (`MainView.initialization`, `MainView.connectPowerSync`, `GoogleSingInButton`) también pasan por `ErrorMapper`; usar `AlertInfo` con `descriptor.title`/`appError.userMessage` en lugar de textos genéricos propios. `OverlayViewModel.showAlert` puede recibir un helper `show(error:)` o el handler arma el `AlertInfo`.
+- Todos los `catch` de acciones explícitas usan `await handle(error)`: `CompanySelectionViewModel`, `SubsidiarySelectionViewModel`, `RegistrationViewModel`, `VersionCheckViewModel`, `ProductViewModel`, `AgregarViewModel`, `CartViewModel`, `PaymentViewModel`, `PaymentCustomerViewModel`, `CustomerViewModel`, `AddCustomerViewModel`, `InviteEmployeeViewModel`, `EditEmployeeProfileViewModel`, `RoleViewModel`, `EditRoleViewModel`, `InvitationViewModel`, `SalesViewModel`, `EmployeeViewModel` y views como `AddProductView`/`EmployeeView`. Los fallos auxiliares/silenciosos (imágenes, refresco de cantidad, use cases que devuelven vacío) usan `AppLogger.log` + `ErrorMapper.map` sin alerta.
+- Las alertas de overlay (`MainView.initialization`, `MainView.connectPowerSync`, `GoogleSingInButton`, `VersionCheckViewModel`) pasan por `OverlayViewModel.handle(error)`; `OverlayViewModel.showAlert(title:message:primary:)` recibe título/mensaje del descriptor. En `GoogleSingInButton` el `endLoading` se ejectua antes de presentar el error y los errores no-`AppError` del SDK o `idToken` ausente se mapean a `C-AE-002`.
 - `AppLogger` actualiza su formato para incluir: `fullCode` (con origen, p. ej. `[S-AE-005]`), `context`, `statusCode`, `underlyingCode`, `requestId` del backend, `technicalMessage` (privado), y primitivos crudos (`rawType`, `rawCode`, `rawMessage`, `rawRequestId`) cuando exista `rawServerError`. Warning para status < 500/errores de negocio/red; error para 5xx o fallback desconocido.
 - No queda en la UI ningún `error.localizedDescription` crudo, ningún `reason`/`message` técnico del backend ni ningún `LazyLocalizedError` que exponga texto de servidor.
 
 ### 6.9 Archivos y orden de trabajo
 
-Nuevos/reescritos en `Domain/Errors/`:
+Catálogo plano en `Domain/Errors/` (sin subcarpetas `Core/AE/BE/NE/SE`):
 
-- `Core/AppError.swift` (reescrito con `origin`, `action`, `technicalMessage`, `requestId`, `statusCode`, `rawServerError`, `isGenericFallback`; eliminar `ErrorCategory.swift` local).
-- `Core/AppErrorAction.swift` (nuevo).
-- `Core/ErrorDescriptor.swift` (añade `title`).
-- `Core/ErrorMapper.swift` (reescrito: `HTTPError` → `APIErrorResponse` → `asServerError()`, `URLError`, `NetworkError`, `LocalStorageError`, fallback `C-SE-999`, sin rama `DecodingError` muerta).
-- `Core/AppLogger.swift` (nuevo formato y campos).
-- `Client/ClientErrorCode.swift` (nuevo; reemplaza `AE/AuthErrorCode.swift`, `BE/BusinessErrorCode.swift`, `NE/NetworkErrorCode.swift`, `SE/SystemErrorCode.swift` y `Core/AppErrorCode.swift`).
-- `Server/ServerErrorCatalog.swift` (nuevo; extensiones de `ServerAuthErrorCode`/`ServerBusinessErrorCode` con descriptor local, título y acción, portadas de `WebErrorCatalog`).
+- `AppError.swift` (con `origin`, `category`, `code`, `descriptor`, `action`, `technicalMessage`, `requestId`, `statusCode`, `underlyingCode`, `rawServerError`, `isGenericFallback`).
+- `AppErrorAction.swift` (solo `.none` y `.logout`).
+- `AppErrorCode.swift` (protocolo común del catálogo cliente).
+- `ErrorDescriptor.swift` (con `title`, `userMessage`, `display`, `showsCode`).
+- `ErrorDisplayMode.swift`.
+- `ErrorMapper.swift` (`HTTPError` → `APIErrorResponse` → `asServerError()`, `URLError`, `NetworkError`, `AppError`, fallback `C-SE-999`).
+- `AppLogger.swift` (formato con `fullCode`, contexto y campos técnicos).
+- `AuthErrorCode.swift`, `BusinessErrorCode.swift`, `NetworkErrorCode.swift`, `SystemErrorCode.swift` (catálogo final de cliente por categoría con su descriptor local).
+- `ServerErrorCatalog.swift` (extensiones de `ServerAuthErrorCode`/`ServerBusinessErrorCode` con descriptor local, título y acción portados de `WebErrorCatalog`).
 
 Sesión y presentación:
 
-- `Presentation/ErrorHandling/AppErrorHandler.swift` (nuevo; único punto de logging/acción/presentación o coordinador de `SessionViewModel`).
-- `Presentation/ViewModel Protocols/AlertPresenting.swift` (delegar en `AppErrorHandler`, usar `descriptor.title`/`userMessage`, sin `localizedDescription`).
-- `Presentation/MainView.swift`, `Presentation/SessionView/WelcomeView/Factory/SessionViewModel.swift`, `Presentation/SessionView/WelcomeView/Factory/SessionViewModelFactory.swift`, `Presentation/MenuView/View/Components/SideMenuView.swift`, `Presentation/FlorShopApp.swift` (registrar/inyectar coordinador de sesión, centralizar logout forzado/manual y `sessionContainer = nil`).
-- `Dependency Injection/Auth/TokenManager.swift`, `TokenStore.swift`, `TokenRefreshable.swift` (clearAll, force refresh, errores `C-AE`/`C-SE`, no `print` de tokens).
-- `Dependency Injection/Auth` y `Data/PersistentStorage/RemoteManager/*`, `RemoteSessionManager.swift`, `PowerSync/PostgresConnector.swift` (guards de token → `C-AE-001`).
-- `Data/Repositories/SessionRepository.swift` (`clear()`/logout limpia sesión local + tokens; coordinar con `TokenManager.clearAll()`).
-- ViewModels/Views listados en 6.8: reemplazar catches manuales por `handle(error)`/mapeo; reemplazar throws de `PresentationError`/`BusinessLogicError`; `GoogleSingInButton`; `VersionCheckView`; `MainView`.
-- `Data/Repositories/CustomerRepository.swift`, `Data/PersistentStorage/LocalManager/SQLite/SQLiteCartManager.swift`, `SQLiteCartManager` y repositorios/gestores de imágenes para reclasificar `C-BE`/`C-SE-008`.
-- Eliminar `Domain/BusinessLogicError/BusinessLogicError.swift`, `Presentation/PresentationError/PresentationError.swift` y `Presentation/General Components/Overlays/View/ErrorView.swift` una vez reemplazados todos sus usos.
+- `Presentation/ErrorHandling/AppErrorHandler.swift` (nuevo; único punto de logging/acción/presentación y registro con `SessionViewModel`).
+- `Presentation/ViewModel Protocols/AlertPresenting.swift` (delegación async en `AppErrorHandler`, `descriptor.title`/`userMessage`).
+- `Presentation/General Components/Overlays/Model/OverlayCases.swift`, `View/AlertView.swift`, `View/OverlayContainer.swift`, `ViewModel/OverlayViewModel.swift` (alerta con título y `OverlayViewModel.handle`).
+- `Presentation/MainView.swift`, `Presentation/SessionView/WelcomeView/Factory/SessionViewModel.swift`, `Presentation/MenuView/View/Components/SideMenuView.swift`, `Presentation/SessionView/WelcomeView/GoogleSingInButton.swift`, `Presentation/VersionCheckView.swift` (logout centralizado y presentación de errores).
+- `Dependency Injection/Auth/TokenManager.swift`, `TokenStore.swift`, `TokenRefreshable.swift` (`clearAll`, `OSStatus` → `C-SE-004`/`C-SE-005`/`C-AE-001`, sin `print` de tokens).
+- `Data/PersistentStorage/RemoteManager/*`, `RemoteSessionManager.swift`, `PowerSync/PostgresConnector.swift` (tokens no opcionales/`C-AE-001`).
+- Managers SQLite, `LocalImageFileManager`, `ImageRepository`, `CustomerRepository`, use cases y ViewModels/Views listados en 6.8 (throws y catches migrados a `AppError`/handler).
+- Eliminados: `Data/PersistentStorage/LocalManager/LocalStorageError.swift`, `Domain/BusinessLogicError/BusinessLogicError.swift`, `Presentation/PresentationError/PresentationError.swift` y `Presentation/General Components/Overlays/View/ErrorView.swift`.
+- `Flor Shop.xcodeproj/project.xcproj`: grupos `Errors` plano y `Presentation/ErrorHandling`, sin referencias a archivos/carpetas eliminadas.
 
-Orden sugerido: (1) tipos base + `ClientErrorCode` + `ServerErrorCatalog` + `ErrorMapper`, (2) `TokenStore`/`TokenManager` + `AppErrorHandler`/sesión, (3) `AlertPresenting` y reemplazo de catches/throws, (4) limpieza de prototipos y verificación manual.
+Orden de trabajo ejecutado: (1) tipos base + catálogo de categorías + `ServerErrorCatalog` + `ErrorMapper`, (2) `TokenStore`/`TokenManager` + `AppErrorHandler`/sesión, (3) `AlertPresenting`/overlays y reemplazo de catches/throws, (4) limpieza de prototipos/archivos y compilación.
 
 ### 6.10 Verificación manual al cerrar la etapa
 
-- `S-AE-005` en una llamada autenticada: se intenta refresh; si funciona, se guarda nuevo scoped token y no se borra sesión; si falla con `S-AE-010/011/012` o `C-AE-001`, se limpian tokens/sesión y vuelve a login; si falla con `C-NE`, se muestra error de red sin borrar sesión y sin reintentos.
-- `S-AE-001/002/003` y `S-AE-010/011/012`: logout forzado, `TokenManager.clearAll()` + `LocalSessionManager.clear()` + PowerSync desconectado; `MainView` muestra `WelcomeView`.
+- `S-AE-005` (`scopedTokenExpired`) en una llamada autenticada: logout forzado (sin refresh desde el handler), `TokenManager.clearAll()` + `LocalSessionManager.clear()` + PowerSync desconectado; `MainView` muestra `WelcomeView`.
+- `S-AE-001/002/003`, `S-AE-004/005/006` y `S-AE-010/011/012`: logout forzado con el mismo cleanup centralizado; `C-AE-001` con sesión activa también hace logout forzado, y sin sesión activa limpia tokens y muestra alerta.
 - `S-BE` (p. ej. `S-BE-041`): alerta con `[S-BE-041]` y mensaje local, sin acción de sesión ni reintento.
 - `HTTPError` con envelope desconocido/`999` y fallback 500 sin envelope: `[C-SE-999]` con mensaje genérico y status conservado; logs con `requestId`/primitivos crudos; nunca se muestra el body.
 - `URLError(.timedOut)` → `[C-NE-002]`, `URLError` de conexión → `[C-NE-001]`, `NetworkError.decodingFailed` → `[C-SE-001]`, `badURL`/`invalidResponse` → `[C-NE-003]`/`[C-NE-004]`.
-- Token ausente/corrupto en Keychain y `LocalStorageError` de SQLite/archivos: `C-AE-001` / `C-SE-006`/`C-SE-007` con logs y sin `localizedDescription` crudo en alertas.
-- Revisar que no queden referencias a `AuthErrorCode`, `BusinessErrorCode`, `NetworkErrorCode`, `SystemErrorCode`, `AppErrorCode`, `ErrorCategory` local, `PresentationError`, `BusinessLogicError`, `ErrorView`, `debugDetail` ni `error.localizedDescription` en catches de UI.
+- Token ausente/corrupto en Keychain, errores de SQLite/archivos e imágenes: `C-AE-001` / `C-SE-004`–`C-SE-008` con logs y sin `localizedDescription` crudo en alertas.
+- Revisar que no queden referencias a `ErrorCategory` local, `.refreshScopedToken`, `LocalStorageError`, `BusinessLogicError`, `PresentationError`, `ErrorView`, `debugDetail` ni `error.localizedDescription` en catches de UI.
 
 ## Etapa 7 — Versionado, publicación y pins (al final)
 
@@ -827,7 +817,7 @@ Cliente (iOS / FlorShopWeb)
        .unknown(APIErrorResponse) o 999 -> descriptor genérico cliente (C-SE-999)
      fallback 500 sin envelope -> error genérico de cliente
   -> logs: message + requestId + primitivos crudos
-  -> UI: descriptor local + acción de sesión (refresh o login) o mensaje de negocio; sin reintentos
+  -> UI: descriptor local + acción de sesión (logout) o mensaje de negocio; sin reintentos
 
 Cliente falla antes de llegar al backend (red/decoding/local)
   -> URLError / NetworkError.badURL / invalidResponse / decodingFailed / encodingFailed

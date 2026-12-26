@@ -1,7 +1,9 @@
 import Foundation
 
 @Observable
-final class EmployeeViewModel {
+final class EmployeeViewModel: AlertPresenting {
+    var alert: Bool = false
+    var alertInfo: AlertInfo?
     var employeeList: [Employee] = []
     var searchText: String = ""
     private let getEmployeesUseCase: any GetEmployeesUseCase

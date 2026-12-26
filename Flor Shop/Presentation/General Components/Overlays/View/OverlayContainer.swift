@@ -28,8 +28,8 @@ struct OverlayContainer<Content: View>: View {
         switch overlay.kind {
         case .loading:
             LoadingView()
-        case .alert(let message, let primaryAction):
-            AlertView(message: message, primaryAction: primaryAction)
+        case .alert(let title, let message, let primaryAction):
+            AlertView(title: title, message: message, primaryAction: primaryAction)
         case .editAmount(let imageUrl, let confirm, let type, let initialAmount):
             EditAmountView(imageUrl: imageUrl, confirm: confirm, type: type, initialAmount: initialAmount)
         }

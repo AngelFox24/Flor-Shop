@@ -22,7 +22,12 @@ nonisolated struct TokenRefreshable: Sendable, Codable {
         self.accessTokenExpiry = accessTokenExpiry
     }
     func refreshToken() async throws -> Self {
-        guard let refreshToken else { throw LocalStorageError.invalidInput("[TokenRefreshable] refreshToken is nil") }
+        guard let refreshToken else {
+            throw AppError.clientAuth(
+                .sessionMissing,
+                technicalMessage: "[TokenRefreshable] refreshToken is nil"
+            )
+        }
         let request = FlorShopAuthApiRequest.refresh(request: RefreshTokenRequest(refreshToken: refreshToken, identifier: identifier))
         let response: ScopedTokenResponse = try await NetworkManager.shared.perform(request, decodeTo: ScopedTokenResponse.self)
         let token = TokenRefreshable(

@@ -11,12 +11,18 @@ struct EmployeeView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .searchable(text: binding.searchText, placement: .toolbar)
                 .searchToolbarBehavior(.minimize)
+                .alert(alert: binding.alert, alertInfo: viewModel.alertInfo)
                 .toolbar {
                     LogoToolBar(action: showMenu)
                     MainBottomToolbar(destination: .inviteEmployee)
                 }
                 .task {
-                    try? await viewModel.fetchListEmployees()
+                    do {
+                        try await viewModel.fetchListEmployees()
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        await viewModel.handle(error)
+                    }
                 }
         } factory: {
             EmployeeViewModelFactory.getEmployeeViewModel(sessionContainer: ses)

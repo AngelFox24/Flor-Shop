@@ -177,7 +177,7 @@ struct CamposProductoAgregar: View {
 //                    router.isLoading = false
                 }
             case .failure(let failure):
-                print("Error: \(failure)")
+                await agregarViewModel.handle(failure)
             }
         }
     }
@@ -205,7 +205,7 @@ struct CamposProductoAgregar: View {
             do {
                 try await agregarViewModel.pasteFromInternet()
             } catch {
-//                router.presentAlert(.error(error.localizedDescription))
+                await agregarViewModel.handle(error)
             }
 //            loading = false
         }

@@ -140,11 +140,11 @@ nonisolated final class SQLiteCustomerManager: LocalCustomerManager {
                 mapper: { cursor in
                     guard let idString = try? cursor.getString(name: "id"), let id = UUID(uuidString: idString) else {
                         print("[SQLiteCustomerManager] Failed to decode SaleDetail.id from database")
-                        throw NSError(domain: "MapperError", code: 0)
+                        throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "[SQLiteCustomerManager] Failed to decode SaleDetail fields")
                     }
                     guard let productName = try? cursor.getString(name: "product_name") else {
                         print("[SQLiteCustomerManager] Failed to decode SaleDetail.productName from database")
-                        throw NSError(domain: "MapperError", code: 0)
+                        throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "[SQLiteCustomerManager] Failed to decode SaleDetail fields")
                     }
                     print("[SQLiteCustomerManager] ProductName: \(productName)")
                     return try SaleDetail(

@@ -26,6 +26,7 @@ final class SessionViewModel {
         self.selectSubsidiaryUseCase = selectSubsidiaryUseCase
         self.loadSessionUseCase = loadSessionUseCase
         self.logOutUseCase = logOutUseCase
+        AppErrorHandler.shared.register(sessionViewModel: self)
     }
 
     func login(provider: AuthProvider, token: String) async throws -> [CompanyResponseDTO] {
@@ -38,9 +39,15 @@ final class SessionViewModel {
     }
 
     func logout() async {
-        await logOutUseCase.execute()
-        print("[SessionViewModel] Logged out, logout")
-        sessionContainer = nil
+        await performLogout()
+    }
+
+    /// Ejecuta el cleanup centralizado y devuelve `true` si había una sesión activa.
+    @discardableResult
+    func handleForcedLogout() async -> Bool {
+        let hadActiveSession = sessionContainer != nil
+        await performLogout()
+        return hadActiveSession
     }
 
     @discardableResult
@@ -63,6 +70,22 @@ final class SessionViewModel {
             print("[SessionViewModel] Logged in, restoreSession")
             await self.loginOk(session: saved)
         }
+    }
+
+    private func performLogout() async {
+        let container = sessionContainer
+        sessionContainer = nil
+        if let container {
+            do {
+                try await container.powerSyncService.disconnect()
+            } catch {
+                if let appError = ErrorMapper.map(error) {
+                    AppLogger.log(appError, context: "SessionViewModel.logout.disconnect")
+                }
+            }
+        }
+        await logOutUseCase.execute()
+        await TokenManager.shared.clearAll()
     }
 
     private func loginOk(session: SessionConfig) async {

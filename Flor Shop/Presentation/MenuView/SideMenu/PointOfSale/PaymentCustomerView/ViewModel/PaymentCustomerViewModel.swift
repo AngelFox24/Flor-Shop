@@ -36,14 +36,7 @@ final class PaymentCustomerViewModel: AlertPresenting, SaveTransactionHandling {
             back()
         } catch {
             guard !Task.isCancelled else { return }
-            print("Error al registrar la venta: \(error.localizedDescription)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al pagar la deuda. Inténtalo más tarde.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
 }

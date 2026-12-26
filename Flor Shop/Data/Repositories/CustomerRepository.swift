@@ -21,12 +21,16 @@ nonisolated final class CustomerRepositoryImpl: CustomerRepository {
     }
     func payClientTotalDebt(customer: Customer) async throws -> Bool {
         guard let customerCic = customer.customerCic else {
-            throw LocalStorageError.invalidInput("El cliente no tiene CIC")
+            throw AppError.clientBusiness(.invalidRequest, technicalMessage: "El cliente no tiene CIC")
         }
         let change = try await self.remoteManager.payDebt(customerCic: customerCic, amount: customer.totalDebt.cents)
         //TODO: Improve error throwing
         if change != 0 {
-            throw LocalStorageError.invalidInput("Quedo vuelto para el cliente: \(Money(change).solesString)")
+            throw AppError.clientBusiness(
+                .customerChangePending,
+                userMessage: "Quedo vuelto para el cliente: \(Money(change).solesString)",
+                technicalMessage: "Quedo vuelto para el cliente: \(Money(change).solesString)"
+            )
         } else {
             return true
         }

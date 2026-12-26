@@ -139,7 +139,7 @@ nonisolated final class SQLiteEmployeeManager: LocalEmployeeManager {
                 }
             )
             guard let employeeR = employeeRow else {
-                throw LocalStorageError.entityNotFound("Empleado no encontrado")
+                throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "Empleado no encontrado")
             }
             let employeeEntities: [EmployeeIdentity] = try EmployeeQueries.getEmployeeIdentities(employeeCic: employeeCic, tx: tx)
             return Employee(

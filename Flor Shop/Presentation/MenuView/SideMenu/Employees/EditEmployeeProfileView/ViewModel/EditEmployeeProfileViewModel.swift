@@ -66,7 +66,9 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
                 )
                 print("[EditEmployeeProfileViewModel] Firstry trajo imagen desde cache")
             } catch {
-                print("[EditEmployeeProfileViewModel] Firstry no trajo imagen, error: \(error)")
+                if let appError = ErrorMapper.map(error, function: #function) {
+                    AppLogger.log(appError, context: "EditEmployeeProfileViewModel.imageCache")
+                }
             }
             do {
                 if result == nil {
@@ -81,7 +83,6 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
                 }
                 print("[EditEmployeeProfileViewModel] Secondtry trajo imagen desde cache")
             } catch {
-                print("[EditEmployeeProfileViewModel] Secondtry no trajo imagen, error: \(error)")
                 throw error
             }
             print("[EditEmployeeProfileViewModel] Se obtuvo la imagen desde Kingfisher")
@@ -102,12 +103,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
             self.availableRoles = allRoles
             try await self.setEmployeeField(employee: employee, isOwnProfile: isOwnProfile)
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                dismiss()
-                self?.dismissAlert()
-            }))
-            showAlert(alertInfo: alertInfo)
+            await handle(error)
         }
     }
     func saveSelectedImage() async throws {
@@ -126,7 +122,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
             } else {
                 guard let imageUrl = URL(string: self.fields.imageUrl) else {
                     print("[EditEmployeeProfileViewModel] Los valores no se pueden convertir correctamente, url: \(self.fields.imageUrl)")
-                    throw LocalStorageError.saveFailed("La imagen no fue guardada correctamente.")
+                    throw AppError.clientSystem(.localStorageWriteFailed, technicalMessage: "La imagen no fue guardada correctamente.")
                 }
                 employee = try self.getEmployee(imageUrl: imageUrl.absoluteString)
             }
@@ -135,12 +131,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
             self.fields = .init()
             dismiss()
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-                dismiss()
-            }))
-            showAlert(alertInfo: alertInfo)
+            await handle(error)
         }
     }
     private func getEmployee(imageUrl: String? = nil) throws -> Employee {
@@ -151,7 +142,7 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
             employeeCic = self.fields.employeeCic
         }
         guard let role = self.currentRole else {
-            throw PresentationError.imcompleteFields("Un rol debe asignarse al empleado")
+            throw AppError.clientBusiness(.invalidRequest, userMessage: "Un rol debe asignarse al empleado", technicalMessage: "Un rol debe asignarse al empleado")
         }
         return Employee(
             id: UUID(),
@@ -180,7 +171,9 @@ final class EditEmployeeProfileViewModel: AlertPresenting, SaveTransactionHandli
                 self.fields.imageUrl = ""
                 self.selectedLocalImage = optimizedImage
             } catch {
-                print("Error: \(error)")
+                if let appError = ErrorMapper.map(error, function: #function) {
+                    AppLogger.log(appError, context: "EditEmployeeProfileViewModel.setImage")
+                }
             }
         }
     }

@@ -8,11 +8,8 @@ final class PostgresConnector: PowerSyncBackendConnectorProtocol {
         self.sessionConfig = sessionConfig
     }
     func fetchCredentials() async throws -> PowerSync.PowerSyncCredentials? {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.fetchFailed("ScopedToken no encontrado")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         print("[PostgresConnector] powerSyncEndpoint: \(powerSyncEndpoint)")
-        print("[PostgresConnector] scopedToken: \(scopedToken)")
         return PowerSync.PowerSyncCredentials(
             endpoint: powerSyncEndpoint,
             token: scopedToken.accessToken

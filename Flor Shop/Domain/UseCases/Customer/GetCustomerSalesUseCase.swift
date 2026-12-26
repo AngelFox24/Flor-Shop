@@ -15,7 +15,9 @@ nonisolated final class GetCustomerSalesInteractor: GetCustomerSalesUseCase {
         do {
             return try await self.customerRepository.getSalesDetailHistory(customerCic: customerCic, page: page, pageSize: 20)
         } catch {
-            print("[GetCustomerSalesInteractor] Error: \(error)")
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "\(GetCustomerSalesInteractor.self)")
+            }
             return []
         }
     }

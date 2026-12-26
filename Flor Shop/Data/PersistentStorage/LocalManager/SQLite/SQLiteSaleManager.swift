@@ -233,8 +233,10 @@ nonisolated final class SQLiteSaleManager: LocalSaleManager {
                         )
                     }
                 )
+            } catch let appError as AppError {
+                throw appError
             } catch {
-                throw LocalStorageError.fetchFailed("Error en getAll error: \(error)")
+                throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "Error en getAll error: \(String(reflecting: error))")
             }
         }
     }

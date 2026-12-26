@@ -16,7 +16,9 @@ nonisolated final class GetCustomersInteractor: GetCustomersUseCase {
         do {
             return try await self.customerRepository.getCustomers(seachText: seachText, order: order, filter: filter, page: page, pageSize: 20)
         } catch {
-            print("[GetCustomersInteractor] Error: \(error)")
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "\(GetCustomersInteractor.self)")
+            }
             return []
         }
     }
@@ -25,7 +27,9 @@ nonisolated final class GetCustomersInteractor: GetCustomersUseCase {
         do {
             return try await self.customerRepository.getCustomer(customerCic: customerCic)
         } catch {
-            print("[GetCustomersInteractor] Error: \(error)")
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "\(GetCustomersInteractor.self)")
+            }
             return nil
         }
     }

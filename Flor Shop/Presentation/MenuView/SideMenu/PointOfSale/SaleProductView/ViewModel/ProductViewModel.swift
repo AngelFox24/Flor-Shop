@@ -30,6 +30,9 @@ final class ProductViewModel: AlertPresenting {
             print("[ProductViewModel] Cart quantity: \(self.cartCount, default: "nil")")
         } catch {
             self.cartCount = 0
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "ProductViewModel.updateCartQuantity")
+            }
         }
     }
     func addProductoToCarrito(productCic: String) async throws {
@@ -50,13 +53,7 @@ final class ProductViewModel: AlertPresenting {
             try await watchProducts()
         } catch {
             guard !Task.isCancelled else { return }
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al cargar los productos.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     func agregarProductoACarrito(productCic: String, overlayViewModel: OverlayViewModel) {
@@ -69,14 +66,7 @@ final class ProductViewModel: AlertPresenting {
             } catch {
                 overlayViewModel.endLoading(id: loadingId, origin: "[SaleListProductView]")
                 guard !Task.isCancelled else { return }
-                print("[SaleListProductView] Ha ocurrido un error: \(error)")
-                self.showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: "Ha ocurrido un error al agregar producto al carrito.",
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }

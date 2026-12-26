@@ -22,6 +22,9 @@ nonisolated final class GetSalesDetailsInteractor: GetSalesDetailsUseCase {
                 return try await self.saleRepository.getSalesDetailsGroupedByCustomer(page: page, pageSize: 20, sale: sale, date: date, interval: interval, order: order, grouper: grouper)
             }
         } catch {
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "\(GetSalesDetailsInteractor.self)")
+            }
             return []
         }
     }

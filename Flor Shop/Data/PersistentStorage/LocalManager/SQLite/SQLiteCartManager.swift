@@ -67,7 +67,7 @@ nonisolated final class SQLiteCartManager: LocalCartManager {
         return try await self.db.writeTransaction { tx in
             let productAmount = try ProductQueries.getProductAmount(productCic: productCic, subsidiaryCic: self.sessionConfig.subsidiaryCic, tx: tx)
             guard productAmount > 0 else {
-                throw LocalStorageError.invalidInput("[SQLiteCartManager] El producto no tiene stock")
+                throw AppError.clientBusiness(.outOfStock, technicalMessage: "[SQLiteCartManager] El producto no tiene stock")
             }
             let cart = try self.getCartWithoutDetails(tx: tx)
             if let cartDetail = try CartDetailQueries.getCartDetail(
@@ -92,7 +92,7 @@ nonisolated final class SQLiteCartManager: LocalCartManager {
             let product = try ProductQueries.getProductWithBarcode(barcode: barcode, subsidiaryCic: self.sessionConfig.subsidiaryCic, tx: tx)
             guard let productCic = product.productCic,
                   product.qty > 0 else {
-                throw LocalStorageError.invalidInput("[SQLiteCartManager] El producto no tiene stock")
+                throw AppError.clientBusiness(.outOfStock, technicalMessage: "[SQLiteCartManager] El producto no tiene stock")
             }
             let cart = try self.getCartWithoutDetails(tx: tx)
             if let cartDetail = try CartDetailQueries.getCartDetail(
@@ -187,8 +187,9 @@ nonisolated final class SQLiteCartManager: LocalCartManager {
             )
             
             if rows == 0 {
-                throw LocalStorageError.entityNotFound(
-                    "[SQLiteCartManager] No se encontró el carrito para asignar cliente"
+                throw AppError.clientSystem(
+                    .localStorageReadFailed,
+                    technicalMessage: "[SQLiteCartManager] No se encontró el carrito para asignar cliente"
                 )
             }
         }
@@ -206,7 +207,7 @@ nonisolated final class SQLiteCartManager: LocalCartManager {
                 mapper: { cursor in
                     let cartId = try cursor.getString(name: "id")
                     guard let uuid = UUID(uuidString: cartId) else {
-                        throw NSError(domain: "InvalidCartId", code: 0)
+                        throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "InvalidCartId: \(cartId)")
                     }
                     return Car(
                         id: uuid,
@@ -253,13 +254,17 @@ nonisolated final class SQLiteCartManager: LocalCartManager {
             tx: tx
         ) {
             guard amount >= 0 else {
-                throw LocalStorageError.invalidInput("El producto no puede tener una cantidad negativa")
+                throw AppError.clientBusiness(
+                    .invalidRequest,
+                    userMessage: "El producto no puede tener una cantidad negativa",
+                    technicalMessage: "El producto no puede tener una cantidad negativa"
+                )
             }
             if cartDetail.product.qty >= amount {
                 try CartDetailQueries.updateCartDetailAmount(cartDetailId: cartDetail.id.uuidString, amount: amount, tx: tx)
             } else {
                 print("Producto no tiene stock suficiente")
-                throw BusinessLogicError.outOfStock("Producto no tiene stock suficiente")
+                throw AppError.clientBusiness(.outOfStock, technicalMessage: "Producto no tiene stock suficiente")
             }
         }
     }
@@ -277,7 +282,7 @@ nonisolated final class SQLiteCartManager: LocalCartManager {
             mapper: { cursor in
                 let cartId = try cursor.getString(name: "id")
                 guard let uuid = UUID(uuidString: cartId) else {
-                    throw NSError(domain: "InvalidCartId", code: 0)
+                    throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "InvalidCartId: \(cartId)")
                 }
                 return Car(
                     id: uuid,

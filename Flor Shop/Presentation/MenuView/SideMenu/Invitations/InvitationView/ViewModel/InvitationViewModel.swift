@@ -20,12 +20,8 @@ final class InvitationViewModel: AlertPresenting {
             let subsidiaryInvitations = try await self.invitationUseCase.getSubsidiaryInvitations()
             self.invitations = subsidiaryInvitations.toListModel()
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.dismissAlert()
-                self?.isLoading = false
-            }))
-            showAlert(alertInfo: alertInfo)
+            isLoading = false
+            await handle(error)
         }
     }
     func revokeInvitations(invitationCic: String) {
@@ -34,12 +30,8 @@ final class InvitationViewModel: AlertPresenting {
                 try await self.invitationUseCase.revokeInvitations(invitationCic: invitationCic)
                 await loadInitialData()
             } catch {
-                print("Error: \(error.localizedDescription)")
-                let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
-                    self?.dismissAlert()
-                    self?.isLoading = false
-                }))
-                showAlert(alertInfo: alertInfo)
+                isLoading = false
+                await handle(error)
             }
         }
     }

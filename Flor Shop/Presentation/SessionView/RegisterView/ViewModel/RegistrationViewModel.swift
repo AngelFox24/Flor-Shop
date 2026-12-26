@@ -47,14 +47,7 @@ final class RegistrationViewModel: AlertPresenting, SaveTransactionHandling {
             try await sessionViewModel.register(registerStuff: registerStuff)
         } catch {
             guard !Task.isCancelled else { return }
-            print("[RegistrationView] Ha ocurrido un error: \(error)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Ha ocurrido un error al registrar la compañía.",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
 }

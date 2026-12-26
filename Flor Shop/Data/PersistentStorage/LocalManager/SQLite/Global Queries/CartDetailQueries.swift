@@ -23,8 +23,9 @@ nonisolated enum CartDetailQueries {
             mapper: { cursor in
                 let cartDetailId = try cursor.getString(name: "id")
                 guard let uuid = UUID(uuidString: cartDetailId) else {
-                    throw LocalStorageError.invalidInput(
-                        "[CartDetailQueries] UUID inválido: \(cartDetailId)"
+                    throw AppError.clientBusiness(
+                        .invalidRequest,
+                        technicalMessage: "[CartDetailQueries] UUID inválido: \(cartDetailId)"
                     )
                 }
                 return CartDetailRow(
@@ -66,7 +67,7 @@ nonisolated enum CartDetailQueries {
                 let productCic = try cursor.getString(name: "product_cic")
                 let product = try ProductQueries.getProduct(productCic: productCic, subsidiaryCic: subsidiaryCic, tx: tx)
                 guard let cartDetailIdAsUUID = UUID(uuidString: cartDetailId) else {
-                    throw LocalStorageError.invalidInput("[CartDetailQueries] No se pudo obtener un UUID válido para el ID de detalle de carrito: \(cartDetailId)")
+                    throw AppError.clientBusiness(.invalidRequest, technicalMessage: "[CartDetailQueries] No se pudo obtener un UUID válido para el ID de detalle de carrito: \(cartDetailId)")
                 }
                 return try CartDetail(
                     id: cartDetailIdAsUUID,
@@ -93,7 +94,7 @@ nonisolated enum CartDetailQueries {
                 let productCic = try cursor.getString(name: "product_cic")
                 let product = try ProductQueries.getProduct(productCic: productCic, subsidiaryCic: subsidiaryCic, tx: tx)
                 guard let cartDetailIdAsUUID = UUID(uuidString: cartDetailId) else {
-                    throw LocalStorageError.invalidInput("[CartDetailQueries] No se pudo obtener un UUID válido para el ID de detalle de carrito: \(cartDetailId)")
+                    throw AppError.clientBusiness(.invalidRequest, technicalMessage: "[CartDetailQueries] No se pudo obtener un UUID válido para el ID de detalle de carrito: \(cartDetailId)")
                 }
                 return try CartDetail(
                     id: cartDetailIdAsUUID,
@@ -122,7 +123,7 @@ nonisolated enum CartDetailQueries {
                 let productCic = try cursor.getString(name: "product_cic")
                 let product = try ProductQueries.getProduct(productCic: productCic, subsidiaryCic: subsidiaryCic, tx: tx)
                 guard let cartDetailIdAsUUID = UUID(uuidString: cartDetailId) else {
-                    throw LocalStorageError.invalidInput("[CartDetailQueries] No se pudo obtener un UUID válido para el ID de detalle de carrito: \(cartDetailId)")
+                    throw AppError.clientBusiness(.invalidRequest, technicalMessage: "[CartDetailQueries] No se pudo obtener un UUID válido para el ID de detalle de carrito: \(cartDetailId)")
                 }
                 return try CartDetail(
                     id: cartDetailIdAsUUID,
@@ -144,7 +145,7 @@ nonisolated enum CartDetailQueries {
         )
         
         if affectedRows == 0 {
-            throw LocalStorageError.entityNotFound("[CartDetailQueries] Cart detail with ID '\(cartDetailId)' not found")
+            throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "[CartDetailQueries] Cart detail with ID '\(cartDetailId)' not found")
         }
     }
     static func insertCartDetail(cartId: String, productCic: String, tx: any Transaction) throws {
@@ -183,8 +184,9 @@ nonisolated enum CartDetailQueries {
         )
         
         if affectedRows == 0 {
-            throw LocalStorageError.entityNotFound(
-                "[CartDetailQueries] Cart detail with ID '\(cartDetailId)' not found"
+            throw AppError.clientSystem(
+                .localStorageReadFailed,
+                technicalMessage: "[CartDetailQueries] Cart detail with ID '\(cartDetailId)' not found"
             )
         }
     }

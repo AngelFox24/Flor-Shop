@@ -25,7 +25,7 @@ nonisolated final class ImageRepositoryImpl: ImageRepository {
     func saveImage(uiImage: UIImage) async throws -> URL {
         let optimizedImage = try self.localManager.getOptimizedImage(uiImage: uiImage)
         guard let imageData = optimizedImage.jpegData(compressionQuality: 1.0) else {
-            throw LocalStorageError.invalidInput("No se puede convertir de Data a UIImage")
+            throw AppError.clientSystem(.imageProcessingFailed, technicalMessage: "No se puede convertir de UIImage a Data")
         }
         let cloudUrl = try await self.remoteManager.save(imageData: imageData)
         return cloudUrl

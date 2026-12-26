@@ -15,9 +15,7 @@ nonisolated final class RemoteCompanyManagerImpl: RemoteCompanyManager {
         self.sessionConfig = sessionConfig
     }
     func save(company: Company) async throws {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.invalidInput("[RemoteCompanyManagerImpl] refreshToken is nil")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         let request = FlorShopCoreApiRequest.saveCompany(
             company: company.toCompanyDTO(),
             token: scopedToken.accessToken
@@ -25,9 +23,7 @@ nonisolated final class RemoteCompanyManagerImpl: RemoteCompanyManager {
         let _: DefaultResponse = try await NetworkManager.shared.perform(request, decodeTo: DefaultResponse.self)
     }
     func initialData() async throws {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.invalidInput("[RemoteCompanyManagerImpl] refreshToken is nil")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         let request = FlorShopCoreApiRequest.register(
             token: scopedToken.accessToken
         )

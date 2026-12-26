@@ -21,7 +21,7 @@ final class RoleViewModel: AlertPresenting {
             let roles = try await self.rolesUseCase.getAllActiveRolesWithoutPermissions()
             self.availableRoles = roles
         } catch {
-            handle(error)
+            await handle(error)
         }
     }
 }

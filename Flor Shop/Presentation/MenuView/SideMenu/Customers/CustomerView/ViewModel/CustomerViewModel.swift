@@ -58,14 +58,7 @@ final class CustomerViewModel: AlertPresenting {
             do {
                 try await self.cartUseCase.setCustomerInCart(customerCic: customerCic)
             } catch {
-                print("Error: \(error.localizedDescription)")
-                showAlert(alertInfo: AlertInfo(
-                    tittle: "Error",
-                    message: error.localizedDescription,
-                    mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self = self] in
-                        self?.dismissAlert()
-                    })
-                ))
+                await self.handle(error)
             }
         }
     }

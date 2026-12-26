@@ -22,7 +22,7 @@ nonisolated enum CartQueries {
             mapper: { cursor in
                 let cartId = try cursor.getString(name: "id")
                 guard let uuid = UUID(uuidString: cartId) else {
-                    throw NSError(domain: "InvalidCartId", code: 0)
+                    throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "InvalidCartId: \(cartId)")
                 }
                 return CartRow(
                     id: uuid,
@@ -57,7 +57,7 @@ nonisolated enum CartQueries {
             mapper: { cursor in
                 let cartId = try cursor.getString(name: "id")
                 guard let uuid = UUID(uuidString: cartId) else {
-                    throw NSError(domain: "InvalidCartId", code: 0)
+                    throw AppError.clientSystem(.localStorageReadFailed, technicalMessage: "InvalidCartId: \(cartId)")
                 }
                 return try Car(
                     id: uuid,

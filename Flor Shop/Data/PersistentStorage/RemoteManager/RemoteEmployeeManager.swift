@@ -15,9 +15,7 @@ nonisolated final class RemoteEmployeeManagerImpl: RemoteEmployeeManager {
         self.sessionConfig = sessionConfig
     }
     func save(employee: Employee) async throws {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.invalidInput("[RemoteEmployeeManagerImpl] Scoped token is invalid")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         let request = FlorShopCoreApiRequest.saveEmployee(
             employee: employee.toEmployeeDTO(),
             token: scopedToken.accessToken
@@ -25,9 +23,7 @@ nonisolated final class RemoteEmployeeManagerImpl: RemoteEmployeeManager {
         let _: DefaultResponse = try await NetworkManager.shared.perform(request, decodeTo: DefaultResponse.self)
     }
     func invite(email: String, roleCic: String) async throws {
-        guard let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic)) else {
-            throw LocalStorageError.invalidInput("[RemoteEmployeeManagerImpl] Scoped token is invalid")
-        }
+        let scopedToken = try await TokenManager.shared.getToken(identifier: .scopedToken(subsidiaryCic: self.sessionConfig.subsidiaryCic))
         let request = FlorShopAuthApiRequest.registerInvitation(request: InvitationRequest(email: email, roleCic: roleCic), scopedToken: scopedToken.accessToken)
         let _: DefaultResponse = try await NetworkManager.shared.perform(request, decodeTo: DefaultResponse.self)
     }

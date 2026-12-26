@@ -27,19 +27,14 @@ final class InviteEmployeeViewModel: AlertPresenting, SaveTransactionHandling {
             let roles = try await self.roleUseCase.getAllActiveRolesWithoutPermissions()
             self.availableRoles = roles
         } catch {
-            print("Error: \(error.localizedDescription)")
-            let alertInfo = AlertInfo(tittle: "Error", message: error.localizedDescription, mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                self?.isLoading = false
-                self?.dismissAlert()
-                dismiss()
-            }))
-            showAlert(alertInfo: alertInfo)
+            self.isLoading = false
+            await handle(error)
         }
     }
     
     func inviteEmployee() async throws {
         guard let currentRole else {
-            throw PresentationError.imcompleteFields("Se debe escoger almenos un rol")
+            throw AppError.clientBusiness(.invalidRequest, userMessage: "Se debe escoger almenos un rol", technicalMessage: "Se debe escoger almenos un rol")
         }
         try await self.getEmployeesUseCase.inviteEmployee(email: email, roleCic: currentRole.roleCic)
     }
@@ -49,14 +44,7 @@ final class InviteEmployeeViewModel: AlertPresenting, SaveTransactionHandling {
             back()
         } catch {
             guard !Task.isCancelled else { return }
-            print("Error al registrar invitacion de empleado: \(error.localizedDescription)")
-            showAlert(alertInfo: AlertInfo(
-                tittle: "Error",
-                message: "Error al registrar invitacion de empleado: \(error.localizedDescription)",
-                mainButton: AlertInfo.ButtonConfig(text: "Aceptar", action: { [weak self] in
-                    self?.dismissAlert()
-                })
-            ))
+            await handle(error)
         }
     }
     

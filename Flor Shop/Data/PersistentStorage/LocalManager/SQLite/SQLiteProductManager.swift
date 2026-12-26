@@ -93,6 +93,9 @@ nonisolated final class SQLiteProductManager: LocalProductManager {
                 }
             )
         } catch {
+            if let appError = ErrorMapper.map(error, function: #function) {
+                AppLogger.log(appError, context: "SQLiteProductManager.getProducts")
+            }
             return []
         }
     }
