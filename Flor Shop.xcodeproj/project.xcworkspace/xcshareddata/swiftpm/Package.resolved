@@ -42,7 +42,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/AngelFox24/florshop-dtos.git",
       "state" : {
-        "revision" : "88a0d2cfd560f68218db429dcc3d7d90dece5899"
+        "revision" : "202895884bb9d7297fb7441eedd89568cefd8928"
       }
     },
     {
@@ -50,8 +50,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/AngelFox24/florshop-networking.git",
       "state" : {
-        "revision" : "97b722a2bc5412895e939ef2486ff5cf86e380f4",
-        "version" : "0.0.7"
+        "revision" : "c599b6a7b44b72bec3532a313fbd30f8535ee929"
       }
     },
     {

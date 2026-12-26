@@ -40,13 +40,13 @@
       "kind": "remote",
       "repository": "https://github.com/AngelFox24/florshop-networking.git",
       "version": {
-        "version": "0.0.7",
+        "revision": "c599b6a7b44b72bec3532a313fbd30f8535ee929",
       },
     }, {
       "kind": "remote",
       "repository": "https://github.com/AngelFox24/florshop-dtos.git",
       "version": {
-        "revision": "88a0d2cfd560f68218db429dcc3d7d90dece5899",
+        "revision": "202895884bb9d7297fb7441eedd89568cefd8928",
       },
     },
   ],
@@ -99,6 +99,7 @@
             { "path": "Cert.xcconfig" },
             { "path": "Release.xcconfig" },
             { "path": "CreationBD.sql", "target-membership": [ "Flor Shop/resources" ] },
+            { "path": "ErrorPlan.md", "target-membership": [ "Flor Shop/resources" ] },
           ],
         }, {
           "kind": "group",
