@@ -395,6 +395,7 @@
                 { "path": "ErrorDisplayMode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "ErrorMapper.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "NetworkErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+                { "path": "NetworkService.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "ServerErrorCatalog.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
                 { "path": "SystemErrorCode.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
               ],
@@ -432,6 +433,12 @@
               "path": "ErrorHandling",
               "children": [
                 { "path": "AppErrorHandler.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Sync",
+              "children": [
+                { "path": "SyncViewModel.swift", "target-membership": [ "Flor Shop/compile-sources" ] },
               ],
             }, {
               "kind": "group",

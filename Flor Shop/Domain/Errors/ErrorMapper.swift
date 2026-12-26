@@ -6,6 +6,7 @@ nonisolated enum ErrorMapper {
     /// Devuelve nil para errores que no deben mostrarse (p. ej. cancelaciones).
     static func map(
         _ error: any Error,
+        networkService: NetworkService = .api,
         file: StaticString = #fileID,
         line: UInt = #line,
         function: StaticString = #function
@@ -18,6 +19,12 @@ nonisolated enum ErrorMapper {
             return nil
         }
 
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain,
+           nsError.code == URLError.Code.cancelled.rawValue {
+            return nil
+        }
+
         if let appError = error as? AppError {
             return appError
         }
@@ -27,11 +34,19 @@ nonisolated enum ErrorMapper {
         }
 
         if let urlError = error as? URLError {
-            return mapURLError(urlError)
+            return mapURLError(urlError, networkService: networkService)
+        }
+
+        if nsError.domain == NSURLErrorDomain {
+            return mapURLErrorCode(
+                nsError.code,
+                description: nsError.localizedDescription,
+                networkService: networkService
+            )
         }
 
         if let networkError = error as? NetworkError {
-            return mapNetworkError(networkError)
+            return mapNetworkError(networkError, networkService: networkService)
         }
 
         return AppError.clientSystem(
@@ -86,27 +101,49 @@ nonisolated enum ErrorMapper {
         )
     }
 
-    private static func mapURLError(_ error: URLError) -> AppError {
-        if error.code == .timedOut {
+    private static func mapURLError(_ error: URLError, networkService: NetworkService) -> AppError {
+        mapURLErrorCode(
+            error.code.rawValue,
+            description: error.localizedDescription,
+            networkService: networkService
+        )
+    }
+
+    private static func mapURLErrorCode(
+        _ rawCode: Int,
+        description: String,
+        networkService: NetworkService
+    ) -> AppError {
+        if rawCode == URLError.Code.timedOut.rawValue {
             return .clientNetwork(
                 .timeout,
-                technicalMessage: "URLError timedOut: \(error.code.rawValue) - \(error.localizedDescription)",
-                underlyingCode: error.code.rawValue
+                service: networkService,
+                technicalMessage: "URLError timedOut: \(rawCode) - \(description)",
+                underlyingCode: rawCode
             )
         }
         return .clientNetwork(
             .connectionFailed,
-            technicalMessage: "URLError \(error.code.rawValue): \(error.localizedDescription)",
-            underlyingCode: error.code.rawValue
+            service: networkService,
+            technicalMessage: "URLError \(rawCode): \(description)",
+            underlyingCode: rawCode
         )
     }
 
-    private static func mapNetworkError(_ error: NetworkError) -> AppError {
+    private static func mapNetworkError(_ error: NetworkError, networkService: NetworkService) -> AppError {
         switch error {
         case .badURL:
-            return .clientNetwork(.badURL, technicalMessage: "NetworkError.badURL")
+            return .clientNetwork(
+                .badURL,
+                service: networkService,
+                technicalMessage: "NetworkError.badURL"
+            )
         case .invalidResponse:
-            return .clientNetwork(.invalidResponse, technicalMessage: "NetworkError.invalidResponse")
+            return .clientNetwork(
+                .invalidResponse,
+                service: networkService,
+                technicalMessage: "NetworkError.invalidResponse"
+            )
         case .decodingFailed(let underlying):
             return .clientSystem(
                 .decodingFailed,

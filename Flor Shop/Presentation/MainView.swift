@@ -21,11 +21,15 @@ struct MainContendView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(OverlayViewModel.self) var overlayViewModel
     @Environment(SessionContainer.self) var sessionContainer
+    @Environment(SessionViewModel.self) private var sessionViewModel
+    @State private var syncViewModel = SyncViewModel()
     init() {
         print("[MainContendView] Init.")
     }
     var body: some View {
+        @Bindable var syncViewModel = syncViewModel
         MenuView()
+        .alert(alert: $syncViewModel.alert, alertInfo: syncViewModel.alertInfo)
         .onChange(of: scenePhase) { oldScene, newScene in
             print("[Pow] oldScene: \(oldScene) newScene: \(newScene)")
 
@@ -40,7 +44,7 @@ struct MainContendView: View {
                     do {
                         try await sessionContainer.powerSyncService.connect()
                     } catch {
-                        await overlayViewModel.handle(error)
+                        await syncViewModel.handle(error)
                     }
                 }
 
@@ -50,6 +54,16 @@ struct MainContendView: View {
             @unknown default:
                 break
             }
+        }
+        .task(id: sessionContainer.session.subsidiaryCic) {
+            await syncViewModel.observe(
+                powerSyncService: sessionContainer.powerSyncService,
+                onLogout: {
+                    Task {
+                        await sessionViewModel.logout()
+                    }
+                }
+            )
         }
         .task {
             await self.connectPowerSync()
@@ -77,14 +91,14 @@ struct MainContendView: View {
             self.overlayViewModel.endLoading(id: loadingId, origin: "[MainContendView]")
         } catch {
             self.overlayViewModel.endLoading(id: loadingId, origin: "[MainContendView]")
-            await self.overlayViewModel.handle(error)
+            await syncViewModel.handle(error)
         }
     }
     private func connectPowerSync() async {
         do {
             try await self.sessionContainer.powerSyncService.connect()
         } catch {
-            await self.overlayViewModel.handle(error)
+            await syncViewModel.handle(error)
         }
     }
     private func connectPowerSyncTask() {

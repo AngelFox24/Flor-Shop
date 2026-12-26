@@ -11,13 +11,14 @@ nonisolated enum AppLogger {
         let status = error.statusCode.map(String.init) ?? "nil"
         let underlying = error.underlyingCode.map(String.init) ?? "nil"
         let requestId = error.requestId ?? "nil"
+        let service = error.networkService?.rawValue ?? "nil"
         let technical = error.technicalMessage ?? "nil"
         let rawType = error.rawServerError?.type ?? "nil"
         let rawCode = error.rawServerError?.code.description ?? "nil"
         let rawMessage = error.rawServerError?.message ?? "nil"
         let rawRequestId = error.rawServerError?.requestId ?? "nil"
 
-        let publicLine = "code=\(error.fullCode) context=\(context) status=\(status) underlying=\(underlying) requestId=\(requestId) rawType=\(rawType) rawCode=\(rawCode) rawRequestId=\(rawRequestId)"
+        let publicLine = "code=\(error.fullCode) context=\(context) status=\(status) underlying=\(underlying) networkService=\(service) requestId=\(requestId) rawType=\(rawType) rawCode=\(rawCode) rawRequestId=\(rawRequestId)"
 
         let isErrorLevel = (error.statusCode ?? 0) >= 500
             || error.isGenericFallback

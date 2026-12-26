@@ -581,7 +581,7 @@ Reglas del descriptor local:
 
 `Domain/Errors/ErrorMapper.swift` se reescribe como único punto de traducción de cualquier `Error` a `AppError?` (devuelve `nil` solo para cancelaciones). No existen ya `LocalStorageError`, `BusinessLogicError` ni `PresentationError`: todos los errores locales se lanzan como `AppError.clientAuth(...)`, `clientBusiness(...)`, `clientNetwork(...)` o `clientSystem(...)`. Orden de resolución:
 
-1. `CancellationError` o `URLError` con `.cancelled` → `nil`.
+1. `CancellationError`, `URLError` con `.cancelled` o `NSError` de `NSURLErrorDomain` con `-999` → `nil`.
 2. `AppError` → se devuelve tal cual.
 3. `HTTPError` → se intenta `JSONDecoder().decode(APIErrorResponse.self, from: rawBody)`:
    - Decodifica y `response.asServerError()` da `.auth(code)` → `AppError.serverAuth(code, statusCode: httpError.statusCode, technicalMessage: response.message, requestId: response.requestId, raw: response)`. Código visible `S-AE-<code>`, acción según tabla 6.6.
@@ -589,9 +589,10 @@ Reglas del descriptor local:
    - Decodifica y da `.unknown(raw)` (tipo desconocido, código no catalogado o `999`) → `.unknownServer(raw, statusCode: httpError.statusCode, fallbackRequestId: nil)` → `C-SE-999`, conservando `raw.type`, `raw.code`, `raw.message` y `raw.requestId` en `rawServerError`/logs.
    - Si `APIErrorResponse` no decodifica (fallback 500 `{"message","requestId"}`, 404/405 de routing, HTML de proxy, body vacío) → `C-SE-999` con `origin: .client`, `category: .system`, `code: 999`, `statusCode: httpError.statusCode`, `technicalMessage` con status y snippet del body (máximo 512 bytes, solo logs), `action: .none`. Si el body coincide con `{message?, requestId?}` se puede decodificar un struct local `FallbackErrorPayload` únicamente para guardar `requestId` y `message` en logs; el resultado sigue siendo `C-SE-999` y nunca se muestra el body crudo.
    - Defensa: si llegara `.auth(.unknown)` o `.business(.unknown)` (no ocurre por el filtro de `asServerError()`) se trata como `C-SE-999`.
-4. `URLError` (no cancelado):
-   - `.timedOut` → `C-NE-002` (`timeout`), `underlyingCode: urlError.code.rawValue`.
-   - `.notConnectedToInternet`, `.networkConnectionLost`, `.cannotConnectToHost`, `.cannotFindHost`, `.dnsLookupFailed`, `.secureConnectionFailed`, `.dataNotAllowed`, `.internationalRoamingOff` y cualquier otro `URLError` → `C-NE-001` (`connectionFailed`), conservando `underlyingCode` y `technicalMessage` con `urlError.code.rawValue`/descripción.
+4. `URLError` (no cancelado) o cualquier `NSError` con dominio `NSURLErrorDomain` (p. ej. los de `URLSession`/PowerSync):
+   - `.timedOut` → `C-NE-002` (`timeout`), `underlyingCode: code`.
+   - `.notConnectedToInternet`, `.networkConnectionLost`, `.cannotConnectToHost`, `.cannotFindHost`, `.dnsLookupFailed`, `.secureConnectionFailed`, `.dataNotAllowed`, `.internationalRoamingOff` y cualquier otro código → `C-NE-001` (`connectionFailed`), conservando `underlyingCode` y `technicalMessage` con el código/descripción.
+   - `ErrorMapper.map` acepta `networkService: NetworkService = .api`; los errores de PowerSync se mapean con `.sync` para guardar el metadato `networkService` y usar el descriptor específico de sincronización (`C-NE-001`/`C-NE-002` con mensaje “La sincronización ha fallado… espera mientras se reintenta automáticamente”).
 5. `NetworkError` de `florshop-networking`:
    - `.badURL` → `C-NE-003`.
    - `.invalidResponse` → `C-NE-004`.
@@ -663,6 +664,7 @@ Títulos y mensajes locales de cliente:
 | `C-SE-008` | Imagen | No se pudo procesar la imagen. Inténtalo con otra imagen. |
 | `C-SE-999` | Algo salió mal | No pudimos completar la operación. Si el problema continúa, contacta a soporte indicando el código de referencia. |
 
+- `C-NE-001` y `C-NE-002` con `service: .sync` usan título “Problema de sincronización” y mensaje de fallo con reintento automático; `AppError.networkService` conserva el servicio (`api`/`sync`) para logs y soporte.
 - `C-BE-001`, `C-BE-003` y `C-AE-002` aceptan `userMessage` específico cuando el flujo local necesita conservar un texto concreto (validaciones de formulario, monto de vuelto, etc.); el código y la acción no cambian.
 - `C-AE-001` solo ejecuta el logout forzado si hay una sesión activa (`SessionContainer` presente). Si ocurre en login/selección/registro (sin sesión activa), se limpian tokens y se muestra la alerta local para no dejar la pantalla sin feedback.
 
@@ -748,7 +750,8 @@ Se eliminan `LocalStorageError.swift`, `BusinessLogicError.swift`, `Presentation
   4. Si corresponde mostrar (acción `.none`, o `.logout` sin sesión activa) y `descriptor.display == .alert`, presenta `AlertInfo` con `tittle: descriptor.title`, `message: appError.userMessage` y botón "Aceptar" que cierra la alerta. Si `.silent`, solo loguea. En logout forzado con sesión activa no presenta alerta. `OverlayViewModel.handle` usa el mismo handler.
   - Los efectos de limpieza de UI (`isLoading = false`, `dismiss()` de la pantalla, apagar loading overlay) se hacen en `defer`/closure de finalización o antes de llamar al handler, no dentro del botón de la alerta.
 - Todos los `catch` de acciones explícitas usan `await handle(error)`: `CompanySelectionViewModel`, `SubsidiarySelectionViewModel`, `RegistrationViewModel`, `VersionCheckViewModel`, `ProductViewModel`, `AgregarViewModel`, `CartViewModel`, `PaymentViewModel`, `PaymentCustomerViewModel`, `CustomerViewModel`, `AddCustomerViewModel`, `InviteEmployeeViewModel`, `EditEmployeeProfileViewModel`, `RoleViewModel`, `EditRoleViewModel`, `InvitationViewModel`, `SalesViewModel`, `EmployeeViewModel` y views como `AddProductView`/`EmployeeView`. Los fallos auxiliares/silenciosos (imágenes, refresco de cantidad, use cases que devuelven vacío) usan `AppLogger.log` + `ErrorMapper.map` sin alerta.
-- Las alertas de overlay (`MainView.initialization`, `MainView.connectPowerSync`, `GoogleSingInButton`, `VersionCheckViewModel`) pasan por `OverlayViewModel.handle(error)`; `OverlayViewModel.showAlert(title:message:primary:)` recibe título/mensaje del descriptor. En `GoogleSingInButton` el `endLoading` se ejectua antes de presentar el error y los errores no-`AppError` del SDK o `idToken` ausente se mapean a `C-AE-002`.
+- Las alertas de `MainView` (`initialization`, `connectPowerSync` y reconexión) y los fallos de sincronización se presentan con `.alert(alert:alertInfo:)` mediante `SyncViewModel: AlertPresenting`; los errores generales usan `handle(error)` con el `AlertInfo` estándar (“Aceptar”). `MainContendView` conserva `OverlayViewModel` solo para el loading de inicialización. `GoogleSingInButton` sigue usando `OverlayViewModel.handle(error)` para sus errores; en él `endLoading` se ejecuta antes de presentar el error y los errores no-`AppError` del SDK o `idToken` ausente se mapean a `C-AE-002`. `VersionCheckViewModel` ya presenta con `.alert`.
+- Fallos de sincronización de PowerSync: `PowerSyncService.observeEvents()` consume `db.currentStatus.asFlow()`, mapea `anyError` (incluidos `NSError` de `NSURLErrorDomain`, `PowerSyncError`, `HTTPError`/`AppError` de `PostgresConnector`) y emite `.failed(AppError)` / `.connected`. `SyncViewModel` conforma `AlertPresenting` y observa el flujo desde `MainContendView` con `.task(id: sessionContainer.session.subsidiaryCic)`, deduplica el fallo activo (no presenta otra alerta mientras siga visible) y lo registra una sola vez con `AppLogger`. Construye un `AlertInfo` con título del descriptor, `userMessage` y un único botón principal “Cerrar sesión” (sin “Aceptar” ni reintento manual) que cierra la alerta y ejecuta el logout; al recobrar la conexión (`connected` sin errores) se retira la alerta automáticamente. La observación se cancela al desaparecer `MainContendView` por logout y limpia alerta/estado.
 - `AppLogger` actualiza su formato para incluir: `fullCode` (con origen, p. ej. `[S-AE-005]`), `context`, `statusCode`, `underlyingCode`, `requestId` del backend, `technicalMessage` (privado), y primitivos crudos (`rawType`, `rawCode`, `rawMessage`, `rawRequestId`) cuando exista `rawServerError`. Warning para status < 500/errores de negocio/red; error para 5xx o fallback desconocido.
 - No queda en la UI ningún `error.localizedDescription` crudo, ningún `reason`/`message` técnico del backend ni ningún `LazyLocalizedError` que exponga texto de servidor.
 
@@ -756,12 +759,13 @@ Se eliminan `LocalStorageError.swift`, `BusinessLogicError.swift`, `Presentation
 
 Catálogo plano en `Domain/Errors/` (sin subcarpetas `Core/AE/BE/NE/SE`):
 
-- `AppError.swift` (con `origin`, `category`, `code`, `descriptor`, `action`, `technicalMessage`, `requestId`, `statusCode`, `underlyingCode`, `rawServerError`, `isGenericFallback`).
+- `AppError.swift` (con `origin`, `category`, `code`, `descriptor`, `action`, `technicalMessage`, `requestId`, `statusCode`, `underlyingCode`, `rawServerError`, `isGenericFallback`, `networkService`).
 - `AppErrorAction.swift` (solo `.none` y `.logout`).
 - `AppErrorCode.swift` (protocolo común del catálogo cliente).
 - `ErrorDescriptor.swift` (con `title`, `userMessage`, `display`, `showsCode`).
 - `ErrorDisplayMode.swift`.
-- `ErrorMapper.swift` (`HTTPError` → `APIErrorResponse` → `asServerError()`, `URLError`, `NetworkError`, `AppError`, fallback `C-SE-999`).
+- `ErrorMapper.swift` (`HTTPError` → `APIErrorResponse` → `asServerError()`, `URLError`/`NSError` `NSURLErrorDomain`, `NetworkError`, `AppError`, fallback `C-SE-999`).
+- `NetworkService.swift` (`api`/`sync`, metadato del servicio que originó el error de red).
 - `AppLogger.swift` (formato con `fullCode`, contexto y campos técnicos).
 - `AuthErrorCode.swift`, `BusinessErrorCode.swift`, `NetworkErrorCode.swift`, `SystemErrorCode.swift` (catálogo final de cliente por categoría con su descriptor local).
 - `ServerErrorCatalog.swift` (extensiones de `ServerAuthErrorCode`/`ServerBusinessErrorCode` con descriptor local, título y acción portados de `WebErrorCatalog`).
@@ -769,6 +773,7 @@ Catálogo plano en `Domain/Errors/` (sin subcarpetas `Core/AE/BE/NE/SE`):
 Sesión y presentación:
 
 - `Presentation/ErrorHandling/AppErrorHandler.swift` (nuevo; único punto de logging/acción/presentación y registro con `SessionViewModel`).
+- `Presentation/Sync/SyncViewModel.swift` (`AlertPresenting`; observa `PowerSyncEvent`, deduplica y presenta la alerta de sincronización con logout).
 - `Presentation/ViewModel Protocols/AlertPresenting.swift` (delegación async en `AppErrorHandler`, `descriptor.title`/`userMessage`).
 - `Presentation/General Components/Overlays/Model/OverlayCases.swift`, `View/AlertView.swift`, `View/OverlayContainer.swift`, `ViewModel/OverlayViewModel.swift` (alerta con título y `OverlayViewModel.handle`).
 - `Presentation/MainView.swift`, `Presentation/SessionView/WelcomeView/Factory/SessionViewModel.swift`, `Presentation/MenuView/View/Components/SideMenuView.swift`, `Presentation/SessionView/WelcomeView/GoogleSingInButton.swift`, `Presentation/VersionCheckView.swift` (logout centralizado y presentación de errores).

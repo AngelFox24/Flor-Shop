@@ -1,6 +1,50 @@
 import Foundation
 import PowerSync
 
+nonisolated enum PowerSyncEvent: Sendable, Equatable {
+    case connected
+    case failed(AppError)
+}
+
+nonisolated enum PowerSyncErrorMapper {
+    static func map(_ error: any Error) -> AppError? {
+        if let appError = error as? AppError {
+            return appError
+        }
+        if let powerSyncError = error as? PowerSyncError {
+            return mapPowerSyncError(powerSyncError)
+        }
+        return ErrorMapper.map(error, networkService: .sync)
+    }
+
+    private static func mapPowerSyncError(_ error: PowerSyncError) -> AppError? {
+        switch error {
+        case .operationFailed(let message, let underlyingError):
+            if let underlyingError {
+                return map(underlyingError)
+            }
+            if let message, message.contains("status code 401") {
+                return .clientAuth(
+                    .sessionMissing,
+                    technicalMessage: "PowerSync HTTP 401: \(message)",
+                    statusCode: 401
+                )
+            }
+            return .clientSystem(
+                .internalError,
+                userMessage: "La sincronización ha fallado. Espera mientras se reintenta automáticamente.",
+                technicalMessage: "PowerSyncError.operationFailed: \(message ?? "nil")"
+            )
+        case .sqliteError(let extendedResultCode, let offset, let message, let errorString, let sql):
+            return .clientSystem(
+                .internalError,
+                userMessage: "La sincronización ha fallado. Espera mientras se reintenta automáticamente.",
+                technicalMessage: "PowerSyncError.sqliteError code=\(extendedResultCode) offset=\(String(describing: offset)) message=\(message ?? "nil") errorString=\(errorString ?? "nil") sql=\(sql ?? "nil")"
+            )
+        }
+    }
+}
+
 actor PowerSyncService {
     enum State {
         case disconnected
@@ -76,5 +120,37 @@ actor PowerSyncService {
         print("[PowerSyncService] Waiting for first sync...")
         try await db.waitForFirstSync()
         print("[PowerSyncService] End of first sync.")
+    }
+
+    /// Emite el estado relevante para la UI: `failed` cuando PowerSync reporta un error
+    /// de descarga/subida y `connected` cuando vuelve a estar sano.
+    func observeEvents() -> AsyncStream<PowerSyncEvent> {
+        let statusFlow = db.currentStatus.asFlow()
+        return AsyncStream { continuation in
+            let task = Task {
+                var lastEvent: PowerSyncEvent?
+                for await status in statusFlow {
+                    if Task.isCancelled { break }
+                    guard let event = Self.makeEvent(from: status), event != lastEvent else { continue }
+                    lastEvent = event
+                    continuation.yield(event)
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { @Sendable _ in
+                task.cancel()
+            }
+        }
+    }
+
+    private nonisolated static func makeEvent(from status: any SyncStatusData) -> PowerSyncEvent? {
+        if let rawError = status.anyError, let error = rawError as? any Error {
+            guard let appError = PowerSyncErrorMapper.map(error) else { return nil }
+            return .failed(appError)
+        }
+        if status.connected {
+            return .connected
+        }
+        return nil
     }
 }

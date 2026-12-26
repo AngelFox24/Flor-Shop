@@ -18,6 +18,8 @@ nonisolated struct AppError: Error, Sendable, Equatable, LocalizedError {
     /// Envelope crudo si el servidor devolvió `APIErrorResponse`.
     let rawServerError: APIErrorResponse?
     let isGenericFallback: Bool
+    /// Servicio remoto que originó un error de red, si aplica.
+    let networkService: NetworkService?
 
     /// Código visible: "S-AE-005", "C-NE-001", etc.
     var fullCode: String {
@@ -76,6 +78,7 @@ nonisolated extension AppError {
 
     static func clientNetwork(
         _ code: NetworkErrorCode,
+        service: NetworkService = .api,
         userMessage: String? = nil,
         technicalMessage: String? = nil,
         requestId: String? = nil,
@@ -89,7 +92,9 @@ nonisolated extension AppError {
             technicalMessage: technicalMessage,
             requestId: requestId,
             statusCode: statusCode,
-            underlyingCode: underlyingCode
+            underlyingCode: underlyingCode,
+            descriptor: code.descriptor(for: service),
+            networkService: service
         )
     }
 
@@ -119,9 +124,11 @@ nonisolated extension AppError {
         technicalMessage: String?,
         requestId: String?,
         statusCode: Int?,
-        underlyingCode: Int?
+        underlyingCode: Int?,
+        descriptor: ErrorDescriptor? = nil,
+        networkService: NetworkService? = nil
     ) -> AppError {
-        let base = code.descriptor
+        let base = descriptor ?? code.descriptor
         let descriptor = ErrorDescriptor(
             title: base.title,
             userMessage: userMessage ?? base.userMessage,
@@ -145,7 +152,8 @@ nonisolated extension AppError {
             statusCode: statusCode,
             underlyingCode: underlyingCode,
             rawServerError: nil,
-            isGenericFallback: isGenericFallback
+            isGenericFallback: isGenericFallback,
+            networkService: networkService
         )
     }
 }
@@ -179,7 +187,8 @@ nonisolated extension AppError {
             statusCode: statusCode,
             underlyingCode: nil,
             rawServerError: raw,
-            isGenericFallback: false
+            isGenericFallback: false,
+            networkService: nil
         )
     }
 
@@ -209,7 +218,8 @@ nonisolated extension AppError {
             statusCode: statusCode,
             underlyingCode: nil,
             rawServerError: raw,
-            isGenericFallback: false
+            isGenericFallback: false,
+            networkService: nil
         )
     }
 
@@ -240,7 +250,8 @@ nonisolated extension AppError {
             statusCode: statusCode,
             underlyingCode: underlyingCode,
             rawServerError: raw,
-            isGenericFallback: true
+            isGenericFallback: true,
+            networkService: nil
         )
     }
 }

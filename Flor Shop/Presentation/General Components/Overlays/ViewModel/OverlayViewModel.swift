@@ -42,17 +42,22 @@ extension OverlayViewModel {
         print("[OverlayViewModel] Se termina el loading, count: \(overlays.count), origin: \(origin)")
     }
 
-    private func dismiss(id: UUID) {
+    func dismiss(id: UUID) {
         self.overlays.removeAll { $0.id == id }
         print("[OverlayViewModel] Se termina el alert id: \(id), count: \(overlays.count)")
     }
 
+    func dismissAll() {
+        self.overlays.removeAll()
+    }
+
+    @discardableResult
     func showAlert(
         title: String,
         message: String,
         priority: Int = 100,
         primary: ConfirmAction
-    ) {
+    ) -> UUID {
         insertionCounter += 1
         let alertId = UUID()
 
@@ -72,6 +77,7 @@ extension OverlayViewModel {
         )
 
         overlays.append(alert)
+        return alertId
     }
 
     func handle(

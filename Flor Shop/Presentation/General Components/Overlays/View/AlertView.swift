@@ -22,8 +22,9 @@ struct AlertView: View {
                 Button {
                     primaryAction.action()
                 } label: {
-                    Image(systemName: "checkmark")
-                        .frame(width: 18, height: 28)
+                    Text(primaryAction.title)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(height: 28)
                 }
                 .buttonStyle(.glassProminent)
             }
